@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.5.2 (7. Dezember 2026)
+
+- VZAE (SR 142.201): Der Navigator enthält die neue Fassung vom 1. Januar 2027.
+- AsylG (SR 142.31), Stand vom 1. Juni 2026: Fedlex hat die Dateien in Deutsch, Französisch und Italienisch neu veröffentlicht. Der Navigator enthält jetzt die neuen Dateien.
+
 ## 1.5.1 (28. November 2026)
 
 - Der Browser-Tab zeigt das Symbol «SR» (weiss auf Rot) für den Navigator, die Projektseite und die Produktdokumentation.

@@ -36,24 +36,24 @@
    "extra": 0,
    "fnMiss": 0,
    "spur": {
-    "footnote": 611,
+    "footnote": 647,
     "impact": 57,
-    "origin": 271,
+    "origin": 328,
     "editorial": 10,
     "structural": 0
    },
    "rev": {
-    "total": 49,
-    "found": 49,
+    "total": 51,
+    "found": 51,
     "explained": 0,
     "open": 0
    },
    "lang": [
-    2473,
-    2489
+    2629,
+    2646
    ],
    "keys": [
-    1531,
+    1594,
     0
    ],
    "markup": 0
