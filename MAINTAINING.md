@@ -6,22 +6,22 @@ Was Programmcode oder Node.js verlangt, erledigt ein Agent (ein KI-Werkzeug wie 
 
 ## Neue Version veröffentlichen
 
-GitHub testet, baut und veröffentlicht den Navigator. Du änderst zwei Dateien. Die Version in der Produktdokumentation und in `package-lock.json` führt ein Agent nach (Schritt 7).
+GitHub testet, baut und veröffentlicht den Navigator. Du änderst eine einzige Datei: Die Version steht nur im obersten Abschnitt von `CHANGELOG.md`. Der Bau setzt sie im Navigator, auf der Projektseite und in der Produktdokumentation ein.
 
-1. Öffne im Repository die Datei `package.json` und klicke auf den Stift.
-2. Erhöhe die Zahl bei `"version"`, zum Beispiel von `1.3.0` auf `1.3.1`.
+1. Öffne im Repository die Datei [`CHANGELOG.md`](CHANGELOG.md) und klicke auf den Stift.
+2. Füge über dem bisher obersten Abschnitt einen neuen ein. Die Überschrift nennt die neue Version und in Klammern das ausgeschriebene Datum. Darunter steht je Änderung eine Zeile mit `- `:
+
+   ```
+   ## 1.3.1 (2. Dezember 2026)
+
+   - Erste Änderung in einem Satz, verständlich für Nutzende.
+   - Zweite Änderung.
+   ```
+
+   Der Abschnitt wird zum Text der Release. Welche Zahl du erhöhst, zeigt die Tabelle weiter unten.
 3. Wähle **Commit changes**, dann **Create a new branch** und **Propose changes**.
-4. Öffne im selben Zweig die Datei `CHANGELOG.md` und klicke auf den Stift.
-5. Füge zuoberst einen Abschnitt mit der neuen Version ein. Die Überschrift hat die Form `## 1.3.1 (2. Dezember 2026)`. Darunter steht je Änderung eine Zeile mit `- `. Der Abschnitt wird zum Text der Release.
-6. Speichere mit **Commit changes** im selben Zweig.
-7. Eröffne den Pull Request. Der Workflow «CI» (automatischer Ablauf für die Prüfung, kurz für Continuous Integration) prüft die Änderung. Der Schritt «Check the version in the product documentation and package-lock.json» bleibt rot, solange `docs/sr-navigator-dokumentation.html` und `package-lock.json` die alte Version nennen. Kopiere dann diesen Auftrag für einen Agenten und ersetze `…` durch die Nummer des Pull Requests:
-
-   ```
-   Führe in Pull Request #… im Repository SEM-SGG/sr-navigator die Version in der Produktdokumentation und in package-lock.json nach. Halte dich an AGENTS.md.
-   ```
-
-   Der Agent passt beide Dateien auf dem Zweig des Pull Requests an. Danach läuft «CI» erneut und wird grün.
-8. Führe den Pull Request zusammen, sobald der Lauf grün ist.
+4. Eröffne den Pull Request mit **Create pull request**. Der Workflow «CI» (automatischer Ablauf für die Prüfung, kurz für Continuous Integration) prüft die Änderung. Ist der Schritt «Check version, changelog and release settings» rot, stimmt der neue Abschnitt nicht. Die Meldung nennt die Zeile und die erwartete Form.
+5. Führe den Pull Request zusammen, sobald der Lauf grün ist.
 
 Der Workflow «Release» legt danach die Release `v1.3.1` an und aktualisiert die Projektseite. Ab dann zeigen alle Navigatoren mit älterer Version den Hinweis auf die neue Datei.
 
@@ -40,6 +40,23 @@ Welche Zahl du erhöhst:
 3. Öffne die [Projektseite](https://sem-sgg.github.io/sr-navigator/). Sie nennt die neue Version.
 4. Öffne die [Produktdokumentation](https://sem-sgg.github.io/sr-navigator/dokumentation.html). Die Kopfzeile nennt dieselbe Version.
 
+## Produktdokumentation ändern
+
+Text und Bilder der Produktdokumentation liegen getrennt. Der Bau setzt daraus die eine Datei zusammen, die auf der Projektseite steht. Eine neue Version braucht es dafür nicht.
+
+**Text ändern:**
+
+1. Öffne die Datei [`docs/sr-navigator-dokumentation.html`](docs/sr-navigator-dokumentation.html) und klicke auf den Stift.
+2. Suche die Stelle mit **Ctrl+F**. Jeder Text steht dreimal: in Deutsch (`lang-de`), Französisch (`lang-fr`) und Italienisch (`lang-it`). Ändere alle drei.
+3. Lass die Angaben in doppelten geschweiften Klammern stehen, zum Beispiel `{{VERSION}}`. Der Bau setzt dort die Version aus `CHANGELOG.md`, das Symbol und die Schriften ein.
+4. Wähle **Commit changes**, dann **Create a new branch** und **Propose changes**, und eröffne den Pull Request.
+
+**Bild ersetzen:** Öffne den Ordner [`docs/dokumentation/`](docs/dokumentation) und wähle **Add file** → **Upload files**. Das neue Bild trägt genau den Namen des bisherigen, zum Beispiel `overview-de.webp`. Die Endung am Schluss des Namens nennt die Sprache.
+
+**Vorschau vor dem Zusammenführen:** Öffne im Pull Request den Lauf «CI» und lade unten unter **Artifacts** die Datei `sr-navigator` herunter. Entpacke sie und öffne `site/dokumentation.html`.
+
+Nach dem Zusammenführen stellt der Workflow «Release» die Seite neu bereit. Grössere Änderungen gibst du einem Agenten.
+
 ## Wenn ein Lauf rot ist
 
 1. Öffne unter **Actions** den roten Lauf und darin den roten Schritt. Die letzten Zeilen nennen den Fehler.
@@ -47,12 +64,12 @@ Welche Zahl du erhöhst:
 
 | Meldung | Ursache | Behebung |
 | --- | --- | --- |
-| `CHANGELOG.md: Abschnitt … fehlt` | Zur Version in `package.json` gibt es keinen Abschnitt | Abschnitt ergänzen, Überschrift genau in der Form `## 1.3.1 (Datum)` |
-| `Version … hat nicht die Form 1.2.3` | Tippfehler in `package.json` | Version berichtigen |
-| `docs/sr-navigator-dokumentation.html: Die Versionsangabe passt nicht zu package.json` | Die Produktdokumentation nennt eine andere Version | Die Meldung nennt jede betroffene Zeile. Gib einem Agenten den Auftrag aus Abschnitt «Neue Version veröffentlichen», Schritt 7 (er führt `node scripts/check-dokumentation.mjs --fix` aus). |
-| `package-lock.json: Die Versionsangabe passt nicht zu package.json` | `package-lock.json` nennt eine andere Version | Derselbe Auftrag wie in der Zeile davor. Der Agent setzt die Version in beiden Dateien. |
+| `CHANGELOG.md, Zeile …: Die oberste Überschrift … hat nicht die Form` | Tippfehler in der Überschrift des neuen Abschnitts | Überschrift genau in der Form `## 1.3.1 (2. Dezember 2026)` schreiben |
+| `CHANGELOG.md, Zeile …: Die oberste Version … ist nicht höher als` | Die Nummer ist nicht erhöht oder vertippt, oder der neue Abschnitt steht nicht zuoberst | Nummer berichtigen oder den Abschnitt nach oben verschieben |
+| `CHANGELOG.md, Zeile …: Der Abschnitt … ist leer` | Unter der Überschrift fehlt der Text | Mindestens eine Zeile mit `- ` ergänzen |
+| `docs/sr-navigator-dokumentation.html, Zeile …` oder `docs/dokumentation/…` | In der Produktdokumentation fehlt ein Bild, ein Platzhalter ist beschädigt oder eine Version steht fest im Text | Die Meldung nennt Stelle und Behebung. Abschnitt «Produktdokumentation ändern» |
 | Fehler im Schritt «Deploy to GitHub Pages (third attempt)» | Projektseite ist nicht eingerichtet, oder GitHub hatte einen vorübergehenden Aussetzer, zum Beispiel `No artifacts named "github-pages" were found` | Der Lauf versucht das Bereitstellen selbst bis zu dreimal. Ist nur ein früherer Versuch rot markiert und der Lauf grün, ist nichts zu tun. Ist der Lauf rot, prüfe den Abschnitt «Einmalige Einrichtung». Ist die Projektseite eingerichtet, starte den Lauf neu: im roten Lauf über **Re-run failed jobs** oder wie in Punkt 3 über **Run workflow**. |
-| `Die Version … ist nicht höher als auf main` | Der Pull Request ändert den Navigator oder die eingebetteten Daten, die Version in `package.json` ist aber gleich geblieben. Ohne höhere Version veröffentlicht der Workflow «Release» die Änderung nicht. | Version erhöhen und `CHANGELOG.md` ergänzen, wie im Abschnitt «Neue Version veröffentlichen». Hat ein Agent den Pull Request eröffnet, gib ihm die Meldung. |
+| `Die Version … ist nicht höher als auf main` | Der Pull Request ändert den Navigator oder die eingebetteten Daten, in `CHANGELOG.md` fehlt aber ein Abschnitt mit höherer Version. Ohne ihn veröffentlicht der Workflow «Release» die Änderung nicht. | Abschnitt ergänzen, wie unter «Neue Version veröffentlichen». Bei einem Pull Request, der eine Änderung mit **Revert** zurücknimmt, muss die Nummer höher sein als die zuletzt veröffentlichte. Hat ein Agent den Pull Request eröffnet, gib ihm die Meldung. |
 | Ein Test schlägt fehl | Die Änderung hat ein Verhalten verändert | Änderung zurücknehmen oder berichtigen |
 | Lauf «Fassungen» rot, Pull Request ist ein Entwurf | Einbau, Prüfung oder Test gescheitert | Abschnitt «Wenn der Pull Request ein Entwurf ist» |
 | `Nicht geprüft: …` oder `Kein Erlass liess sich prüfen` | Fedlex hat zu mindestens einem Erlass dreimal nicht geantwortet. Der Lauf baut dann nichts ein, weil ihm eine neue Fassung entgehen könnte. | Workflow «Fassungen» später über **Run workflow** neu starten |
@@ -132,7 +149,7 @@ Mit **Run workflow** und dem Schalter **Probelauf** prüfst du den Ablauf, ohne 
 
 ### Einbau von Hand
 
-Diesen Weg geht eine Person mit Node.js auf ihrem Gerät, wenn der Workflow die Fassungen nicht einbauen kann. `node scripts/apply-fassungen.mjs` führt die Schritte 2 bis 4 in einem Lauf aus, erhöht die Version in `package.json`, `package-lock.json` und in der Produktdokumentation und ergänzt `CHANGELOG.md`. Die Einzelschritte:
+Diesen Weg geht eine Person mit Node.js auf ihrem Gerät, wenn der Workflow die Fassungen nicht einbauen kann. `node scripts/apply-fassungen.mjs` führt die Schritte 2 bis 4 in einem Lauf aus und fügt den Abschnitt mit der neuen Version in `CHANGELOG.md` ein. Die Einzelschritte:
 
 1. Klone das Repository und führe `npm ci` aus.
 2. Lade die Rohdaten des Erlasses, hier am Beispiel der VZAE:
@@ -151,7 +168,7 @@ Diesen Weg geht eine Person mit Node.js auf ihrem Gerät, wenn der Workflow die 
 3. Baue die Bibliothek: `node scripts/build-data.mjs`. Nach einer ersetzten Datei vergleichst du die neue `data/library.json` mit der Fassung im Repository (`git show HEAD:data/library.json`). Ändern dürfen sich nur das betroffene Werk und der betroffene Stand, dazu Datumsangaben, Datei-Adressen und die Angabe `generator` des Stands.
 4. Erzeuge die Prüfberichte: `node scripts/validate.mjs` und `node scripts/validate-refs.mjs`. Lies `data/VALIDATION.md` und `data/VALIDATION_REFS.md`.
 5. Führe `npm run test:core` und `npm run test:app` aus.
-6. Erhöhe die Version in `package.json`, ergänze `CHANGELOG.md`, setze die Version in `package-lock.json` und in der Produktdokumentation mit `node scripts/check-dokumentation.mjs --fix` und eröffne einen Pull Request. Hast du `apply-fassungen.mjs` verwendet, entfällt das Erhöhen: Das Skript setzt die Version an allen drei Orten selbst.
+6. Füge zuoberst in `CHANGELOG.md` einen Abschnitt mit der neuen Version ein und eröffne einen Pull Request. Hast du `apply-fassungen.mjs` verwendet, steht der Abschnitt schon dort.
 7. Schliesse das Issue nach der Release.
 
 ## Zeitgesteuerter Lauf: Übergabe, Verspätung, Start von Hand
@@ -178,7 +195,7 @@ Während der Erprobung zeigt der Navigator in der Kopfzeile neben dem Namen das 
 Entferne die BETA-Kennzeichnung aus dem SR-Navigator im Repository SEM-SGG/sr-navigator. Halte dich an AGENTS.md, Ablauf «BETA-Kennzeichnung entfernen».
 ```
 
-Der Agent setzt in `release.config.json` das Feld `beta` auf `false`, passt die Produktdokumentation an, erhöht die Version und eröffnet einen Pull Request. Prüfe ihn und führe ihn zusammen. Der Workflow «Release» veröffentlicht danach die neue Version ohne Etikett. Das Käfer-Symbol für Meldungen bleibt.
+Der Agent setzt in `release.config.json` das Feld `beta` auf `false`, passt die Produktdokumentation an, legt in `CHANGELOG.md` eine neue Version an und eröffnet einen Pull Request. Prüfe ihn und führe ihn zusammen. Der Workflow «Release» veröffentlicht danach die neue Version ohne Etikett. Das Käfer-Symbol für Meldungen bleibt.
 
 ## Einstellungen
 

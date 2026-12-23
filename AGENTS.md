@@ -17,8 +17,8 @@ Weitere Quellen: [`README.md`](README.md) (Aufbau, Befehle, Netzzugriff, Datenre
 - **Wortlaut von Erlassen:** Er stammt ausschliesslich von Fedlex, geladen über die Skripte (`scripts/fetch-raw.mjs`, `scripts/fetch-meta.mjs`, `scripts/build-data.mjs`, `scripts/apply-fassungen.mjs`). Bearbeite `data/library.json`, `raw/` und Wortlaut nie von Hand. Schwäche keine Prüfung ab, damit sie besteht.
 - **Datenregel:** Issues und Pull Requests sind öffentlich. Übernimm keine Inhalte mit dem Vermerk INTERN, VERTRAULICH oder GEHEIM, keine besonders schützenswerten Personendaten und keine Falldaten aus Verfahren in Dateien, Commits oder Pull Requests (README, Abschnitt «Datenregel»). Enthält ein Issue solche Inhalte, zitiere sie nicht und weise im Pull Request darauf hin.
 - **Netzzugriff des Navigators:** Der Navigator ruft nur `fedlex.data.admin.ch` und die Versionsangabe auf `sem-sgg.github.io` ab; die Content-Security-Policy in `build.mjs` lässt nichts anderes zu. Füge keine Abrufe hinzu. Ein Link, den die Person anklickt, ist kein Abruf und ist erlaubt.
-- **Produktdokumentation:** Jede Änderung an Funktion, Oberfläche oder Bedienweg zieht die Produktdokumentation `docs/sr-navigator-dokumentation.html` in allen drei Sprachen nach, dazu je nach Änderung die Anleitung im Werkzeug (`guide.*` in `src/app/i18n/`), `README.md`, die Projektseite (`site/index.template.html`) und `MAINTAINING.md`. Die Dokumentation erscheint auf der Projektseite unter `https://sem-sgg.github.io/sr-navigator/dokumentation.html`.
-- **Version und Changelog:** Ein Merge auf `main` mit höherer Version in `package.json` veröffentlicht automatisch eine Release und die Projektseite (Workflow «Release»). Erhöhe die Version, sobald sich der Navigator, die Projektseite oder die eingebetteten Daten ändern:
+- **Produktdokumentation:** Jede Änderung an Funktion, Oberfläche oder Bedienweg zieht die Produktdokumentation `docs/sr-navigator-dokumentation.html` in allen drei Sprachen nach, dazu je nach Änderung die Anleitung im Werkzeug (`guide.*` in `src/app/i18n/`), `README.md`, die Projektseite (`site/index.template.html`) und `MAINTAINING.md`. Die Bilder liegen einzeln in `docs/dokumentation/` und stehen im Text als `"dokumentation/<name>.webp"`. Lass die Platzhalter `{{VERSION}}`, `{{FAVICON}}` und `{{FONTS}}` stehen und bette keine Dateien in den Text ein; `scripts/build-site.mjs` setzt daraus eine einzige Datei zusammen. Die Dokumentation erscheint auf der Projektseite unter `https://sem-sgg.github.io/sr-navigator/dokumentation.html`.
+- **Version und Changelog:** Die Version steht nur im obersten Abschnitt von `CHANGELOG.md`. Bau, Projektseite, Produktdokumentation und Tests lesen sie dort (`scripts/lib/changelog.mjs`). `package.json` und `package-lock.json` haben kein Feld `version`; führe kein `npm version` aus. Ein Merge auf `main` mit einem neuen obersten Abschnitt veröffentlicht automatisch eine Release und die Projektseite (Workflow «Release»). Lege eine neue Version an, sobald sich der Navigator, die Projektseite oder die eingebetteten Daten ändern:
 
   | Änderung | Stufe | Beispiel |
   | --- | --- | --- |
@@ -26,14 +26,7 @@ Weitere Quellen: [`README.md`](README.md) (Aufbau, Befehle, Netzzugriff, Datenre
   | Neue Funktion oder neuer eingebetteter Erlass | Minor | `1.4.1` wird `1.5.0` |
   | Umbau, nach dem alte Projektdateien nicht mehr laden | Major | `1.4.1` wird `2.0.0` |
 
-  So erhöhst du sie an allen Stellen:
-
-  ```
-  npm version <neue-version> --no-git-tag-version
-  node scripts/check-dokumentation.mjs --fix
-  ```
-
-  Füge danach zuoberst in `CHANGELOG.md` einen Abschnitt `## <version> (<Tag>. <Monat> <Jahr>)` ein, zum Beispiel `## 1.4.2 (2. Dezember 2026)`, mit je einer Zeile `- ` pro Änderung, verständlich für Nutzende. Der Abschnitt wird zum Text der Release. Lautet der Auftrag, in einem bestehenden Pull Request die Version in der Produktdokumentation und in `package-lock.json` nachzusetzen (`MAINTAINING.md`, «Neue Version veröffentlichen», Schritt 7), führst du auf dessen Zweig `node scripts/check-dokumentation.mjs --fix` aus, committest `docs/sr-navigator-dokumentation.html` und `package-lock.json` und pushst ohne `--force`. Das Skript setzt in `package-lock.json` nur die beiden Felder `version`; führe dafür kein `npm install` aus. Nennt ein älterer Auftrag nur die Produktdokumentation, gilt dasselbe. Änderungen nur an `MAINTAINING.md`, `AGENTS.md`, Tests oder Workflows brauchen keine neue Version. Eine Änderung an `docs/sr-navigator-dokumentation.html` oder `site/` ohne neue Version stellt die Projektseite nach dem Merge neu bereit.
+  Füge dazu zuoberst in `CHANGELOG.md` einen Abschnitt `## <version> (<Tag>. <Monat> <Jahr>)` ein, zum Beispiel `## 1.4.2 (2. Dezember 2026)`, mit je einer Zeile `- ` pro Änderung, verständlich für Nutzende. Der Abschnitt wird zum Text der Release. Mehr ist nicht zu tun. Verlangt ein älterer Auftrag, die Version in der Produktdokumentation oder in `package-lock.json` nachzusetzen, änderst du nichts und antwortest der Fachperson, dass der Bau das übernimmt. Änderungen nur an `MAINTAINING.md`, `AGENTS.md`, Tests oder Workflows brauchen keine neue Version. Eine Änderung an der Produktdokumentation (`docs/sr-navigator-dokumentation.html`, `docs/dokumentation/`) oder an `site/` ohne neue Version stellt die Projektseite nach dem Merge neu bereit.
 
 ## Prüfbefehle
 
@@ -43,7 +36,7 @@ Diese Befehle laufen vor jedem Pull Request, in dieser Reihenfolge, im Wurzelver
 | --- | --- |
 | `npm ci` | endet ohne Fehler |
 | `node scripts/release-info.mjs` | `Version <x>: Abschnitt in CHANGELOG.md vorhanden, Datei sr-navigator.html.` |
-| `node scripts/check-dokumentation.mjs` | `docs/sr-navigator-dokumentation.html: Version <x> an allen 11 Stellen.` und `package-lock.json: Version <x> in beiden Feldern.` |
+| `node scripts/check-dokumentation.mjs` | `docs/sr-navigator-dokumentation.html: 11 Stellen mit {{VERSION}}, 21 Bilder, alles vorhanden.` |
 | `node scripts/check-version.mjs` | `Version <x>: Navigator und eingebettete Daten unverändert, keine neue Version nötig.` oder `Version <alt> -> <neu>: Änderung am Navigator mit neuer Version.` |
 | `SR_NO_NET=1 npm run test:core` | `fail 0`; ohne Ordner `raw/` acht übersprungen |
 | `npm run test:release` | `fail 0`, `skipped 0` |
@@ -79,8 +72,8 @@ Du behebst nur die Ursache. Die neuen Fassungen baut der Workflow danach selbst 
    - Ist `fedlex.data.admin.ch` aus deiner Umgebung erreichbar, führst du `node scripts/apply-fassungen.mjs --out <ordner>` aus. Das Skript lädt die Rohdaten, baut die Bibliothek und erzeugt die Prüfberichte. Das Ergebnis steht in `<ordner>/einbau.json`.
    - Sonst nimmst du die Daten des Entwurfs: `git fetch origin fassungen/einbau` und `git checkout FETCH_HEAD -- data/`. Damit laufen die Tests ohne Rohdaten. Einen Fehler beim Laden oder Bauen kannst du so nicht nachstellen; schreibe das im Pull Request.
 5. Suche die Ursache im Code: Parser `src/core/parser.js`, Datenmodell `src/core/model.js`, Abruf `src/core/fedlex.js`, Prüfskripte `scripts/validate.mjs` und `scripts/validate-refs.mjs`, Tests in `test/`. Achte auf Schritte, die scheitern, auf Prüfungen mit `validation.passed` gleich `false` und auf `foreign` (inhaltliche Änderung an einem nicht betroffenen Erlass). Behebe die Ursache dort und belege die Korrektur mit einem Test in `test/core/` oder `test/release/`. Erwartet ein Test einen Wortlaut, den Fedlex berichtigt hat, änderst du den Test so, dass er mit dem bisherigen und dem neuen Stand besteht.
-6. Prüfe die Korrektur mit den neuen Daten aus Schritt 4. Setze danach alles zurück, was der Einbau geändert hat: `git checkout origin/main -- data/ docs/sr-navigator-dokumentation.html package.json package-lock.json CHANGELOG.md`. Diese Änderungen gehören nicht in deinen Pull Request.
-7. Betrifft deine Korrektur `src/`, erhöhst du die Version um eine Patch-Stufe und ergänzt `CHANGELOG.md` (Abschnitt «Grundregeln»). Der Workflow erhöht die Version beim Einbau nochmals.
+6. Prüfe die Korrektur mit den neuen Daten aus Schritt 4. Setze danach alles zurück, was der Einbau geändert hat: `git checkout origin/main -- data/ CHANGELOG.md`. Diese Änderungen gehören nicht in deinen Pull Request.
+7. Betrifft deine Korrektur `src/`, legst du in `CHANGELOG.md` eine neue Version an, eine Patch-Stufe höher (Abschnitt «Grundregeln»). Der Workflow erhöht die Version beim Einbau nochmals.
 8. Führe die Prüfbefehle auf dem Stand deines Zweigs aus, bei einer Änderung in `src/core/` auch `npm run test:core` mit Rohdaten und ohne `SR_NO_NET`.
 9. Eröffne den Pull Request gegen `main`. «Ausgangslage» nennt den Entwurf und die Ursache. «Testing» trennt die Ergebnisse mit den bisherigen und mit den neuen Daten. Unter «Von der prüfenden Person zu kontrollieren» steht der Weg nach dem Zusammenführen: «Lass den Entwurf #… offen. Starte unter **Actions** den Workflow «Fassungen» über **Run workflow**. Er baut die Fassungen neu ein und aktualisiert den Entwurf. Prüfe ihn danach und führe ihn zusammen.» Schreibe kein `Closes #…` für das Issue «Neue Fassungen auf Fedlex»: Der Pull Request des Workflows schliesst es.
 
@@ -98,7 +91,7 @@ Fest eingebettet heisst: Der Erlass ist in der Datei enthalten, ohne dass Nutzen
 4. Lade die Rohdaten aller eingebetteten Erlasse, auch des neuen: `node scripts/fetch-raw.mjs cc/<jahr>/<nummer> …` und `node scripts/fetch-meta.mjs cc-<jahr>-<nummer> …`. `fetch-meta.mjs` meldet «abweichende Datei-URLs: 0».
 5. Baue und prüfe: `node scripts/build-data.mjs`, `node scripts/validate.mjs`, `node scripts/validate-refs.mjs`. Lies `data/VALIDATION.md` und `data/VALIDATION_REFS.md` mit den Kriterien aus `MAINTAINING.md`. `npm run build` warnt, wenn die Datei grösser als 8 MB wird; nenne die neue Grösse im Pull Request.
 6. Führe alle Stellen nach, die die eingebetteten Erlasse aufzählen oder zählen: `README.md` («Funktionen» und Befehle für die Rohdaten), `site/index.template.html` (DE, FR, IT), `guide.zweck` in `src/app/i18n/de.js`, `fr.js` und `it.js`, `docs/sr-navigator-dokumentation.html` (Liste, «fünf», Kennzahlen, DE, FR, IT) und `MAINTAINING.md`. Suche mit `grep -rn "EESV" --exclude-dir=node_modules --exclude-dir=raw .`. Passe Tests an, die die Liste oder die Zahl der eingebetteten Erlasse prüfen.
-7. Erhöhe die Version um eine Minor-Stufe und ergänze `CHANGELOG.md` (Abschnitt «Grundregeln»).
+7. Lege in `CHANGELOG.md` eine neue Version an, eine Minor-Stufe höher (Abschnitt «Grundregeln»).
 8. Führe die Prüfbefehle aus, dazu `npm run test:core` mit Rohdaten und ohne `SR_NO_NET`.
 9. Eröffne den Pull Request. Unter «Von der prüfenden Person zu kontrollieren» nennst du Erlass, SR-Nummer, Zahl der Fassungen mit Wortlaut, Ergebnis der Prüfberichte und die neue Dateigrösse. Der Workflow «Fassungen» prüft den Erlass ab dem nächsten Montag mit.
 
@@ -114,7 +107,7 @@ Behebe den Fehler aus Issue #… im Repository SEM-SGG/sr-navigator. Halte dich 
 4. Betrifft der Fehler den Wortlaut, vergleiche mit der XML-Datei von Fedlex. Steht der Fehler schon bei Fedlex, änderst du keinen Wortlaut; erkläre das im Pull Request oder in deiner Antwort an die Fachperson.
 5. Schreibe zuerst einen Test, der den Fehler zeigt: `test/core/` für Parser, Modell und Abruf, `test/app/unit.test.mjs` für reine Funktionen der Oberfläche, `test/app/*.spec.mjs` für das Verhalten im Browser. Behebe dann den Fehler.
 6. Ändert sich ein Text der Oberfläche, änderst du ihn in Deutsch, Französisch und Italienisch. Ändert sich ein Bedienweg, ziehst du die Produktdokumentation und die Anleitung nach.
-7. Erhöhe die Version um eine Patch-Stufe und ergänze `CHANGELOG.md`.
+7. Lege in `CHANGELOG.md` eine neue Version an, eine Patch-Stufe höher.
 8. Führe die Prüfbefehle aus und eröffne den Pull Request mit `Closes #<nummer>`.
 
 ### BETA-Kennzeichnung entfernen
@@ -128,7 +121,7 @@ Hintergrund: Während der Erprobung zeigt die Kopfzeile neben dem Produktnamen d
 1. Lege einen Zweig ab `origin/main` an.
 2. Setze in `release.config.json` das Feld `"beta"` auf `false`. Lösche weder das Feld noch den Code und die Texte des Etiketts; die Tests prüfen beide Stellungen des Schalters.
 3. Streiche in `docs/sr-navigator-dokumentation.html`, Kasten «Integrierte Anleitung, Fehlermeldung & Rückmeldung», in Deutsch, Französisch und Italienisch nur den Satzteil zur Erprobung und zum Etikett. Der Satz zum Käfer-Symbol bleibt.
-4. Erhöhe die Version um eine Patch-Stufe und ergänze `CHANGELOG.md`, zum Beispiel mit «Die Erprobung ist abgeschlossen: Die Kopfzeile zeigt das Etikett BETA nicht mehr.» (Abschnitt «Grundregeln»).
+4. Lege in `CHANGELOG.md` eine neue Version an, eine Patch-Stufe höher, zum Beispiel mit «Die Erprobung ist abgeschlossen: Die Kopfzeile zeigt das Etikett BETA nicht mehr.» (Abschnitt «Grundregeln»).
 5. Führe die Prüfbefehle aus und eröffne den Pull Request. Unter «Von der prüfenden Person zu kontrollieren» nennst du, dass die Kopfzeile nach dem Zusammenführen und der Release kein Etikett mehr zeigt und das Käfer-Symbol bleibt.
 
 ### Pull Requests von Dependabot

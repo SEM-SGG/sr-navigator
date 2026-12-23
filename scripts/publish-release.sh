@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Veröffentlicht den SR-Navigator als Release im Repository. Läuft in GitHub Actions (Workflow «Release»).
 #
-#   scripts/publish-release.sh plan      stellt fest, ob die Version aus package.json schon veröffentlicht ist,
+#   scripts/publish-release.sh plan      stellt fest, ob die Version aus CHANGELOG.md schon veröffentlicht ist,
 #                                        und schreibt build=true|false nach $GITHUB_OUTPUT
 #   scripts/publish-release.sh publish   legt die Release v<version> mit der gebauten Datei an; setzt einen Build in dist/ voraus
 #
@@ -27,7 +27,7 @@ case "$mode" in
       { echo "build=${build}"; echo "version=${version}"; echo "tag=${tag}"; } >> "$GITHUB_OUTPUT"
     fi
     if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && $exists; then
-      echo "SR-Navigator ${version} ist bereits veröffentlicht. Für eine neue Release \`version\` in \`package.json\` erhöhen." >> "$GITHUB_STEP_SUMMARY"
+      echo "SR-Navigator ${version} ist bereits veröffentlicht. Für eine neue Release zuoberst in \`CHANGELOG.md\` einen Abschnitt mit höherer Version einfügen." >> "$GITHUB_STEP_SUMMARY"
     fi
     ;;
   publish)

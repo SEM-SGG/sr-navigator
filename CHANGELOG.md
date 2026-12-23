@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.5.3 (24. Dezember 2026)
+
+- Der Navigator und die eingebetteten Erlasse sind unverändert. Neu ist nur, wie die Version und die Produktdokumentation im Repository gepflegt werden. Wer Version 1.5.2 hat, muss die Datei nicht ersetzen.
+
 ## 1.5.2 (23. Dezember 2026)
 
 - AIG (SR 142.20), Stand vom 12. Juni 2026: Fedlex hat die Dateien in Deutsch, Französisch und Italienisch neu veröffentlicht. Der Navigator enthält jetzt die neuen Dateien.

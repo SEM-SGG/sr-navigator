@@ -10,6 +10,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fontFaceCss } from './build-fonts.mjs';
 import { faviconLinks } from './scripts/lib/favicon.mjs';
+import { currentVersion } from './scripts/lib/changelog.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -81,14 +82,14 @@ const icons = readFileSync(p('src/app/assets/icons.svg'), 'utf8').replace(/<\?xm
 // ------------------------------------------------------------ Daten einbetten (je Erlass gzip + base64, beim Öffnen entpackt)
 const gz = (obj) => gzipSync(Buffer.from(JSON.stringify(obj)), { level: 9 }).toString('base64');
 const index = { order, works: Object.fromEntries(order.map((id) => [id, summarize(lib.works[id])])) };
-// Version aus package.json; Adressen für den Hinweis auf eine neuere Version aus release.config.json.
+// Version aus CHANGELOG.md (oberster Abschnitt); Adressen für den Hinweis auf eine neuere Version aus release.config.json.
 // --built JJJJ-MM-TT setzt das Build-Datum (für Tests des Hinweises), --repo-url übersteuert das Repository.
-const pkg = readJson(p('package.json'));
+const version = currentVersion(readFileSync(p('CHANGELOG.md'), 'utf8'));
 const relFile = p('release.config.json');
 const release = existsSync(relFile) ? readJson(relFile) : null;
 if (release && opt('--repo-url', null)) release.repoUrl = opt('--repo-url');
 const builtAt = opt('--built', null) ? new Date(opt('--built') + 'T12:00:00Z').toISOString() : new Date().toISOString();
-const meta = { built: builtAt, version: pkg.version, release, fixtures: useFix || !!lib.fixtures, library: libFile.replace(ROOT + '/', ''), generated: lib.generated || null, excluded: [...exclude], core: useCore };
+const meta = { built: builtAt, version, release, fixtures: useFix || !!lib.fixtures, library: libFile.replace(ROOT + '/', ''), generated: lib.generated || null, excluded: [...exclude], core: useCore };
 // Die Versionsprüfung ruft version.json von der Projektseite ab. Nur dieser Ursprung kommt zu Fedlex hinzu.
 if (release && args.includes('--no-update-check')) { delete release.siteUrl; delete release.manifest; }
 const siteOrigin = release && /^https:\/\/[\w-]+\.github\.io\/[\w.-]+\/$/.test(release.siteUrl || '') && release.manifest ? new URL(release.siteUrl).origin : null;

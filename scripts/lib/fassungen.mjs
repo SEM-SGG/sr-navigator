@@ -34,30 +34,6 @@ export function bumpPatch(version) {
   return `${m[1]}.${m[2]}.${Number(m[3]) + 1}`;
 }
 
-/**
- * Erhöht die Version in package.json und package-lock.json (Wurzel und packages[""]) und lässt den übrigen Text
- * unverändert. Ergebnis { version, pkg, lock } mit den neuen Texten.
- */
-export function bumpVersionFiles(pkgText, lockText) {
-  const pkg = JSON.parse(pkgText);
-  const lock = JSON.parse(lockText);
-  const from = pkg.version;
-  const version = bumpPatch(from);
-  if (lock.version !== from || !lock.packages || !lock.packages[''] || lock.packages[''].version !== from) {
-    throw new Error(`package-lock.json nennt nicht die Version ${from} aus package.json. Führe «node scripts/check-dokumentation.mjs --fix» aus und committe die Lock-Datei.`);
-  }
-  const re = new RegExp(`("version"\\s*:\\s*)"${from.replace(/\./g, '\\.')}"`);
-  const pkgOut = pkgText.replace(re, `$1"${version}"`);
-  let n = 0;
-  const lockOut = lockText.replace(new RegExp(re.source, 'g'), (m, p) => (n++ < 2 ? `${p}"${version}"` : m));
-  const p2 = JSON.parse(pkgOut), l2 = JSON.parse(lockOut);
-  if (p2.version !== version || l2.version !== version || l2.packages[''].version !== version) throw new Error('Version liess sich nicht eindeutig ersetzen.');
-  // Sonst darf sich nichts ändern
-  p2.version = from; l2.version = from; l2.packages[''].version = from;
-  if (JSON.stringify(p2) !== JSON.stringify(pkg) || JSON.stringify(l2) !== JSON.stringify(lock)) throw new Error('Beim Ersetzen der Version hätte sich mehr geändert.');
-  return { from, version, pkg: pkgOut, lock: lockOut };
-}
-
 /** Fügt zuoberst in CHANGELOG.md den Abschnitt «## <version> (<Datum>)» mit den Zeilen ein. */
 export function insertChangelog(markdown, version, dateText, lines) {
   if (!lines.length) throw new Error('Changelog ohne Einträge.');

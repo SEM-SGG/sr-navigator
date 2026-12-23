@@ -26,7 +26,7 @@ function sandbox() {
   git(['init', '--bare', '--quiet', '-b', 'main', remote], dir);
   git(['init', '--quiet', '-b', 'main']);
   mkdirSync(join(work, 'data'));
-  writeFileSync(join(work, 'package.json'), '{ "version": "1.3.0" }\n');
+  writeFileSync(join(work, 'package.json'), '{}\n');
   writeFileSync(join(work, 'CHANGELOG.md'), '# Änderungen\n');
   writeFileSync(join(work, 'data/library.json'), '{}');
   git(['add', '.']); git(['commit', '--quiet', '-m', 'Ausgangsstand']);
@@ -34,7 +34,8 @@ function sandbox() {
   writeFileSync(join(bin, 'gh'), `#!/usr/bin/env bash\nexec bash "${join(ROOT, 'test/release/gh-stub.sh')}" "$@"\n`, { mode: 0o755 });
   // Ergebnis eines Einbaus: geänderte Dateien im Arbeitsbaum, einbau.json und tests.json im Ordner out
   const change = (version) => {
-    writeFileSync(join(work, 'package.json'), `{ "version": "${version}" }\n`);
+    writeFileSync(join(work, 'CHANGELOG.md'), `# Änderungen\n\n## ${version} (1. Dezember 2026)\n\n- neu\n`);
+    writeFileSync(join(work, 'package.json'), '{ "gehört": "nicht in den Commit" }\n');
     writeFileSync(join(work, 'data/library.json'), JSON.stringify({ v: version }));
     writeFileSync(join(work, 'notiz.txt'), 'gehört nicht in den Commit');
   };
@@ -102,7 +103,7 @@ test('publish: eröffnet den Pull Request auf dem festen Zweig, Commit von githu
   assert.match(pr.body, /<!-- sr-fassungen-fingerabdruck: aaaaaaaaaaaaaaaa -->/);
   assert.match(pr.body, /\nCloses #7\n$/);
   assert.equal(s.remoteGit(['log', '-1', '--format=%an <%ae>|%s', 'fassungen/einbau']), 'github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>|SR-Navigator 1.3.1: VZAE-Fassung vom 1. Oktober 2026 nachgeführt');
-  assert.deepEqual(s.remoteGit(['diff', '--name-only', 'main', 'fassungen/einbau']).split('\n'), ['data/library.json', 'package.json'], 'nur Dateien des Einbaus');
+  assert.deepEqual(s.remoteGit(['diff', '--name-only', 'main', 'fassungen/einbau']).split('\n'), ['CHANGELOG.md', 'data/library.json'], 'nur Dateien des Einbaus');
   assert.equal(s.remoteGit(['rev-parse', 'main']), s.remoteGit(['rev-parse', 'fassungen/einbau~1']), 'Zweig beginnt auf main');
 });
 

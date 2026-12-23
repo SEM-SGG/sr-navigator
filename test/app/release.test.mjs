@@ -2,15 +2,16 @@
 // scripts/build-site.mjs (in einem leeren Ordner). Ohne DOM und ohne Netz.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, cpSync, existsSync, realpathSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, cpSync, existsSync, realpathSync, rmSync, symlinkSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { releaseInfo, compareVersions, parseManifest, ageDays, shouldAutoCheck, lastCheck, hintState, snooze, autoCheckEnabled, FRESH_DAYS } from '../../src/app/lib/release.js';
-import { changelogSection, changelogDate } from '../../scripts/lib/changelog.mjs';
+import { changelogSection, changelogDate, currentVersion } from '../../scripts/lib/changelog.mjs';
 import { buildManifest } from '../../scripts/build-site.mjs';
 import { faviconLinks } from '../../scripts/lib/favicon.mjs';
+import { renderDoc } from '../../scripts/lib/dokumentation.mjs';
 
 const REL = { repoUrl: 'https://github.com/example-org/sr-navigator', asset: 'sr-navigator.html', siteUrl: 'https://example-org.github.io/sr-navigator/', manifest: 'version.json', checkEveryHours: 24, snoozeDays: 7, remindAfterDays: 60 };
 const META = { built: '2026-06-01T12:00:00.000Z', version: '1.3.0', release: REL };
@@ -183,12 +184,11 @@ test('changelogSection: Abschnitt der Version ohne Überschrift, null wenn er fe
   assert.equal(changelogDate(md, '1.1.0'), null);
 });
 
-test('Release-Angaben stimmen überein: package.json, CHANGELOG.md, release.config.json', () => {
+test('Release-Angaben stimmen überein: CHANGELOG.md, release.config.json', () => {
   const root = new URL('../../', import.meta.url);
-  const pkg = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
-  assert.ok(changelogSection(readFileSync(new URL('CHANGELOG.md', root), 'utf8'), pkg.version), `CHANGELOG.md ohne Abschnitt ${pkg.version}`);
+  const version = currentVersion(readFileSync(new URL('CHANGELOG.md', root), 'utf8'));
   const cfg = JSON.parse(readFileSync(new URL('release.config.json', root), 'utf8'));
-  const r = releaseInfo({ built: '2026-01-01T00:00:00Z', version: pkg.version, release: cfg });
+  const r = releaseInfo({ built: '2026-01-01T00:00:00Z', version, release: cfg });
   assert.ok(r.downloadUrl, 'release.config.json ergibt keine Download-Adresse');
   assert.ok(r.downloadUrl.endsWith('/' + cfg.asset));
   assert.ok(r.manifestUrl, 'release.config.json ergibt keine Adresse der Versionsangabe');
@@ -203,10 +203,11 @@ function siteSandbox({ app = true } = {}) {
   const root = fileURLToPath(new URL('../../', import.meta.url));
   // realpath: Unter macOS ist tmpdir() ein symbolischer Link; sonst erkennt das Skript den direkten Aufruf nicht.
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'sr-site-')));
-  for (const f of ['scripts/build-site.mjs', 'scripts/lib/changelog.mjs', 'scripts/lib/favicon.mjs', 'src/app/assets/favicon.svg', 'src/app/assets/favicon-32.png', 'site/index.template.html', 'docs/sr-navigator-dokumentation.html', 'package.json', 'CHANGELOG.md', 'release.config.json']) {
+  for (const f of ['scripts/build-site.mjs', 'scripts/lib/changelog.mjs', 'scripts/lib/favicon.mjs', 'src/app/assets/favicon.svg', 'src/app/assets/favicon-32.png', 'site/index.template.html', 'scripts/lib/dokumentation.mjs', 'build-fonts.mjs', 'docs/sr-navigator-dokumentation.html', 'docs/dokumentation', 'CHANGELOG.md', 'release.config.json']) {
     mkdirSync(join(dir, f, '..'), { recursive: true });
-    cpSync(join(root, f), join(dir, f));
+    cpSync(join(root, f), join(dir, f), { recursive: true });
   }
+  symlinkSync(join(root, 'node_modules'), join(dir, 'node_modules')); // Schriften der Dokumentation
   const cfg = JSON.parse(readFileSync(join(dir, 'release.config.json'), 'utf8'));
   // Inhalt mit Zeichen ausserhalb von ASCII, Zeilenenden \r\n und Nullbyte: Die Kopie muss Byte für Byte gleich sein.
   const bytes = Buffer.concat([Buffer.from('<!DOCTYPE html>\r\n<title>SR-Navigator «Prüfung» ß</title>\n', 'utf8'), Buffer.from([0, 255, 254, 10])]);
@@ -222,8 +223,10 @@ test('build-site: app/index.html ist bytegleich zu dist/<asset>; ohne Datei ents
   assert.ok(readFileSync(join(s.out, 'app/index.html')).equals(s.bytes), 'Kopie weicht ab');
   assert.match(a.stdout, /app\/index\.html/);
   for (const f of ['index.html', 'version.json', '.nojekyll', 'dokumentation.html']) assert.ok(existsSync(join(s.out, f)), f);
-  // Produktdokumentation unter der festen Adresse dokumentation.html, Byte für Byte wie im Repository.
-  assert.ok(readFileSync(join(s.out, 'dokumentation.html')).equals(readFileSync(join(s.dir, 'docs/sr-navigator-dokumentation.html'))), 'Kopie der Dokumentation weicht ab');
+  // Produktdokumentation unter der festen Adresse dokumentation.html, mit der Version aus CHANGELOG.md.
+  const version = currentVersion(readFileSync(join(s.dir, 'CHANGELOG.md'), 'utf8'));
+  assert.equal(readFileSync(join(s.out, 'dokumentation.html'), 'utf8'), renderDoc(s.dir, { version }));
+  assert.equal(JSON.parse(readFileSync(join(s.out, 'version.json'), 'utf8')).version, version);
   // Die Projektseite führt in allen drei Sprachen zuerst zum Navigator im Browser, daneben zum Download.
   const page = readFileSync(join(s.out, 'index.html'), 'utf8');
   assert.equal((page.match(/<a class="btn" href="app\/">/g) || []).length, 3);
@@ -253,8 +256,13 @@ test('build-site --require-app: bricht ohne dist/<asset> mit Meldung ab und schr
   assert.ok(readFileSync(join(s.out, 'app/index.html')).equals(s.bytes));
 });
 
-test('build-site: ohne Produktdokumentation bricht das Skript mit Meldung ab und schreibt nichts', () => {
+test('build-site: ohne Produktdokumentation oder mit fehlendem Bild bricht das Skript mit Meldung ab und schreibt nichts', () => {
   const s = siteSandbox();
+  rmSync(join(s.dir, 'docs/dokumentation/overview-de.webp'));
+  const b = s.run();
+  assert.notEqual(b.status, 0);
+  assert.match(b.stderr, /Zeile \d+: Das Bild docs\/dokumentation\/overview-de\.webp fehlt/);
+  assert.equal(existsSync(s.out), false, 'keine halbe Seite');
   rmSync(join(s.dir, 'docs/sr-navigator-dokumentation.html'));
   const r = s.run();
   assert.notEqual(r.status, 0);
@@ -266,9 +274,8 @@ test('Favicon «SR»: Navigator, Projektseite und Produktdokumentation tragen di
   const root = fileURLToPath(new URL('../../', import.meta.url));
   const links = faviconLinks(root);
   assert.equal((links.match(/<link rel="icon" [^>]*href="data:image\/(png|svg\+xml);base64,[A-Za-z0-9+/=]+">/g) || []).length, 2);
-  // Die Dokumentation wird unverändert kopiert; nach einer Änderung an den Favicon-Dateien die zwei Zeilen dort ersetzen.
-  const doc = readFileSync(join(root, 'docs/sr-navigator-dokumentation.html'), 'utf8');
-  assert.ok(doc.includes(links), 'Favicon in docs/sr-navigator-dokumentation.html fehlt oder ist veraltet');
+  const doc = renderDoc(root, { version: '1.2.3' });
+  assert.ok(doc.includes(links), 'Favicon in der Dokumentation fehlt');
   // Dazu dasselbe Symbol in Kopf- und Fusszeile der Dokumentation (Inhalt von favicon.svg ohne <svg>-Hülle); es ersetzt dort das Kürzel «SR».
   const svg = readFileSync(join(root, 'src/app/assets/favicon.svg'), 'utf8').trim();
   const mark = `<svg class="brand-mark" viewBox="0 0 32 32" width="20" height="20" role="img" aria-label="SR" focusable="false">${svg.slice(svg.indexOf('>') + 1, svg.lastIndexOf('</svg>'))}</svg>`;
