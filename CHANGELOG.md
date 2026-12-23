@@ -1,5 +1,19 @@
 # Änderungen
 
+## 1.5.2 (23. Dezember 2026)
+
+- AIG (SR 142.20), Stand vom 12. Juni 2026: Fedlex hat die Dateien in Deutsch, Französisch und Italienisch neu veröffentlicht. Der Navigator enthält jetzt die neuen Dateien.
+- AIG (SR 142.20), Stand vom 1. November 2026: Fedlex hat die Dateien in Deutsch, Französisch und Italienisch neu veröffentlicht. Der Navigator enthält jetzt die neuen Dateien.
+- AIG (SR 142.20), Stand vom 1. Januar 2027: Fedlex hat die Dateien in Deutsch, Französisch und Italienisch neu veröffentlicht. Der Navigator enthält jetzt die neuen Dateien.
+- VZAE (SR 142.201): Der Navigator enthält die neue Fassung vom 1. Januar 2027.
+- VZAE (SR 142.201): Fedlex führt die Fassung vom 15. Januar 2027 ohne Text im Format XML. Der Navigator zeigt sie auf der Zeitachse, ohne Wortlaut.
+- VEV (SR 142.204): Fedlex führt die Fassung vom 15. Januar 2027 ohne Text im Format XML. Der Navigator zeigt sie auf der Zeitachse, ohne Wortlaut.
+- VEV (SR 142.204), Stand vom 12. Juni 2026: Fedlex hat die Dateien in Deutsch, Französisch und Italienisch neu veröffentlicht. Der Navigator enthält jetzt die neuen Dateien.
+- VEV (SR 142.204), Stand vom 1. Oktober 2026: Fedlex hat die Dateien in Deutsch, Französisch und Italienisch neu veröffentlicht. Der Navigator enthält jetzt die neuen Dateien.
+- AsylG (SR 142.31), Stand vom 1. Juni 2026: Fedlex hat die Dateien in Deutsch, Französisch und Italienisch neu veröffentlicht. Der Navigator enthält jetzt die neuen Dateien.
+- AsylG (SR 142.31), Stand vom 12. Juni 2026: Fedlex hat die Dateien in Deutsch, Französisch und Italienisch neu veröffentlicht. Der Navigator enthält jetzt die neuen Dateien.
+- AsylG (SR 142.31), Stand vom 1. Januar 2027: Fedlex hat die Dateien in Deutsch, Französisch und Italienisch neu veröffentlicht. Der Navigator enthält jetzt die neuen Dateien.
+
 ## 1.5.1 (28. November 2026)
 
 - Der Browser-Tab zeigt das Symbol «SR» (weiss auf Rot) für den Navigator, die Projektseite und die Produktdokumentation.
