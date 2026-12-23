@@ -201,7 +201,7 @@ export function keyLabel(key) {
   return parts.length ? parts.join(' ') : 'Text';
 }
 
-const CHANGE_DE = { inserted: 'eingefügt', replaced: 'geändert', amended: 'geändert', editorial: 'redaktionell geändert', deleted: 'gestrichen', repealed: 'aufgehoben', base: 'neu', fn: 'Fussnoten geändert' };
+const CHANGE_DE = { inserted: 'eingefügt', replaced: 'geändert', amended: 'geändert', editorial: 'redaktionell geändert', deleted: 'gestrichen', repealed: 'aufgehoben', base: 'neu', fn: 'Fussnoten geändert', origin: 'neu gefasst mit gleichem Wortlaut' };
 
 // Vergleich wie im Datenmodell: Text nach normText (rein typografische Unterschiede zählen nicht), Fussnoten als Menge
 // ihrer Texte ohne Nummer.
@@ -209,11 +209,14 @@ const nt = (s) => normText(plain(s));
 const fnSet = (list) => (list || []).map((f) => nt(f.t)).sort().join('\u0001');
 const sameText = (a, b) => nt(a.t) === nt(b.t) && nt(a.l) === nt(b.l) && nt(a.html) === nt(b.html);
 const canonVersion = (v) => (v ? JSON.stringify([nt(v.label), nt(v.title), !!v.missing, !!v.repealed, fnSet(v.fn), v.blocks.map((b) => [b.k, nt(b.l), nt(b.t), nt(b.html), fnSet(b.fn)])]) : null);
+// Wortlaut eines Blocks für die Gegenüberstellung alt und neu
+const blockWords = (b) => plain([b.l, b.t, b.html].filter(Boolean).join(' '));
 const unitLabel = (b, uid, lang, stage) => { const v = getVersion(b, uid, lang, stage); return (v && plain(v.label)) || uid; };
 
 /**
  * Bestimmungen, deren Wortlaut oder Fussnoten im Stand sich zwischen alter und neuer Bibliothek unterscheiden
- * (ersetzte Datei). Rein typografische Unterschiede zählen nicht. Ergebnis [{ unit, label, changes: [{ key, change }] }]
+ * (ersetzte Datei). Rein typografische Unterschiede zählen nicht.
+ * Ergebnis [{ unit, label, changes: [{ key, change, alt, neu }] }]; alt und neu: Wortlaut, nur wo er sich unterscheidet
  */
 export function stageDiff(oldB, newB, stageId, lang) {
   const out = [];
@@ -227,18 +230,18 @@ export function stageDiff(oldB, newB, stageId, lang) {
     if (!av && bv) changes.push({ key: null, change: 'inserted' });
     else if (av && !bv) changes.push({ key: null, change: 'deleted' });
     else if (av && bv) {
-      if (nt(av.title) !== nt(bv.title) || nt(av.label) !== nt(bv.label)) changes.push({ key: '_title', change: 'replaced' });
+      if (nt(av.title) !== nt(bv.title) || nt(av.label) !== nt(bv.label)) changes.push({ key: '_title', change: 'replaced', alt: plain(`${av.label || ''} ${av.title || ''}`), neu: plain(`${bv.label || ''} ${bv.title || ''}`) });
       const pm = new Map(av.blocks.map((x) => [x.k, x]));
       const bm = new Set(bv.blocks.map((x) => x.k));
       for (const x of bv.blocks) {
         const p = pm.get(x.k);
-        if (!p) changes.push({ key: x.k, change: 'inserted' });
+        if (!p) changes.push({ key: x.k, change: 'inserted', alt: '', neu: blockWords(x) });
         else {
-          if (!sameText(p, x)) changes.push({ key: x.k, change: 'replaced' });
+          if (!sameText(p, x)) changes.push({ key: x.k, change: 'replaced', alt: blockWords(p), neu: blockWords(x) });
           if (fnSet(p.fn) !== fnSet(x.fn)) changes.push({ key: x.k, change: 'fn' });
         }
       }
-      for (const x of av.blocks) if (!bm.has(x.k)) changes.push({ key: x.k, change: 'deleted' });
+      for (const x of av.blocks) if (!bm.has(x.k)) changes.push({ key: x.k, change: 'deleted', alt: blockWords(x), neu: '' });
       if (fnSet(av.fn) !== fnSet(bv.fn)) changes.push({ key: null, change: 'fn' });
       if (!!av.repealed !== !!bv.repealed) changes.push({ key: null, change: bv.repealed ? 'repealed' : 'inserted' });
     }
@@ -248,27 +251,90 @@ export function stageDiff(oldB, newB, stageId, lang) {
   return out;
 }
 
-/** Bestimmungen, die ein neuer Stand gegenüber dem Vorstand ändert (changesOfStage), je Bestimmung gruppiert. */
+/**
+ * Bestimmungen, die ein neuer Stand gegenüber dem Vorstand ändert (changesOfStage), je Bestimmung gruppiert.
+ * Ein Teil mit gleichem Wortlaut und neuer Herkunft (der Änderungserlass fasst den ganzen Anhang neu) heisst «origin».
+ */
 export function stageChanges(newB, stageId, lang) {
   const by = new Map();
+  const at = newB.stages.findIndex((s) => s.id === stageId);
+  const before = at > 0 ? newB.stages[at - 1].id : null;
+  const blockAt = (unit, stage, key) => { const v = stage && getVersion(newB, unit, lang, stage); return v ? v.blocks.find((b) => b.k === key) : null; };
   for (const c of changesOfStage(newB, stageId, lang)) {
     if (!by.has(c.unit)) by.set(c.unit, { unit: c.unit, label: unitLabel(newB, c.unit, lang, stageId), changes: [] });
-    by.get(c.unit).changes.push({ key: c.key, change: c.change });
+    const a = blockAt(c.unit, before, c.key), b = blockAt(c.unit, stageId, c.key);
+    by.get(c.unit).changes.push({ key: c.key, change: a && b && sameText(a, b) ? 'origin' : c.change });
   }
   return [...by.values()];
 }
 
-/** «Art. 83a: Abs. 1 geändert, Fussnoten geändert» */
+/** «Art. 83a: Abs. 1 geändert, Fussnoten geändert»; Teile mit gleichem Wortlaut nur als Zahl am Schluss */
 export function describeUnit(u) {
   const whole = u.changes.find((c) => c.key === null && c.change !== 'fn');
   if (whole) return `${u.label}: ${CHANGE_DE[whole.change] || whole.change}`;
   const parts = [];
   const seen = new Set();
   for (const c of u.changes) {
+    if (c.change === 'origin') continue;
     const t = c.change === 'fn' ? (c.key === null ? 'Fussnoten geändert' : `Fussnoten zu ${keyLabel(c.key)} geändert`) : `${keyLabel(c.key)} ${CHANGE_DE[c.change] || c.change}`;
     if (!seen.has(t)) { seen.add(t); parts.push(t); }
   }
+  const same = u.changes.filter((c) => c.change === 'origin').length;
+  if (same) parts.push(`${same} ${same === 1 ? 'Teil' : 'Teile'} ${CHANGE_DE.origin}`);
   return `${u.label}: ${parts.join(', ')}`;
+}
+
+// ------------------------------------------------------------------ Wortlaut bisher und neu
+
+const CONTEXT = 5; // Wörter vor und nach einer geänderten Stelle
+const MAX_SPOTS = 3; // geänderte Stellen je Textteil
+const MAX_WORDS = 40; // Wörter einer geänderten Stelle, danach gekürzt
+
+/** Geänderte Stellen zwischen zwei Wortlisten als [von, bis) in a und b; Typografie zählt nicht. */
+function changedSpots(a, b) {
+  const A = a.map((w) => normText(w)), B = b.map((w) => normText(w));
+  let s = 0, e = 0;
+  while (s < A.length && s < B.length && A[s] === B[s]) s++;
+  while (e < A.length - s && e < B.length - s && A[A.length - 1 - e] === B[B.length - 1 - e]) e++;
+  const n = A.length - s - e, m = B.length - s - e;
+  if (!n && !m) return [];
+  if (n * m > 1e6) return [[s, s + n, s, s + m]]; // sehr lange Texte: eine Stelle vom ersten bis zum letzten Unterschied
+  // längste gemeinsame Wortfolge
+  const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[s + i] === B[s + j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const spots = [];
+  let i = 0, j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && A[s + i] === B[s + j]) { i++; j++; continue; }
+    const i0 = i, j0 = j;
+    while ((i < n || j < m) && !(i < n && j < m && A[s + i] === B[s + j])) { if (j >= m || (i < n && L[i + 1][j] >= L[i][j + 1])) i++; else j++; }
+    const last = spots[spots.length - 1];
+    // nahe Stellen zusammenfassen, damit derselbe Zusammenhang nicht doppelt steht
+    if (last && s + i0 - last[1] <= CONTEXT) { last[1] = s + i; last[3] = s + j; } else spots.push([s + i0, s + i, s + j0, s + j]);
+  }
+  return spots;
+}
+
+// Text aus Fedlex im Markdown des Pull Requests: ohne Auszeichnung, ohne Erwähnung (@) und ohne Verweis auf Issues (#)
+const mdText = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/[\\`*_[\]|~]/g, '\\$&').replace(/[@#]/g, '$&\u200b');
+
+/** Ausschnitte { alt, neu } mit den geänderten Wörtern fett und einigen Wörtern Zusammenhang; null ohne Unterschied. */
+export function wordingExcerpt(alt, neu) {
+  const a = plain(alt).split(' ').filter(Boolean), b = plain(neu).split(' ').filter(Boolean);
+  const spots = changedSpots(a, b);
+  if (!spots.length) return null;
+  const side = (w, from, to) => {
+    const out = [];
+    for (const sp of spots.slice(0, MAX_SPOTS)) {
+      const s = sp[from], e = sp[to], c0 = Math.max(0, s - CONTEXT), c1 = Math.min(w.length, e + CONTEXT);
+      const mid = e - s > MAX_WORDS ? [...w.slice(s, s + MAX_WORDS / 2), '[…]', ...w.slice(e - MAX_WORDS / 2, e)] : w.slice(s, e);
+      const text = [mdText(w.slice(c0, s).join(' ')), mid.length ? `<strong>${mdText(mid.join(' '))}</strong>` : '', mdText(w.slice(e, c1).join(' '))].filter(Boolean).join(' ');
+      if (text) out.push((c0 > 0 ? '… ' : '') + text + (c1 < w.length ? ' …' : ''));
+    }
+    if (spots.length > MAX_SPOTS) out.push(`(${spots.length - MAX_SPOTS} weitere ${spots.length - MAX_SPOTS === 1 ? 'Stelle' : 'Stellen'})`);
+    return out.join(' / ') || '(nicht vorhanden)';
+  };
+  return { alt: side(a, 0, 1), neu: side(b, 2, 3) };
 }
 
 // Was sich an einem Bundle ändern darf, ohne dass es inhaltlich geändert ist: Datumsangaben, Datei-Adressen, generator.
@@ -386,10 +452,73 @@ export function testCounts(output) {
   return c;
 }
 
+/**
+ * Gescheiterte Tests aus der Ausgabe von node --test (TAP) oder Playwright (list): [{ name, at, message }].
+ * at: Datei und Zeile im Repository, sonst null. Leer, wenn die Ausgabe keinen einzelnen Test nennt.
+ * dir: Ordner der Tests; Playwright nennt die Dateien relativ dazu.
+ */
+export function failedTests(output, { dir = '' } = {}) {
+  const lines = String(output || '').replace(/\x1b\[[0-9;]*m/g, '').split(/\r?\n/);
+  const place = (t) => { const m = /((?:test|src|scripts|check)\/[^\s():]+:\d+)/.exec(t || ''); return m ? m[1] : null; };
+  const short = (ls) => ls.map((l) => l.trimEnd()).filter((l) => l.trim()).slice(0, 8).join('\n').slice(0, 800);
+  const dedent = (ls) => { const n = Math.min(...ls.filter((l) => l.trim()).map((l) => /^ */.exec(l)[0].length)); return ls.map((l) => l.slice(n)); };
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    let m;
+    if ((m = /^(\s*)not ok \d+(?: - (.*))?$/.exec(lines[i]))) {
+      if (/(^|[^\\])# TODO\b/i.test(m[2] || '')) continue;
+      const block = [];
+      if (/^\s*---$/.test(lines[i + 1] || '')) for (let j = i + 2; j < lines.length && lines[j] !== `${m[1]}  ...`; j++) block.push(lines[j]);
+      if (block.some((l) => /^\s*failureType: 'subtestsFailed'/.test(l))) continue; // Gruppe: der eigentliche Fehler steht im Untertest
+      const field = (k) => {
+        const at = block.findIndex((l) => l.startsWith(`${m[1]}  ${k}: `));
+        if (at < 0) return [];
+        const v = block[at].slice(m[1].length + 4 + k.length).trim();
+        if (!/^[|>]/.test(v)) { try { return [v.startsWith('"') ? JSON.parse(v) : v.replace(/^'|'$/g, '')]; } catch { return [v]; } }
+        const rest = block.slice(at + 1), end = rest.findIndex((l) => l.trim() && !l.startsWith(`${m[1]}    `));
+        return dedent(end < 0 ? rest : rest.slice(0, end));
+      };
+      const stack = field('stack');
+      out.push({ name: (m[2] || '').replace(/\\([#\\])/g, '$1'), at: place(stack.find((l) => /\btest\//.test(l))) || place(field('location')[0]), message: short(field('error')) });
+    } else if ((m = /^\s+\d+\) \[[\w-]+\] › (.+?):(\d+):\d+ › (.+?)(?: ─+)?\s*$/.exec(lines[i]))) {
+      const block = [];
+      for (let j = i + 1; j < lines.length && !/^\s+>?\s*\d+ \|/.test(lines[j]) && !/^\s+\d+\) \[/.test(lines[j]) && !/^\s+\d+ failed$/.test(lines[j]); j++) block.push(lines[j]);
+      const err = block.findIndex((l) => /\S/.test(l));
+      out.push({ name: m[3], at: `${dir}${m[1]}:${m[2]}`, message: err < 0 ? '' : short(dedent(block.slice(err))) });
+    }
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------ Kommentare an die zuständige Person
+
+const mention = (logins) => (logins && logins.length ? logins.map((l) => '@' + l).join(' ') + ' ' : '');
+
+/** Erinnerung an einen Pull Request, der seit der Vorwoche offen ist. since: JJJJ-MM-TT. */
+export function reminderText({ since, draft, logins = [] }) {
+  return mention(logins) + (draft
+    ? `Der Einbau neuer Fassungen ist blockiert. Dieser Pull Request ist seit dem ${fmtDate(since)} offen und immer noch ein Entwurf. Die Gründe stehen oben im Kasten. Was du tust, steht in \`MAINTAINING.md\`, Abschnitt «Wenn der Pull Request ein Entwurf ist».`
+    : `Dieser Pull Request ist seit dem ${fmtDate(since)} offen. Die neuen Fassungen erscheinen erst im Navigator, wenn du ihn zusammenführst. Wie du ihn prüfst, steht oben im Abschnitt «So prüfst du diesen Pull Request».`)
+    + '\n\nDer Workflow «Fassungen» erinnert jede Woche, solange der Pull Request offen ist.';
+}
+
+/** Meldung, warum der Lauf den Einbau-Zweig nicht überschreibt. pr: offener Pull Request oder null. */
+export function protectedText({ branch, commits, pr = null, logins = [] }) {
+  const n = commits.length;
+  return mention(logins) + `Auf dem Zweig \`${branch}\` ${n === 1 ? 'liegt eine Änderung' : `liegen ${n} Änderungen`} von Hand (${commits.slice(0, 5).map((c) => c.slice(0, 7)).join(', ')}${n > 5 ? ', …' : ''}). Der Workflow «Fassungen» überschreibt sie nicht und baut die neuen Fassungen darum nicht ein.\n\n`
+    + (pr && pr.isDraft
+      ? '1. Dieser Pull Request ist ein Entwurf. Führe ihn nicht zusammen. Sichere deine Änderung, wähle **Close pull request** und danach **Delete branch**.\n'
+      : pr
+      ? '1. Prüfe diesen Pull Request und führe ihn zusammen. Lässt er sich nicht zusammenführen, sichere deine Änderung und wähle **Close pull request** und danach **Delete branch**.\n'
+      : `1. Zum Zweig gehört kein offener Pull Request. Brauchst du die Änderung nicht mehr, lösche den Zweig: im Repository **Branches** öffnen und bei \`${branch}\` das Papierkorb-Symbol wählen.\n`)
+    + '2. Starte unter **Actions** den Workflow «Fassungen» über **Run workflow**. Er baut die weiteren Fassungen ein.';
+}
+
 // ------------------------------------------------------------------ Text des Pull Requests
 
 const VERDICT_DE = { ok: '**bestanden**', fail: '**nicht bestanden**', note: 'Hinweis' };
 const MAX_UNITS = 30;
+const MAX_FAILED = 10; // einzeln aufgeführte rote Tests je Testlauf
 const MAX_WARN = 20; // Warnzeilen je Erlass unter «Übrige Erlasse und Stände»
 /** GitHub nimmt höchstens 65536 Zeichen im Text eines Pull Requests an. */
 export const MAX_BODY = 60000;
@@ -414,14 +543,41 @@ function unitLines(perLang) {
   }
   return out;
 }
+const MAX_WORDING = 20000; // Zeichen für «Wortlaut bisher und neu» über alle Erlasse
+/**
+ * Gegenüberstellung für die ersetzten Dateien eines Erlasses. Dieselbe Berichtigung in mehreren Ständen und Sprachen
+ * steht nur einmal. budget: { left } Zeichen, die im Pull Request noch frei sind.
+ */
+function wordingLines(stages, budget) {
+  const seen = new Map();
+  for (const s of stages) for (const l of LANG_ORDER) for (const u of (s.langs && s.langs[l]) || []) for (const c of u.changes) {
+    if (c.alt === undefined || c.neu === undefined) continue;
+    const key = JSON.stringify([u.label, c.key, c.alt, c.neu]);
+    if (!seen.has(key)) seen.set(key, { u, c, langs: new Set(), stages: new Set() });
+    seen.get(key).langs.add(l); seen.get(key).stages.add(s.stage);
+  }
+  const out = [];
+  let rest = 0;
+  for (const { u, c, langs, stages: st } of seen.values()) {
+    const x = wordingExcerpt(c.alt, c.neu);
+    if (!x) continue;
+    const text = [`- **${u.label}, ${keyLabel(c.key)}** (${langList([...langs])}; Stand vom ${joinDe([...st].map((id) => fmtDate(stageDate(id))))})`, `  - bisher: ${x.alt}`, `  - neu: ${x.neu}`];
+    const size = text.join('\n').length;
+    if (rest || size > budget.left) { rest++; continue; }
+    budget.left -= size;
+    out.push(...text);
+  }
+  if (rest) out.push(`- und ${rest} weitere`);
+  return out.length ? ['Wortlaut bisher und neu in den ersetzten Dateien. Geändertes ist fett:', '', ...out] : [];
+}
 const fileName = (u) => (u ? String(u).split('/').pop() : 'unbekannt');
 const bytes = (n) => (typeof n === 'number' ? `${n} Bytes` : 'Grösse unbekannt');
 
 /**
  * Text des Pull Requests. e: Ergebnis von apply-fassungen.mjs (einbau.json), tests: Ergebnis der Tests (tests.json)
- * oder null. Ergebnis { title, body, failed, reasons }.
+ * oder null. runUrl: Adresse des Laufs in GitHub Actions. Ergebnis { title, body, failed, reasons }.
  */
-export function prText(e, tests, { probelauf = false } = {}) {
+export function prText(e, tests, { probelauf = false, runUrl = null } = {}) {
   const reasons = [];
   if (e.error) reasons.push(`Einbau gescheitert (${e.step || 'unbekannter Schritt'}): ${e.error}`);
   if (e.validation && !e.validation.passed) reasons.push('Mindestens eine Prüfung ist nicht bestanden (Abschnitt «Prüfberichte»).');
@@ -433,7 +589,7 @@ export function prText(e, tests, { probelauf = false } = {}) {
   if (textWarn.length) reasons.push('Ein nicht betroffener Erlass oder Stand hat sich inhaltlich geändert (Abschnitt «Übrige Erlasse und Stände»).');
   if (!e.error) {
     if (!tests) reasons.push('Die Tests sind nicht gelaufen.');
-    else for (const t of tests.results.filter((x) => !x.ok)) reasons.push(`Test fehlgeschlagen: ${t.label}.`);
+    else for (const t of tests.results.filter((x) => !x.ok)) reasons.push(`Test fehlgeschlagen: ${t.label}.${t.failed && t.failed.length ? ` ${t.failed.length === 1 ? 'Ein Test ist' : `${t.failed.length} Tests sind`} rot, einzeln aufgeführt im Abschnitt «Tests».` : ''}`);
   }
   const failed = reasons.length > 0;
   const subject = e.subject || `SR-Navigator: Fassungen nachgeführt`;
@@ -443,7 +599,7 @@ export function prText(e, tests, { probelauf = false } = {}) {
   if (failed) {
     L.push('> [!CAUTION]', '> **Nicht zusammenführen.** Der automatische Einbau ist nicht vollständig gelungen. Dieser Pull Request ist darum ein Entwurf.', '>');
     for (const r of reasons) L.push(`> - ${cell(r)}`);
-    L.push('>', '> Was du tust, steht in `MAINTAINING.md`, Abschnitt «Neue Fassung einbauen».', '');
+    L.push('>', `> Was du tust, steht in \`MAINTAINING.md\`, Abschnitt «Wenn der Pull Request ein Entwurf ist».${runUrl ? ` [Protokoll des Laufs](${runUrl})` : ''}`, '');
   }
   if (probelauf) L.push('> [!NOTE]', `> **Probelauf.** Dieser Pull Request dient nur dem Test des Workflows «Fassungen». Führe ihn nicht zusammen. Schliesse ihn nach der Durchsicht.`, '');
   L.push(`Fedlex führt neue Fassungen oder ersetzte Dateien der eingebetteten Erlasse. Der Workflow «Fassungen» hat sie eingebaut. Die Version steigt von ${e.versionBefore} auf **${e.version || '–'}**.`, '');
@@ -451,6 +607,7 @@ export function prText(e, tests, { probelauf = false } = {}) {
   if (e.changelog) L.push('## Text im Changelog', '', 'Dieser Abschnitt in `CHANGELOG.md` wird zum Text der Release:', '', '```markdown', e.changelog, '```', '');
   if ((e.works || []).length) {
     L.push('## Was sich ändert', '');
+    const budget = { left: MAX_WORDING };
     for (const w of e.works) {
       L.push(`### ${w.abbr} (SR ${w.sr})`, '');
       for (const s of w.newStages) {
@@ -466,6 +623,8 @@ export function prText(e, tests, { probelauf = false } = {}) {
         L.push('', '  Geänderte Bestimmungen in diesem Stand, alte gegen neue Datei:');
         L.push(...unitLines(s.langs || {}));
       }
+      const wording = wordingLines(w.replacedStages, budget);
+      if (wording.length) L.push('', ...wording);
       L.push('');
     }
   }
@@ -494,7 +653,16 @@ export function prText(e, tests, { probelauf = false } = {}) {
       const n = ['pass', 'fail', 'skipped'].filter((k) => c[k] !== undefined).map((k) => `${c[k]} ${{ pass: 'bestanden', fail: 'fehlgeschlagen', skipped: 'übersprungen' }[k]}`).join(', ');
       L.push(`| ${t.label} | ${t.ok ? '**bestanden**' : '**fehlgeschlagen**'}${n ? ` (${n})` : ''} |`);
     }
-    const bad = tests.results.filter((t) => !t.ok && t.tail);
+    for (const t of tests.results.filter((x) => !x.ok && x.failed && x.failed.length)) {
+      L.push('', `Rot in «${t.label}»:`, '');
+      for (const f of t.failed.slice(0, MAX_FAILED)) {
+        L.push(`- ${mdText(f.name)}${f.at ? ` (\`${f.at}\`)` : ''}`);
+        if (f.message) L.push('', '  ```text', ...f.message.replace(/```/g, "'''").split('\n').map((l) => '  ' + l), '  ```', '');
+      }
+      if (t.failed.length > MAX_FAILED) L.push(`- und ${t.failed.length - MAX_FAILED} weitere`);
+    }
+    // Letzte Zeilen nur, wenn die Ausgabe keinen einzelnen Test nennt (zum Beispiel ein Fehler beim Bauen)
+    const bad = tests.results.filter((t) => !t.ok && t.tail && !(t.failed && t.failed.length));
     for (const t of bad) L.push('', `<details><summary>Letzte Zeilen von «${t.label}»</summary>`, '', '```', t.tail, '```', '', '</details>');
   }
   L.push('');
@@ -503,10 +671,10 @@ export function prText(e, tests, { probelauf = false } = {}) {
     '1. Vergleiche den Abschnitt «Befund» mit der Meldung auf Fedlex. Die Links in der Tabelle führen zum Erlass.',
     '2. Prüfe die Abschnitte «Prüfberichte» und «Tests». Jede Zeile zeigt «bestanden» oder «Hinweis». Unter «Übrige Erlasse und Stände» steht keine Warnung.',
     '3. Gib den Lauf «CI» (Continuous Integration, automatische Prüfung) frei: Unten im Pull Request steht «Some checks are waiting for approval». Wähle dort **Approve workflows to run**. Nach einigen Minuten zeigt der Pull Request «CI / Tests and build» mit grünem Haken. Die Tests sind beim Einbau schon gelaufen (Abschnitt «Tests»). Die Freigabe wiederholt sie im Lauf «CI» auf dem Stand dieses Pull Requests (ohne die Tests mit den Rohdaten von Fedlex). Fehlt **Approve workflows to run** und erscheint kein Lauf «CI», wähle unten **Close pull request** und danach **Reopen pull request**. Das startet «CI».',
-    '4. Lies den Abschnitt «Text im Changelog». Du darfst ihn vor dem Zusammenführen verbessern: Öffne **Files changed**, bei `CHANGELOG.md` das Menü **…** und **Edit file**. Speichere mit **Commit changes** im selben Zweig.',
+    '4. Lies den Abschnitt «Text im Changelog». Du darfst ihn vor dem Zusammenführen verbessern: Öffne **Files changed**, bei `CHANGELOG.md` das Menü **…** und **Edit file**. Speichere mit **Commit changes** im selben Zweig. Der Workflow überschreibt deine Änderung nicht.',
     `5. Wähle **Merge pull request**. Der Workflow «Release» veröffentlicht danach die Version ${e.version || 'mit der neuen Nummer'}.`,
     '',
-    'Ist der Pull Request ein Entwurf, führe ihn nicht zusammen. Das Vorgehen steht in `MAINTAINING.md`, Abschnitt «Neue Fassung einbauen».',
+    'Ist der Pull Request ein Entwurf, führe ihn nicht zusammen. Das Vorgehen steht in `MAINTAINING.md`, Abschnitt «Wenn der Pull Request ein Entwurf ist».',
   );
   const closes = e.issue && !probelauf ? `\nCloses #${e.issue}\n` : '';
   let body = L.join('\n') + '\n';

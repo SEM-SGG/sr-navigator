@@ -1,0 +1,89 @@
+// Tests für scripts/check-fassungen.mjs: Antwortet Fedlex zu einem Erlass nicht, darf der Lauf nicht grün enden.
+// Kein Netz: Eine Attrappe ersetzt fetch, test/release/gh-stub.sh ersetzt gh.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { checkLibrary, report } from '../../scripts/check-fassungen.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const library = JSON.parse(readFileSync(join(ROOT, 'data/library.json'), 'utf8'));
+
+/**
+ * Start von check-fassungen.mjs. down: Erlasse, zu denen Fedlex nicht antwortet; fresh: Erlass mit einer neuen Fassung.
+ * HTTP 429 statt 503, weil die Abfrage 5xx einige Sekunden lang wiederholt.
+ */
+function run({ down = [], fresh = null }, args = ['--issue']) {
+  const dir = mkdtempSync(join(tmpdir(), 'sr-check-'));
+  const bin = join(dir, 'bin'), stub = join(dir, 'stub'), mock = join(dir, 'fetch.mjs'), out = join(dir, 'befund.json');
+  mkdirSync(bin); mkdirSync(stub);
+  writeFileSync(join(bin, 'gh'), `#!/usr/bin/env bash\nexec bash "${join(ROOT, 'test/release/gh-stub.sh')}" "$@"\n`, { mode: 0o755 });
+  writeFileSync(mock, `
+    const path = (id) => 'eli/' + id.replace('cc-', 'cc/').replace('-', '/') + '>';
+    globalThis.fetch = async (url, init) => {
+      const q = decodeURIComponent(String(init.body));
+      if (${JSON.stringify(down)}.some((id) => q.includes(path(id)))) return { ok: false, status: 429 };
+      const fresh = ${JSON.stringify(fresh)};
+      const hit = fresh && q.includes(path(fresh)) && q.includes('dateApplicability');
+      return { ok: true, status: 200, json: async () => ({ results: { bindings: hit ? [{ cons: { value: 'https://fedlex.data.admin.ch/eli/cc/x/20990101' }, date: { value: '2099-01-01' } }] : [] } }) };
+    };`);
+  const r = spawnSync('node', ['--import', pathToFileURL(mock).href, 'scripts/check-fassungen.mjs', ...args, '--out', out], {
+    cwd: ROOT, encoding: 'utf8', env: { ...process.env, PATH: bin + ':' + process.env.PATH, GH_STUB_DIR: stub, ZUSTAENDIG: 'fachperson', GITHUB_ACTIONS: '' },
+  });
+  const issue = join(stub, 'issues/1/body'), meta = join(stub, 'meta/1.json');
+  return { ...r, befund: existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : null, issue: existsSync(issue) ? readFileSync(issue, 'utf8') : null, assignees: existsSync(meta) ? JSON.parse(readFileSync(meta, 'utf8')).assignees : [] };
+}
+
+test('Ohne Befund und ohne Ausfall endet der Lauf grün, ohne Issue', () => {
+  const r = run({});
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Keine neuen Fassungen\. Kein Issue\./);
+  assert.equal(r.issue, null);
+});
+
+test('Antwortet Fedlex zu einem Erlass nicht, endet der Lauf rot, auch ohne Befund', () => {
+  const r = run({ down: ['cc-2007-758'] });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /Nicht geprüft: AIG \(SPARQL HTTP 429\)\. Eine neue Fassung dieser Erlasse bliebe unbemerkt\./);
+  assert.match(r.stdout, /Keine neuen Fassungen in den geprüften Erlassen/);
+  assert.equal(r.issue, null);
+});
+
+test('Ausfall und Befund: Das Issue entsteht, ist zugewiesen und nennt den ungeprüften Erlass; der Lauf endet rot', () => {
+  const r = run({ down: ['cc-2007-758'], fresh: 'cc-2007-759' });
+  assert.equal(r.status, 1);
+  assert.equal(r.befund.hasFindings, true);
+  assert.match(r.issue, /\*\*Nicht geprüft: AIG\.\*\* Der Einbau wartet/);
+  assert.match(r.issue, /1\. Januar 2099/);
+  assert.deepEqual(r.assignees, ['fachperson']);
+});
+
+test('Befund ohne Ausfall: Issue zugewiesen, Lauf grün; kein Erlass prüfbar: rot ohne Issue', () => {
+  const ok = run({ fresh: 'cc-2007-759' });
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.doesNotMatch(ok.issue, /Nicht geprüft/);
+  assert.deepEqual(ok.assignees, ['fachperson']);
+  assert.equal(ok.befund.issue, 1);
+  const none = run({ down: library.order, fresh: 'cc-2007-759' });
+  assert.equal(none.status, 1);
+  assert.match(none.stderr, /Kein Erlass liess sich prüfen/);
+  assert.equal(none.issue, null);
+});
+
+test('Gescheiterte Erlasse werden nach der Wartezeit erneut geprüft, die übrigen nicht', async () => {
+  const asked = {};
+  const fetch = async (url, init) => {
+    const id = library.order.find((x) => decodeURIComponent(init.body).includes(x.replace('cc-', 'eli/cc/').replace(/-(\d+)$/, '/$1') + '>'));
+    asked[id] = (asked[id] || 0) + 1;
+    if (id === 'cc-2007-758' && asked[id] <= 2) return { ok: false, status: 429 };
+    return { ok: true, status: 200, json: async () => ({ results: { bindings: [] } }) };
+  };
+  const rows = await checkLibrary(library, { fetch, pauses: [1, 1, 1] });
+  assert.deepEqual(rows.map((r) => r.id), library.order, 'Reihenfolge bleibt');
+  assert.ok(rows.every((r) => !r.error));
+  assert.deepEqual(asked, { 'cc-2007-758': 4, 'cc-2007-759': 2, 'cc-2018-493': 2, 'cc-1999-358': 2, 'cc-2021-734': 2 });
+  assert.doesNotMatch(report(rows, { generated: '2026-11-18', today: '2026-12-21' }), /Nicht geprüft/);
+});

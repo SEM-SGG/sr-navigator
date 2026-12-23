@@ -52,8 +52,12 @@ Welche Zahl du erhöhst:
 | `docs/sr-navigator-dokumentation.html: Die Versionsangabe passt nicht zu package.json` | Die Produktdokumentation nennt eine andere Version | Die Meldung nennt jede betroffene Zeile. Gib einem Agenten den Auftrag aus Abschnitt «Neue Version veröffentlichen», Schritt 7 (er führt `node scripts/check-dokumentation.mjs --fix` aus). |
 | `package-lock.json: Die Versionsangabe passt nicht zu package.json` | `package-lock.json` nennt eine andere Version | Derselbe Auftrag wie in der Zeile davor. Der Agent setzt die Version in beiden Dateien. |
 | Fehler im Schritt «Deploy to GitHub Pages (third attempt)» | Projektseite ist nicht eingerichtet, oder GitHub hatte einen vorübergehenden Aussetzer, zum Beispiel `No artifacts named "github-pages" were found` | Der Lauf versucht das Bereitstellen selbst bis zu dreimal. Ist nur ein früherer Versuch rot markiert und der Lauf grün, ist nichts zu tun. Ist der Lauf rot, prüfe den Abschnitt «Einmalige Einrichtung». Ist die Projektseite eingerichtet, starte den Lauf neu: im roten Lauf über **Re-run failed jobs** oder wie in Punkt 3 über **Run workflow**. |
+| `Die Version … ist nicht höher als auf main` | Der Pull Request ändert den Navigator oder die eingebetteten Daten, die Version in `package.json` ist aber gleich geblieben. Ohne höhere Version veröffentlicht der Workflow «Release» die Änderung nicht. | Version erhöhen und `CHANGELOG.md` ergänzen, wie im Abschnitt «Neue Version veröffentlichen». Hat ein Agent den Pull Request eröffnet, gib ihm die Meldung. |
 | Ein Test schlägt fehl | Die Änderung hat ein Verhalten verändert | Änderung zurücknehmen oder berichtigen |
 | Lauf «Fassungen» rot, Pull Request ist ein Entwurf | Einbau, Prüfung oder Test gescheitert | Abschnitt «Wenn der Pull Request ein Entwurf ist» |
+| `Nicht geprüft: …` oder `Kein Erlass liess sich prüfen` | Fedlex hat zu mindestens einem Erlass dreimal nicht geantwortet. Der Lauf baut dann nichts ein, weil ihm eine neue Fassung entgehen könnte. | Workflow «Fassungen» später über **Run workflow** neu starten |
+| `Auf dem Zweig fassungen/einbau liegt eine Änderung von Hand` | Jemand hat den Pull Request des Workflows bearbeitet, und Fedlex führt inzwischen weitere Fassungen. Der Workflow überschreibt die Bearbeitung nicht. | Offenen Pull Request prüfen und zusammenführen, danach den Workflow «Fassungen» über **Run workflow** neu starten. Die Meldung nennt das Vorgehen auch für die übrigen Fälle. |
+| `… liess sich nicht zuweisen` (Warnung, der Lauf bleibt grün) | Das Konto aus `FASSUNGEN_ZUSTAENDIG` ist falsch geschrieben oder hat keinen Zugriff auf das Repository | Abschnitt «Zeitgesteuerter Lauf: Übergabe, Verspätung, Start von Hand», Schritt 4 der Übergabe |
 | Am Montag ist kein Lauf «Fassungen» erschienen | GitHub hat den zeitgesteuerten Lauf verzögert, ausgelassen oder abgeschaltet | Abschnitt «Zeitgesteuerter Lauf: Übergabe, Verspätung, Start von Hand» |
 | `Rohdaten von Fedlex nicht geladen` | Fedlex war nicht erreichbar | Workflow «Fassungen» später über **Run workflow** neu starten |
 | `GitHub Actions is not permitted to create or approve pull requests` | Einstellung für Pull Requests fehlt | Abschnitt «Einmalige Einrichtung», Schritte 4 und 5 |
@@ -65,16 +69,18 @@ Welche Zahl du erhöhst:
 
 Der Workflow «Fassungen» fragt Fedlex jeden Montag ab. Findet er eine neue Fassung oder eine ersetzte Datei eines eingebetteten Erlasses, eröffnet er das Issue «Neue Fassungen auf Fedlex». Danach baut er die Fassung ein und eröffnet einen Pull Request, zum Beispiel «SR-Navigator 1.3.2: VZAE-Fassung vom 1. Oktober 2026 nachgeführt». Du prüfst den Pull Request und führst ihn zusammen. Der Workflow «Release» veröffentlicht danach die neue Version.
 
+Der Workflow weist dir das Issue und den Pull Request zu. GitHub benachrichtigt dich darüber. Bleibt der Pull Request offen, erinnert dich der Lauf am folgenden Montag mit einem Kommentar und danach jede Woche. Wem der Workflow zuweist, steht im Abschnitt «Zeitgesteuerter Lauf: Übergabe, Verspätung, Start von Hand».
+
 Nutzende können neue Fassungen im Navigator selbst über **Aktualisieren** laden. Der feste Einbau erspart ihnen diesen Schritt.
 
 ### Pull Request prüfen und zusammenführen
 
 1. Öffne im Repository **Pull requests** und darin den Pull Request des Workflows. Er stammt von `github-actions` und liegt auf dem Zweig `fassungen/einbau`.
 2. Lies den Abschnitt «Befund». Er zeigt dieselbe Tabelle wie das Issue.
-3. Lies den Abschnitt «Was sich ändert». Er nennt je Erlass den neuen oder ersetzten Stand und je Sprache die geänderten Bestimmungen. Bei einer ersetzten Datei stehen die bisherige und die neue Datei mit Grösse dabei.
+3. Lies den Abschnitt «Was sich ändert». Er nennt je Erlass den neuen oder ersetzten Stand und je Sprache die geänderten Bestimmungen. «Neu gefasst mit gleichem Wortlaut» heisst: Der Änderungserlass fasst den Teil neu, der Text bleibt gleich. Bei einer ersetzten Datei stehen die bisherige und die neue Datei mit Grösse dabei, darunter der geänderte Wortlaut «bisher» und «neu» mit den geänderten Wörtern in Fettschrift.
 4. Prüfe die Abschnitte «Prüfberichte», «Übrige Erlasse und Stände» und «Tests». Woran du einen guten Pull Request erkennst, steht unten.
 5. Gib den Lauf «CI» frei: Unten im Pull Request steht «Some checks are waiting for approval». Wähle dort **Approve workflows to run**. Nach einigen Minuten zeigt der Pull Request «CI / Tests and build» mit grünem Haken. GitHub verlangt diese Freigabe, weil der Pull Request von einem Workflow stammt. Die Freigabe wiederholt die bereits gelaufenen Tests aus dem Abschnitt «Tests» auf dem Stand des Pull Requests (ohne die Tests mit den Rohdaten von Fedlex). Fehlt **Approve workflows to run** und erscheint kein Lauf «CI», wähle unten **Close pull request** und danach **Reopen pull request**. Das startet «CI».
-6. Lies den Abschnitt «Text im Changelog». Er wird zum Text der Release. Du darfst ihn verbessern, zum Beispiel um die geänderte Bestimmung: Öffne **Files changed**, bei `CHANGELOG.md` das Menü **…** und **Edit file**. Speichere mit **Commit changes** im selben Zweig.
+6. Lies den Abschnitt «Text im Changelog». Er wird zum Text der Release. Du darfst ihn verbessern, zum Beispiel um die geänderte Bestimmung: Öffne **Files changed**, bei `CHANGELOG.md` das Menü **…** und **Edit file**. Speichere mit **Commit changes** im selben Zweig. Der Workflow überschreibt deine Änderung nicht. Führe den Pull Request danach bald zusammen: Kommen auf Fedlex weitere Fassungen dazu, wartet der Workflow mit dem Einbau, bis dieser Pull Request erledigt ist.
 7. Wähle **Merge pull request** und **Confirm merge**. Der Pull Request schliesst das Issue.
 8. Prüfe die Veröffentlichung wie im Abschnitt «Prüfen, ob die Veröffentlichung geklappt hat».
 
@@ -105,7 +111,7 @@ Als bestanden gelten diese Prüfungen:
 Scheitert der Einbau, eine Prüfung oder ein Test, eröffnet der Workflow den Pull Request als Entwurf. Der Text beginnt mit «Nicht zusammenführen» und nennt die Gründe. Der Lauf «Fassungen» ist rot.
 
 1. Führe den Entwurf nicht zusammen.
-2. Lies die Gründe am Anfang des Pull Requests. Bei einem fehlgeschlagenen Test stehen die letzten Zeilen der Ausgabe unter «Tests».
+2. Lies die Gründe am Anfang des Pull Requests. Bei einem fehlgeschlagenen Test nennt der Abschnitt «Tests» jeden roten Test mit Fehlermeldung. **Protokoll des Laufs** führt zur vollständigen Ausgabe.
 3. Liegt die Ursache bei Fedlex oder im Netz, zum Beispiel `fetch failed` oder `SPARQL 503`, starte den Workflow «Fassungen» unter **Actions** über **Run workflow** neu. Er baut den Einbau neu und aktualisiert den Pull Request.
 4. Bleibt der Fehler, kopiere diesen Auftrag für einen Agenten und ersetze `…` durch die Nummer des Pull Requests:
 
@@ -113,10 +119,12 @@ Scheitert der Einbau, eine Prüfung oder ein Test, eröffnet der Workflow den Pu
    Der Einbau der neuen Fassungen ist gescheitert. Pull Request #… im Repository SEM-SGG/sr-navigator ist ein Entwurf: Bring ihn in Ordnung. Halte dich an AGENTS.md, Ablauf «Gescheiterter Einbau neuer Fassungen».
    ```
 
-   Der Agent baut die Fassung ein, führt Prüfungen und Tests aus und eröffnet einen eigenen Pull Request. In dessen Beschreibung nennt er die Ursache und was du kontrollieren sollst. Prüfe diesen Pull Request und führe ihn zusammen. Schliesse danach den Entwurf mit **Close pull request**.
-5. Steht kein Agent zur Verfügung, baut eine Person mit Node.js die Fassung von Hand ein (Unterabschnitt «Einbau von Hand»).
+   Der Agent sucht die Ursache, behebt sie und eröffnet dazu einen eigenen Pull Request. Die neuen Fassungen baut er nicht selbst ein. In der Beschreibung nennt er die Ursache und was du kontrollieren sollst.
+5. Prüfe den Pull Request des Agenten und führe ihn zusammen. Lass den Entwurf offen.
+6. Starte den Workflow «Fassungen» unter **Actions** über **Run workflow** neu. Er baut die Fassungen mit der Korrektur neu ein und macht aus dem Entwurf einen fertigen Pull Request. Prüfe ihn wie im Abschnitt «Pull Request prüfen und zusammenführen». Bleibt er ein Entwurf, beginne wieder bei Schritt 2.
+7. Steht kein Agent zur Verfügung, baut eine Person mit Node.js die Fassung von Hand ein (Unterabschnitt «Einbau von Hand»).
 
-Ein offener Pull Request mit demselben Befund bleibt beim nächsten Lauf unverändert. Ein Entwurf nach einem Fehler wird bei jedem Lauf neu gebaut. Führt Fedlex inzwischen weitere Fassungen, baut der Lauf alle ein und überschreibt den Zweig.
+Ein offener Pull Request mit demselben Befund bleibt beim nächsten Lauf unverändert. Ein Entwurf nach einem Fehler wird bei jedem Lauf neu gebaut. Führt Fedlex inzwischen weitere Fassungen, baut der Lauf alle ein und überschreibt den Zweig. Hast du den Zweig bearbeitet, überschreibt er ihn nicht: Der Lauf endet rot, und ein Kommentar im Pull Request nennt das Vorgehen.
 
 Eröffnet der Workflow das Issue, aber keinen Pull Request, ist schon das Laden der Rohdaten gescheitert. Starte den Workflow später über **Run workflow** neu.
 
@@ -124,7 +132,7 @@ Mit **Run workflow** und dem Schalter **Probelauf** prüfst du den Ablauf, ohne 
 
 ### Einbau von Hand
 
-Diesen Weg geht ein Agent (Auftrag oben) oder eine Person mit Node.js auf ihrem Gerät. `node scripts/apply-fassungen.mjs` führt die Schritte 2 bis 4 in einem Lauf aus, erhöht die Version in `package.json`, `package-lock.json` und in der Produktdokumentation und ergänzt `CHANGELOG.md`. Die Einzelschritte:
+Diesen Weg geht eine Person mit Node.js auf ihrem Gerät, wenn der Workflow die Fassungen nicht einbauen kann. `node scripts/apply-fassungen.mjs` führt die Schritte 2 bis 4 in einem Lauf aus, erhöht die Version in `package.json`, `package-lock.json` und in der Produktdokumentation und ergänzt `CHANGELOG.md`. Die Einzelschritte:
 
 1. Klone das Repository und führe `npm ci` aus.
 2. Lade die Rohdaten des Erlasses, hier am Beispiel der VZAE:
@@ -154,7 +162,9 @@ Der Workflow «Fassungen» startet von selbst am Montagmorgen. GitHub führt ihn
 
 1. Die neue zuständige Person meldet sich mit ihrem eigenen Konto bei GitHub an. Sie braucht Schreibrecht auf das Repository `SEM-SGG/sr-navigator`.
 2. Unter ihrem Profilbild → **Settings** → **Notifications** → **GitHub Actions** schaltet sie **Email** ein und wählt **Only notify for failed workflows**.
-3. Im Repository öffnet sie **Actions** und wählt links den Workflow «Fassungen». Sie klickt rechts auf **…** → **Disable workflow** und gleich danach auf **Enable workflow**. Ab jetzt erhält sie die Fehlermails.
+3. Im Repository öffnet sie **Actions** und wählt links den Workflow «Fassungen». Sie klickt rechts auf **…** → **Disable workflow** und gleich danach auf **Enable workflow**. Ab jetzt erhält sie die Fehlermails. Ausserdem weist der Workflow ihr das Issue und den Pull Request zu.
+4. Soll eine andere Person als diese die Zuweisungen und Erinnerungen erhalten, legt eine Person mit Admin-Recht eine Variable an: **Settings** → **Secrets and variables** → **Actions** → Reiter **Variables** → **New repository variable**, Name `FASSUNGEN_ZUSTAENDIG`, Wert der Name des GitHub-Kontos ohne `@`. Das Konto braucht Zugriff auf das Repository. Gibt es die Variable schon, passe ihren Wert an.
+5. Ist noch ein Issue oder Pull Request offen, ändere die Zuweisung dort rechts unter **Assignees**. Der Workflow ändert eine bestehende Zuweisung nicht.
 
 **Wenn der Lauf ausbleibt:** GitHub startet zeitgesteuerte Läufe oft mehrere Stunden zu spät, an manchen Tagen auch gar nicht. Warte bis Dienstagmorgen. Fehlt der Lauf dann noch, starte ihn von Hand: **Actions** → Workflow «Fassungen» wählen → rechts **Run workflow** → Branch `main` lassen, Schalter **Probelauf** aus lassen → **Run workflow**. Ein Lauf von Hand eröffnet keine doppelten Issues oder Pull Requests: Er aktualisiert das offene Issue «Neue Fassungen auf Fedlex». Einen offenen Pull Request des Workflows lässt er stehen oder baut ihn neu, statt einen zweiten zu eröffnen.
 

@@ -597,7 +597,8 @@ Person führt einen Pull Request zusammen, statt eine Fassung mit Node.js einzub
   Prüfberichte erzeugen, Version um eine Patch-Stufe erhöhen, `CHANGELOG.md` ergänzen, Tests ausführen, Pull Request
   eröffnen oder aktualisieren.
 - **Skripte:** `scripts/apply-fassungen.mjs` (Einbau, Ergebnis `einbau.json`; Exit-Code 2, wenn die Rohdaten fehlen),
-  `scripts/fassungen-pr.mjs` (`plan`, `tests`, `publish`), `scripts/lib/fassungen.mjs` (reine Funktionen).
+  `scripts/fassungen-pr.mjs` (`plan`, `tests`, `publish`), `scripts/lib/fassungen.mjs` (reine Funktionen),
+  `scripts/lib/github.mjs` (Zuweisung, Kommentare, Vermerke im Lauf).
 - **Gebaut werden alle eingebetteten Erlasse.** Frisch geladene Rohdaten tragen das Datum des Abrufs (`fetched`), und die
   Prüfung «loadWork = Build» vergleicht jeden Erlass mit seinen Rohdaten.
 - **Urteil:** Nicht bestanden sind Abdeckung unter 100 Prozent, fehlende Fussnoten, offene Impact-Einträge, mehr
@@ -609,6 +610,21 @@ Person führt einen Pull Request zusammen, statt eine Fassung mit Node.js einzub
   Prüfberichte vorher und nachher, Testergebnis und die Prüfschritte für die pflegende Person. Scheitert Einbau, Prüfung
   oder Test, ist der Pull Request ein Entwurf und der Lauf rot. Ein offener Pull Request mit demselben Fingerabdruck und
   Status «ok» bleibt unverändert.
+- **Zuständigkeit (Dezember 2026):** Issue und Pull Request gehen an das Konto aus der Variable `FASSUNGEN_ZUSTAENDIG`,
+  sonst an das Konto, auf dem der Lauf startet. Im Repository steht kein Name. An einen Pull Request aus der Vorwoche
+  erinnert der Lauf mit einem Kommentar, höchstens einmal je Woche. Die Schwelle liegt bei sechs Tagen, weil GitHub den
+  Montagslauf um Stunden verschiebt. Scheitern Zuweisung oder Kommentar, läuft der Einbau weiter.
+- **Teilausfall:** Antwortet Fedlex zu einem Erlass nicht, prüft der Lauf ihn nach 60 und nach weiteren 120 Sekunden
+  erneut. Bleibt der Fehler, endet der Lauf rot und baut nichts ein. Der Einbau lädt immer alle Erlasse, und ein
+  unvollständiger Befund ergäbe einen anderen Fingerabdruck, der einen guten Pull Request ersetzen würde.
+- **Handarbeit auf dem Einbau-Zweig** überschreibt der Workflow nicht. Als Handarbeit gilt jeder Commit, der nicht vom
+  Workflow stammt, ausser einem Merge von `main` ohne eigene Änderung. Ist der Stand des Zweigs schon zusammengeführt,
+  ist nichts zu schützen. Der Push läuft mit `--force-with-lease` auf den geprüften Stand.
+- **Reparatur durch Agenten:** Der Agent behebt nur die Ursache auf einem eigenen Zweig. Den Einbau wiederholt der
+  Workflow. Ein zweiter Einbau durch den Agenten ergäbe Daten aus einem anderen Ablauf und einen Entwurf, den jemand von
+  Hand schliessen müsste.
+- **Neue Version:** `scripts/check-version.mjs` meldet in «CI», wenn sich Eingaben des Baus (`src/`, `data/library.json`,
+  Bauskripte, `release.config.json`, Laufzeitpakete) ohne höhere Version ändern.
 - **CI:** GitHub legt zum Pull Request des Standard-Tokens einen Lauf «CI» an, der auf Freigabe wartet. Die pflegende
   Person gibt ihn im Pull Request mit «Approve workflows to run» frei. Der Workflow startet «CI» nicht selbst: Ein über
   `workflow_dispatch` gestarteter Lauf legt den Check nur auf dem Commit an, er erscheint nicht unter den Checks des
@@ -616,8 +632,8 @@ Person führt einen Pull Request zusammen, statt eine Fassung mit Node.js einzub
 - **Einrichtung:** Einstellung «Allow GitHub Actions to create and approve pull requests», in der Organisation und im
   Repository.
 - **Tests:** `test/release/fassungen.test.mjs`, `test/release/fassungen-pr.test.mjs` (git gegen ein lokales Remote,
-  Attrappe für `gh`). Die Tests zur EESV in `test/core/` lesen Zahl und Datum der Stände aus `raw/`, damit eine neue
-  Fassung sie nicht bricht.
+  Attrappe für `gh`), `test/release/check-fassungen.test.mjs`, `test/release/check-version.test.mjs`. Die Tests zur EESV
+  in `test/core/` lesen Zahl und Datum der Stände aus `raw/`, damit eine neue Fassung sie nicht bricht.
 - **Probelauf vom 23. November 2026** (lokal, echter Abruf): Ausgangsstand 1.3.0 ergibt für die ersetzten Dateien der
   VZAE dieselbe Bibliothek wie der Einbau von Hand in 1.3.1, bis auf Datumsangaben und ein Vorhaben, das Fedlex seither
   nachgeführt hat. Ein Ausgangsstand ohne den letzten Stand der EESV ergibt wieder den Stand 1.3.1.

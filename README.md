@@ -102,6 +102,7 @@ Voraussetzung ist Node.js. Geprüft ist der Build mit Node.js 22.
 | Kern testen | `npm run test:core` | Parser, Datenmodell, Fedlex-Abruf, Verweis-Index |
 | Veröffentlichung testen | `npm run test:release` | Skripte für Release, Projektseite, Fassungen und Produktdokumentation |
 | Version in der Produktdokumentation und in `package-lock.json` prüfen | `node scripts/check-dokumentation.mjs` | Meldung je abweichende Stelle; mit `--fix` setzt das Skript die Version aus `package.json` in beiden Dateien |
+| Prüfen, ob eine Änderung am Navigator eine neue Version trägt | `node scripts/check-version.mjs` | Vergleich mit `origin/main`; Fehler, wenn sich der Navigator ändert und die Version gleich bleibt |
 | Oberfläche testen | `npm run test:app` | Unit-Tests und Browsertests in Chrome, Firefox und Edge |
 | Fedlex auf neue Fassungen prüfen | `npm run check:fassungen` | Befund als Tabelle, ohne Issue |
 | Neue Fassungen einbauen | `npm run apply:fassungen` | Rohdaten, Bibliothek, Prüfberichte, Version und `CHANGELOG.md` |

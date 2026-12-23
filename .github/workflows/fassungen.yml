@@ -5,6 +5,11 @@ name: Fassungen
 # Workflow läuft (zeitgesteuert: main). Scheitert der Einbau, eine Prüfung oder ein Test, ist der Pull Request ein Entwurf
 # und der Lauf endet rot. Scheitert schon das Laden der Rohdaten, entsteht kein Pull Request; das Issue bleibt.
 # Ein offener Pull Request mit demselben Befund (Fingerabdruck) bleibt unverändert.
+# Liess sich ein Erlass nicht prüfen, endet der Lauf rot und baut nichts ein.
+# Issue und Pull Request gehen an die zuständige Person: Variable FASSUNGEN_ZUSTAENDIG (Settings, Secrets and variables,
+# Actions, Variables) mit dem Namen eines GitHub-Kontos, sonst die Person, auf deren Konto der Lauf startet. An einen Pull
+# Request, der seit der Vorwoche offen ist, erinnert der Lauf mit einem Kommentar.
+# Änderungen von Hand auf dem Einbau-Zweig überschreibt der Workflow nicht: Der Lauf endet rot und nennt das Vorgehen.
 # «CI» zum Pull Request wartet auf die Freigabe eines Menschen (Approve workflows to run).
 # Der Probelauf (manueller Start) eröffnet kein Issue und den Pull Request immer als Entwurf mit «Probelauf:» im Titel.
 # GitHub schaltet zeitgesteuerte Workflows ab, wenn im Repository 60 Tage lang nichts geschieht.
@@ -27,16 +32,17 @@ concurrency:
 env:
   BASE: ${{ github.ref_name }}
   PROBELAUF: ${{ inputs.probelauf && 'true' || 'false' }}
+  ZUSTAENDIG: ${{ vars.FASSUNGEN_ZUSTAENDIG || github.actor }}
 
 jobs:
   check:
     name: Check Fedlex for new versions
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: read
       issues: write
-      pull-requests: read
+      pull-requests: write # Zuweisung und Kommentar am offenen Pull Request
     outputs:
       einbau: ${{ steps.plan.outputs.einbau }}
       befund: ${{ steps.plan.outputs.befund }}

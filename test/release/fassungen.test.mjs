@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {
   bumpPatch, bumpVersionFiles, insertChangelog, changelogLines, commitSubject, fingerprint, fingerprintOf, statusOf, planPr,
   branchName, keyLabel, stageDiff, stageChanges, describeUnit, foreignChanges, judgeValidation, testCounts, prText, befundTable,
-  stageKind, MAX_BODY,
+  stageKind, MAX_BODY, wordingExcerpt, failedTests, reminderText, protectedText,
 } from '../../scripts/lib/fassungen.mjs';
 import { ownPr } from '../../scripts/fassungen-pr.mjs';
 import { workArg } from '../../scripts/fetch-raw.mjs';
@@ -333,4 +333,147 @@ test('fetch-raw: beide Schreibweisen des Werks, auch mit kurzem Jahr', () => {
   assert.equal(workArg('cc-2007-759'), 'cc/2007/759');
   assert.equal(workArg('cc/2007/759'), 'cc/2007/759');
   assert.equal(workArg('cc-54-757_781_799'), 'cc/54/757_781_799');
+});
+
+// ------------------------------------------------------------------ Wortlaut bisher und neu, gescheiterte Tests, Kommentare
+
+test('Neuer Stand: Teile mit gleichem Wortlaut stehen als Zahl, nicht als «geändert»', () => {
+  const { neu } = libs();
+  const b = neu.works['w-a'];
+  // Der Änderungserlass fasst Art. 1 ganz neu: Abs. 1 und 3 gleich, Abs. 2 anders; die Herkunft (o) wechselt überall
+  b.units.art_1.versions.de = [ver('20250101', 'Art. 1', [blk('p1', 'Eins.'), blk('p2', 'Zwei.'), blk('p3', 'Drei.')]),
+    ver('20261001', 'Art. 1', [blk('p1', 'Eins.'), blk('p2', 'Zwei neu.'), blk('p3', 'Drei. ')].map((x) => ({ ...x, o: 'oc/2026/9' })))];
+  assert.deepEqual(stageChanges(b, '20261001', 'de').map(describeUnit), ['Art. 1: Abs. 2 geändert, 2 Teile neu gefasst mit gleichem Wortlaut']);
+  b.units.art_1.versions.de[1].blocks.splice(1, 2);
+  assert.match(describeUnit(stageChanges(b, '20261001', 'de')[0]), /Abs\. 2 gestrichen, Abs\. 3 gestrichen, 1 Teil neu gefasst mit gleichem Wortlaut$/);
+});
+
+test('Wortlaut bisher und neu: geänderte Wörter fett, mit Zusammenhang, ohne Markdown aus der Quelle', () => {
+  assert.deepEqual(wordingExcerpt('eins zwei drei vier fünf sechs gli articoli 190<i>c</i> e 120<i>d</i> hanno il tenore seguente fine', 'eins zwei drei vier fünf sechs gli articoli 109<i>c</i> e 120<i>d</i> hanno il tenore seguente fine'), {
+    alt: '… vier fünf sechs gli articoli <strong>190c</strong> e 120d hanno il tenore …', neu: '… vier fünf sechs gli articoli <strong>109c</strong> e 120d hanno il tenore …' });
+  assert.equal(wordingExcerpt('gleich  bleibt', 'gleich bleibt '), null, 'nur Leerzeichen');
+  assert.deepEqual(wordingExcerpt('', 'Neuer Absatz.'), { alt: '(nicht vorhanden)', neu: '<strong>Neuer Absatz.</strong>' });
+  assert.deepEqual(wordingExcerpt('a b', 'a x b'), { alt: 'a b', neu: 'a <strong>x</strong> b' });
+  assert.equal(wordingExcerpt('a', '*b* | @team #12 &lt;x&gt;').neu, '<strong>\\*b\\* \\| @\u200bteam #\u200b12 &lt;x&gt;</strong>');
+  // zwei entfernte Stellen getrennt, eine lange Stelle gekürzt
+  const w = Array.from({ length: 30 }, (_, i) => `w${i}`);
+  const two = wordingExcerpt(w.join(' '), w.map((x, i) => (i === 2 || i === 25 ? 'X' : x)).join(' '));
+  assert.equal(two.neu, 'w0 w1 <strong>X</strong> w3 w4 w5 w6 w7 … / … w20 w21 w22 w23 w24 <strong>X</strong> w26 w27 w28 w29');
+  assert.match(wordingExcerpt('a', Array.from({ length: 500 }, (_, i) => `n${i}`).join(' ')).neu, /^<strong>n0 .* n19 \\\[…\\\] n480 .* n499<\/strong>$/);
+});
+
+test('Text des Pull Requests: dieselbe Berichtigung in mehreren Ständen steht einmal, mit Obergrenze', () => {
+  const { old, neu } = libs();
+  const diff = stageDiff(old.works['w-a'], neu.works['w-a'], '20261001', 'it');
+  assert.deepEqual(diff[0].changes[0], { key: 'p1', change: 'replaced', alt: '1 Vecchio.', neu: '1 Nuovo.' });
+  const e = einbau();
+  const st = (stage, it) => ({ stage, missing: false, files: [{ lang: 'it', oldUrl: 'a', newUrl: 'b', oldBytes: 1, newBytes: 2 }], langs: { de: [], fr: [], it } });
+  e.works[0].replacedStages = [st('20260612', diff), st('20261001', diff)];
+  const { body } = prText(e, okTests());
+  assert.equal(body.match(/bisher: 1 <strong>Vecchio\.<\/strong>/g).length, 1);
+  assert.match(body, /- \*\*Art\. 1, Abs\. 1\*\* \(Italienisch; Stand vom 12\. Juni 2026 und 1\. Oktober 2026\)\n {2}- bisher: .*\n {2}- neu: 1 <strong>Nuovo\.<\/strong>\n/);
+  const many = Array.from({ length: 400 }, (_, i) => ({ unit: `art_${i}`, label: `Art. ${i}`, changes: [{ key: 'p1', change: 'replaced', alt: `alt ${'lang '.repeat(30)}${i}`, neu: `neu ${'wort '.repeat(30)}${i}` }] }));
+  e.works[0].replacedStages = [st('20261001', many)];
+  const long = prText(e, okTests()).body;
+  assert.ok(long.length < MAX_BODY / 2, `Länge ${long.length}`);
+  assert.match(long, /\n- und \d+ weitere\n/);
+  assert.match(long, /## So prüfst du diesen Pull Request/, 'die Prüfschritte bleiben');
+});
+
+const TAP = `TAP version 13
+# Subtest: gut
+ok 1 - gut
+  ---
+  duration_ms: 1
+  ...
+# Subtest: Ziel fehlt: «190c» \\# 1
+not ok 2 - Ziel fehlt: «190c» \\# 1
+  ---
+  duration_ms: 0.4
+  type: 'test'
+  location: '/home/runner/work/x/x/test/core/refs.test.mjs:120:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'to')"
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (file:///home/runner/work/x/x/test/core/refs.test.mjs:123:20)
+    Test.run (node:internal/test_runner/test:1047:25)
+  ...
+# Subtest: Gruppe
+    # Subtest: innen
+    not ok 1 - innen
+      ---
+      location: '/home/runner/work/x/x/test/core/a.test.mjs:5:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+
+        1 !== 2
+
+      code: 'ERR_ASSERTION'
+      ...
+    1..1
+not ok 3 - Gruppe
+  ---
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  ...
+not ok 4 - später # TODO
+  ---
+  error: 'x'
+  ...
+`;
+// Playwright nennt die Dateien relativ zum Ordner der Konfiguration
+const PLAYWRIGHT = `
+Running 3 tests using 1 worker
+
+  ✘  1 [chrome] › sr.spec.mjs:2:33 › Gruppe › Titel stimmt (529ms)
+  ✓  2 [chrome] › sr.spec.mjs:4:1 › gut (1ms)
+
+
+  1) [chrome] › sr.spec.mjs:2:33 › Gruppe › Titel stimmt ──────────────────────────────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Expected: "A"
+    Received: "B"
+
+      1 | import { test } from '@playwright/test';
+    > 2 | test('x');
+        |  ^
+
+  1 failed
+    [chrome] › sr.spec.mjs:2:33 › Gruppe › Titel stimmt ───────────────────────────────
+  1 passed (2.0s)
+`;
+
+test('Gescheiterte Tests mit Name, Stelle und Meldung aus der Ausgabe von node --test und Playwright', () => {
+  assert.deepEqual(failedTests(TAP), [
+    { name: 'Ziel fehlt: «190c» # 1', at: 'test/core/refs.test.mjs:123', message: "Cannot read properties of undefined (reading 'to')" },
+    { name: 'innen', at: 'test/core/a.test.mjs:5', message: 'Expected values to be strictly equal:\n1 !== 2' },
+  ]);
+  assert.deepEqual(failedTests(PLAYWRIGHT, { dir: 'test/app/' }), [{ name: 'Gruppe › Titel stimmt', at: 'test/app/sr.spec.mjs:2', message: 'Error: expect(locator).toHaveText(expected) failed\nExpected: "A"\nReceived: "B"' }]);
+  assert.deepEqual(failedTests('ok 1 - gut\n# fail 0\n'), []);
+  assert.deepEqual(failedTests('Error: Modul fehlt'), []);
+});
+
+test('Text des Pull Requests: rote Tests mit Namen statt der letzten Zeilen, Verweis auf das Protokoll', () => {
+  const t = okTests();
+  t.results[0] = { ...t.results[0], ok: false, failed: failedTests(TAP), tail: 'LETZTE ZEILEN' };
+  const { body } = prText(einbau(), t, { runUrl: 'https://github.com/example-org/sr-navigator/actions/runs/5' });
+  assert.match(body, /> - Test fehlgeschlagen: Kern mit Rohdaten \(test:core\)\. 2 Tests sind rot, einzeln aufgeführt im Abschnitt «Tests»\./);
+  assert.match(body, /\[Protokoll des Laufs\]\(https:\/\/github\.com\/example-org\/sr-navigator\/actions\/runs\/5\)/);
+  assert.match(body, /- Ziel fehlt: «190c» #\u200b 1 \(`test\/core\/refs\.test\.mjs:123`\)\n\n {2}```text\n {2}Cannot read/);
+  assert.doesNotMatch(body, /LETZTE ZEILEN/);
+});
+
+test('Kommentare: Erinnerung und Schutz des Zweigs nennen das Vorgehen', () => {
+  assert.match(reminderText({ since: '2026-12-07', draft: false, logins: ['a', 'b'] }), /^@a @b Dieser Pull Request ist seit dem 7\. Dezember 2026 offen\./);
+  assert.match(reminderText({ since: '2026-12-07', draft: true }), /^Der Einbau neuer Fassungen ist blockiert\./);
+  const c = ['1234567890', 'abcdef0123'];
+  assert.match(protectedText({ branch: 'fassungen/einbau', commits: c, pr: { number: 1 } }), /liegen 2 Änderungen von Hand \(1234567, abcdef0\).*\n\n1\. Prüfe diesen Pull Request.*\n2\. Starte unter \*\*Actions\*\*/);
+  const entwurf = protectedText({ branch: 'fassungen/einbau', commits: c, pr: { number: 1, isDraft: true } });
+  assert.match(entwurf, /\n\n1\. Dieser Pull Request ist ein Entwurf\. Führe ihn nicht zusammen\./);
+  assert.doesNotMatch(entwurf, /führe ihn zusammen/);
+  assert.match(protectedText({ branch: 'fassungen/einbau', commits: c.slice(1) }), /liegt eine Änderung von Hand \(abcdef0\).*\n\n1\. Zum Zweig gehört kein offener Pull Request/);
 });
