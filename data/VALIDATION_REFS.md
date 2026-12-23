@@ -6,10 +6,10 @@ Erzeugt mit `node scripts/validate-refs.mjs`; Bezugsdatum «heute» 2026-11-18; 
 
 | Erlass | Stand | 1 Sprachgleichheit Blöcke | 1 nur Zitate | 2 interne Ziele vorhanden | 2 Bibliotheksziele vorhanden | 3 Vollständigkeit DE / FR / IT | 4 Fedlex-Paare im Index DE / FR / IT | Refs DE / FR / IT | unsicher DE / FR / IT |
 |---|---|---|---|---|---|---|---|---|---|
-| AIG | 20261101 | 480/494 (97.2 %) | 428/440 (97.3 %) | 2010/2017 (99.7 %) | 283/283 | 100.0 % / 100.0 % / 100.0 % | 121/124 / 120/127 / 125/128 | 1021 / 1021 / 1038 | 4 / 6 / 4 |
+| AIG | 20261101 | 482/494 (97.6 %) | 430/440 (97.7 %) | 2011/2017 (99.7 %) | 283/283 | 100.0 % / 100.0 % / 100.0 % | 121/124 / 120/127 / 125/128 | 1021 / 1021 / 1038 | 4 / 6 / 4 |
 | VZAE | 20261001 | 292/302 (96.7 %) | 261/270 (96.7 %) | 578/578 (100.0 %) | 483/483 | 100.0 % / 100.0 % / 100.0 % | 58/65 / 59/66 / 58/65 | 464 / 461 / 460 | 6 / 10 / 11 |
-| VEV | 20261001 | 261/283 (92.2 %) | 227/245 (92.7 %) | 268/268 (100.0 %) | 105/108 | 100.0 % / 100.0 % / 100.0 % | 37/39 / 36/39 / 36/39 | 424 / 423 / 425 | 3 / 10 / 18 |
-| AsylG | 20260612 | 303/313 (96.8 %) | 259/268 (96.6 %) | 1147/1186 (96.7 %) | 139/139 | 100.0 % / 100.0 % / 100.0 % | 88/90 / 86/91 / 86/88 | 588 / 586 / 586 | 6 / 6 / 11 |
+| VEV | 20261001 | 262/283 (92.6 %) | 227/245 (92.7 %) | 273/276 (98.9 %) | 105/108 | 100.0 % / 100.0 % / 100.0 % | 37/39 / 36/39 / 36/39 | 423 / 423 / 425 | 3 / 10 / 18 |
+| AsylG | 20260612 | 304/313 (97.1 %) | 260/268 (97.0 %) | 1147/1186 (96.7 %) | 138/138 | 100.0 % / 100.0 % / 100.0 % | 88/90 / 86/91 / 86/88 | 588 / 585 / 586 | 6 / 6 / 11 |
 | EESV | 20261001 | 37/39 (94.9 %) | 28/29 (96.6 %) | 63/63 (100.0 %) | 30/30 | 100.0 % / 100.0 % / 100.0 % | 15/15 / 15/15 / 14/14 | 50 / 50 / 49 | 0 / 0 / 1 |
 
 Früher Stand: AIG 20200401: Sprachgleichheit 322/336 (95.8 %), Vollständigkeit 100.0 % / 100.0 % / 100.0 %; VZAE 20210101: Sprachgleichheit 298/309 (96.4 %), Vollständigkeit 100.0 % / 100.0 % / 100.0 %; VEV 20210101: Sprachgleichheit 187/193 (96.9 %), Vollständigkeit 100.0 % / 100.0 % / 100.0 %; AsylG 20210101: Sprachgleichheit 221/239 (92.5 %), Vollständigkeit 100.0 % / 100.0 % / 100.0 %; EESV 20220501: Sprachgleichheit 38/39 (97.4 %), Vollständigkeit 100.0 % / 100.0 % / 100.0 %.
@@ -22,14 +22,14 @@ Früher: Verweise in Aufzählungspunkten wurden unsicher, sobald der Einleitungs
 |---|---|---|---|---|
 | AIG | 20261101 | 12 / 21 / 19 | 4 / 6 / 4 | 8 / 15 / 15 |
 | VZAE | 20261001 | 6 / 10 / 11 | 6 / 10 / 11 | 0 / 0 / 0 |
-| VEV | 20261001 | 5 / 12 / 20 | 3 / 10 / 18 | 2 / 2 / 2 |
+| VEV | 20261001 | 13 / 12 / 20 | 3 / 10 / 18 | 10 / 2 / 2 |
 | AsylG | 20260612 | 6 / 6 / 11 | 6 / 6 / 11 | 0 / 0 / 0 |
 | EESV | 20261001 | 0 / 0 / 1 | 0 / 0 / 1 | 0 / 0 / 0 |
 
 - AIG DE: art_9_d p1.b «Artikel 73» → Art. 73; art_64_c_bis p1.b «Art. 5» → Art. 5; art_75 p1.b «Artikel 74» → Art. 74; art_75 p1.d «Art. 62 und 63» → Art. 63; art_75 p1.e «Art. 68» → Art. 68; art_76 p1.a «Artikel 75» → Art. 75; art_122_c p3.b «Artikel 92a Absatz 1» → Art. 92a Abs. 1
 - AIG FR: art_9_d p1.b «art. 73» → art. 73; art_64_c_bis p1.b «art. 5» → art. 5; art_75 p1.b «art. 74» → art. 74; art_75 p1.d «art. 62 et 63» → art. 63; art_75 p1.e «art. 68» → art. 68; art_76 p1.a «art. 75» → art. 75; art_76 p1.b.n1 «art. 75, al. 1, let. a, b, c, f, g, h ou i» → art. 75, al. 1, let. i; art_122_c p3.b «art. 92a, al. 1» → art. 92a, al. 1
 - AIG IT: art_9_d p1.b «articolo 73» → art. 73; art_64_c_bis p1.b «art. 5» → art. 5; art_75 p1.b «articolo 74» → art. 74; art_75 p1.d «art. 62 e 63» → art. 63; art_75 p1.e «art. 68» → art. 68; art_76 p1.a «articolo 75» → art. 75; art_76 p1.b.n1 «articolo 75 capoverso 1 lettera a, b, c, f, g, h od i» → art. 75 cpv. 1 lett. i; art_122_c p3.b «articolo 92a capoverso 1» → art. 92a cpv. 1
-- VEV DE: art_4 p1.a «Artikel 9» → Art. 9; art_10 p4.e «Absatz 2» → Art. 10 Abs. 2
+- VEV DE: art_4 p1.a «Artikel 9» → Art. 9; art_10 p4.e «Absatz 2» → Art. 10 Abs. 2; art_34 p1.a «Art. 13 Abs. 7» → Art. 13 Abs. 7; art_34 p1.b «Art. 13a Abs. 3 und 4» → Art. 13a Abs. 4; art_34 p1.c «Art. 21 Abs. 2» → Art. 21 Abs. 2; art_34 p1.d «Art. 36» → Art. 36; art_34 p1.e «Art. 50 Abs. 4» → Art. 50 Abs. 4; art_34 p1.f «Art. 50 Abs. 5» → Art. 50 Abs. 5; art_34 p1.g «Art. 72 Abs. 8» → Art. 72 Abs. 8
 - VEV FR: art_4 p1.a «art. 9» → art. 9; art_10 p4.e «al. 2» → art. 10, al. 2
 - VEV IT: art_4 p1.a «articolo 9» → art. 9; art_10 p4.e «capoverso 2» → art. 10 cpv. 2
 
@@ -190,7 +190,7 @@ Verbleibende Verdachtsfälle (heutiger Index) mit Entscheid:
 
 Offen: 0. Gesamt vorher→nachher siehe Tabelle; behoben 18 Fundstellen.
 
-Sprachgleichheit (Blöcke, heutiger Stand) ohne → mit Brückenregel: AIG 480/494 → 480/494; VZAE 292/302 → 292/302; VEV 261/283 → 261/283; AsylG 303/313 → 303/313; EESV 37/39 → 37/39.
+Sprachgleichheit (Blöcke, heutiger Stand) ohne → mit Brückenregel: AIG 482/494 → 482/494; VZAE 292/302 → 292/302; VEV 262/283 → 262/283; AsylG 304/313 → 304/313; EESV 37/39 → 37/39.
 
 ## EU-Ziele je Erlass (DE, heutiger Stand)
 
@@ -200,13 +200,13 @@ Sprachgleichheit (Blöcke, heutiger Stand) ohne → mit Brückenregel: AIG 480/4
 
 **VZAE** (7 EU-Rechtsakte): 32001L0040: «Richtlinie 2001/40/EG» ×2; 32002R1030: «Verordnung (EG) Nr. 1030/2002» ×4; 32004D0191: «Entscheidung 2004/191/EG» ×1; 32016R0399: «Schengener Grenzkodex» ×2; 32018R1240: «Verordnung (EU) 2018/1240» ×1; 32024R1351: «Verordnung (EU) 2024/1351» ×1; 32024R1358: «Verordnung (EU) 2024/1358» ×2
 
-**VEV** (21 EU-Rechtsakte): 31994D0795: «Beschluss 94/795/JI» ×1; 31995R1683: «Verordnung (EG) Nr. 1683/95» ×3; 32002R1030: «Verordnung (EG) Nr. 1030/2002» ×6; 32003R0694: «Verordnung (EG) Nr. 694/2003» ×3; 32008R0767: «Verordnung (EG) Nr. 767/2008» ×23; 32009R0810: «Verordnung (EG) Nr. 810/2009» ×1, «Visakodex» ×58; 32011D1105: «Beschluss Nr. 1105/2011/EU» ×2; 32014R0514: «Verordnung (EU) Nr. 514/2014» ×15; 32014R0515: «Verordnung (EU) Nr. 515/2014» ×6; 32016R0399: «Verordnung (EU) 2016/399» ×14, «Schengener Grenzkodex» ×16; 32017R2226: «Verordnung (EU) 2017/2226» ×1, «Verordnung [EU] 2017/2226» ×1; 32018R1240: «Verordnung (EU) 2018/1240» ×41; 32018R1806: «Verordnung (EU) 2018/1806» ×4; 32019R0817: «Verordnung (EU) 2019/817» ×1, «Verordnungen (EU) 2019/817» ×6, «Verordnungen [EU] 2019/817» ×2; 32019R0818: «Verordnung (EU) 2019/818» ×1, «(EU) 2019/818» ×6, «[EU] 2019/818» ×2; 32021R1060: «Verordnung (EU) 2021/1060» ×6; 32021R1148: «Verordnung (EU) 2021/1148» ×5; 32021R1160: «Verordnung (EU) 2021/1160» ×1; 32024R1356: «Verordnung (EU) 2024/1356» ×7; 32025R0012: «Verordnung (EU) 2025/12» ×14; 32026R0496: «Durchführungsverordnung (EU) 2026/496» ×1
+**VEV** (21 EU-Rechtsakte): 31994D0795: «Beschluss 94/795/JI» ×1; 31995R1683: «Verordnung (EG) Nr. 1683/95» ×3; 32002R1030: «Verordnung (EG) Nr. 1030/2002» ×6; 32003R0694: «Verordnung (EG) Nr. 694/2003» ×3; 32008R0767: «Verordnung (EG) Nr. 767/2008» ×23; 32009R0810: «Verordnung (EG) Nr. 810/2009» ×1, «Visakodex» ×48; 32011D1105: «Beschluss Nr. 1105/2011/EU» ×2; 32014R0514: «Verordnung (EU) Nr. 514/2014» ×15; 32014R0515: «Verordnung (EU) Nr. 515/2014» ×6; 32016R0399: «Verordnung (EU) 2016/399» ×14, «Schengener Grenzkodex» ×16; 32017R2226: «Verordnung (EU) 2017/2226» ×2, «Verordnung [EU] 2017/2226» ×1; 32018R1240: «Verordnung (EU) 2018/1240» ×41; 32018R1806: «Verordnung (EU) 2018/1806» ×4; 32019R0817: «Verordnung (EU) 2019/817» ×1, «Verordnungen (EU) 2019/817» ×6, «Verordnungen [EU] 2019/817» ×2; 32019R0818: «Verordnung (EU) 2019/818» ×1, «(EU) 2019/818» ×6, «[EU] 2019/818» ×2; 32021R1060: «Verordnung (EU) 2021/1060» ×6; 32021R1148: «Verordnung (EU) 2021/1148» ×5; 32021R1160: «Verordnung (EU) 2021/1160» ×1; 32024R1356: «Verordnung (EU) 2024/1356» ×7; 32025R0012: «Verordnung (EU) 2025/12» ×14; 32026R0496: «Durchführungsverordnung (EU) 2026/496» ×1
 
 **AsylG** (7 EU-Rechtsakte): 32001L0040: «Richtlinie 2001/40/EG» ×1; 32008L0115: «Richtlinie 2008/115/EG» ×1; 32016R0399: «Verordnung (EU) 2016/399» ×1; 32019R1896: «Verordnung (EU) 2019/1896» ×2; 32024R1351: «Verordnung (EU) 2024/1351» ×19; 32024R1356: «Verordnung (EU) 2024/1356» ×6; 32024R1358: «Verordnung (EU) 2024/1358» ×7
 
 **EESV** (1 EU-Rechtsakte): 32017R2226: «Verordnung (EU) 2017/2226» ×6
 
-**Laufzeit** AIG, alle 23 Stände × 3 Sprachen (69 Läufe, Node v22.23.4): erster (kalter) Lauf 169 ms, Median 57 ms, Maximum 169 ms (Vorgabe < 300 ms). Die ms-Spalten in den Abschnitten unten sind im selben Prozess nach vielen weiteren Läufen gemessen und enthalten Speicherbereinigung.
+**Laufzeit** AIG, alle 23 Stände × 3 Sprachen (69 Läufe, Node v22.24.0): erster (kalter) Lauf 93 ms, Median 39 ms, Maximum 93 ms (Vorgabe < 300 ms). Die ms-Spalten in den Abschnitten unten sind im selben Prozess nach vielen weiteren Läufen gemessen und enthalten Speicherbereinigung.
 
 Lesehilfe: «Art» der Ursache: **Quelle** = die Sprachfassungen sagen Verschiedenes; **Datensatz** = Blockschlüssel bzw. Gliederung der Sprachfassungen weichen ab; **Index** = Grenze der Erkennung (meist unsicher statt aufgelöst). «geprüft: ja» = am Wortlaut nachgelesen; «nein (automatisch)» = Einordnung nach Regel, nicht einzeln nachgelesen.
 
@@ -218,11 +218,11 @@ Heute geltender Stand: 20261101; früher Stand: 20200401.
 
 | Sprache | Refs | Fundstellen | intern | SR (davon Bibliothek) | EU | unsicher | fehlt am Stand | Blöcke | ms |
 |---|---|---|---|---|---|---|---|---|---|
-| DE | 1021 | 636 | 672 | 254 (96) | 91 | 4 | 2 | 1437 | 70 |
-| FR | 1021 | 636 | 674 | 250 (93) | 91 | 6 | 2 | 1129 | 70 |
-| IT | 1038 | 643 | 671 | 272 (94) | 91 | 4 | 3 | 1142 | 62 |
+| DE | 1021 | 636 | 672 | 254 (96) | 91 | 4 | 2 | 1437 | 49 |
+| FR | 1021 | 636 | 674 | 250 (93) | 91 | 6 | 2 | 1129 | 46 |
+| IT | 1038 | 643 | 671 | 272 (94) | 91 | 4 | 2 | 1142 | 42 |
 
-**Prüfung 1 – Sprachgleichheit:** 480 von 494 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (97.2 %); nur Zitate (ohne Nennungen ganzer Erlasse): 428 von 440 (97.3 %); je Einheit: 177 von 185 (95.7 %). Abweichungen: 14.
+**Prüfung 1 – Sprachgleichheit:** 482 von 494 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (97.6 %); nur Zitate (ohne Nennungen ganzer Erlasse): 430 von 440 (97.7 %); je Einheit: 179 von 185 (96.8 %). Abweichungen: 12.
 
 | Einheit | Block | Ursache | Art | geprüft | DE | FR | IT |
 |---|---|---|---|---|---|---|---|
@@ -230,10 +230,8 @@ Heute geltender Stand: 20261101; früher Stand: 20200401.
 | art_109_f | p2.a | IT nennt zusätzlich «ai sensi dell’articolo 66a o 66abis CP o dell’articolo 49a o 49abis CPM»; DE/FR nicht | Quelle | ja | – | – | art. 66a CP «articolo 66a o 66abis CP»; art. 66abis CP «articolo 66a o 66abis CP»; art. 49a CPM «articolo 49a o 49abis CPM»; art. 49abis CPM «articolo 49a o 49abis CPM» |
 | art_109_f | p2.b | wie Bst. a: zusätzliche Nennung von StGB/MStG nur in IT | Quelle | ja | – | – | art. 66a CP «articolo 66a o 66abis CP»; art. 66abis CP «articolo 66a o 66abis CP»; art. 49a CPM «articolo 49a o 49abis CPM»; art. 49abis CPM «articolo 49a o 49abis CPM» |
 | art_109_g | p1.a | zusätzliche Nennung von StGB/MStG nur in IT | Quelle | ja | – | – | art. 66a CP «articolo 66a o 66abis CP»; art. 66abis CP «articolo 66a o 66abis CP»; art. 49a CPM «articolo 49a o 49abis CPM»; art. 49abis CPM «articolo 49a o 49abis CPM» |
-| art_120 | p1.e | FR «art. 90, al. 1, let. c»; DE/IT «Art. 90 Bst. c» (Art. 90 hat keine Absätze) | Quelle | ja | Art. 90 Bst. c «Art. 90 Bst. c» | art. 90, al. 1, let. c «art. 90, al. 1, let. c» | art. 90 lett. c «art. 90 lett. c» |
 | art_126_a | p1 | FR nennt «la loi sur l’asile» ohne Datum und Kürzel (vom Index nicht als Nennung erkannt) | Quelle | ja | AsylG «AsylG» | – | LAsi «LAsi» |
 | art_126_a | p2 | IT ohne «nach Absatz 1» | Quelle | ja | Art. 126a Abs. 1 «Absatz 1» | art. 126a, al. 1 «al. 1» | – |
-| art_126_b | p | IT «articoli 190c e 120d» statt 109c (Tippfehler der Quelle); DE/FR «109c» | Quelle | ja | Art. 109c «Artikel 109c und 120d» | art. 109c «art. 109c et 120d» | art. 190c «articoli 190c e 120d» |
 | art_4 | p1 | DE «Bundesverfassung», IT «Costituzione federale», FR «valeurs constitutionnelles» (keine Nennung) | Quelle | ja | SR 101 «Bundesverfassung» | – | RS 101 «Costituzione federale» |
 | art_68_a | p2 | zusätzliche Nennung von StGB/MStG nur in IT | Quelle | ja | – | – | art. 66a CP «articolo 66a o 66abis CP»; art. 66abis CP «articolo 66a o 66abis CP»; art. 49a CPM «articolo 49a o 49abis CPM»; art. 49abis CPM «articolo 49a o 49abis CPM» |
 | art_68_d | p3.a | zusätzliche Nennung von StGB/MStG nur in IT | Quelle | ja | – | – | art. 66a CP «articolo 66a o 66abis CP»; art. 66abis CP «articolo 66a o 66abis CP»; art. 49a CPM «articolo 49a o 49abis CPM»; art. 49abis CPM «articolo 49a o 49abis CPM» |
@@ -241,7 +239,7 @@ Heute geltender Stand: 20261101; früher Stand: 20200401.
 | art_78 | p1 | nur FR «au sens de l’art. 76» | Quelle | ja | – | art. 76 «art. 76» | – |
 | art_9_b | p7 | IT «articolo 21a capoverso 1»; DE/FR «Artikel 21a» | Quelle | ja | Art. 21a AsylG «Artikel 21a des Asylgesetzes vom 26. Juni 1998 (AsylG)» | art. 21a, LAsi «art. 21a de la loi du 26 juin 1998» | art. 21a cpv. 1 LAsi «articolo 21a capoverso 1 della legge del 26 giugno 1998» |
 
-**Prüfung 2 – Auflösung:** interne Ziele 2017 (alle Sprachen), davon am Stand vorhanden 2010 (99.7 %); Ziele in Bibliotheks-Erlassen 283, davon vorhanden 283 (100.0 %). Unterteilung nicht eindeutig gefunden (keyMissing, Ziel bleibt die Einheit): 16.
+**Prüfung 2 – Auflösung:** interne Ziele 2017 (alle Sprachen), davon am Stand vorhanden 2011 (99.7 %); Ziele in Bibliotheks-Erlassen 283, davon vorhanden 283 (100.0 %). Unterteilung nicht eindeutig gefunden (keyMissing, Ziel bleibt die Einheit): 15.
 
 | Sprache | Quelle | Zitat | Ziel | Erklärung |
 |---|---|---|---|---|
@@ -251,7 +249,6 @@ Heute geltender Stand: 20261101; früher Stand: 20200401.
 | FR | art_111_a p2 | «art. 105, al. 2» | art. 105, al. 2 | am Stand aufgehoben («…»); Zitat fällt in einen Bereichsartikel |
 | IT | art_109_f p2.d | «articolo 105 capoverso 2» | art. 105 cpv. 2 | am Stand aufgehoben («…»); Zitat fällt in einen Bereichsartikel |
 | IT | art_111_a p2 | «articolo 105 capoverso 2» | art. 105 cpv. 2 | am Stand aufgehoben («…»); Zitat fällt in einen Bereichsartikel |
-| IT | art_126_b p | «articoli 190c e 120d» | art. 190c | Einheit kommt im Datensatz nie vor (Quelle zitiert eine nicht vorhandene Bestimmung) |
 
 **Prüfung 3 – Vollständigkeit** (Gegenzählung: «Artikel|Art.» bzw. «article|art.», «articolo|art.» mit Zahl im Wortlaut der Quell-Blöcke):
 
@@ -365,9 +362,9 @@ Arten der Fedlex-Zitate (DE, Ziel nach ELI-Typ): SR (citationToRs) 125, fga 595,
 
 | Sprache | Refs | Fundstellen | intern | SR (davon Bibliothek) | EU | unsicher | fehlt am Stand | Blöcke | ms |
 |---|---|---|---|---|---|---|---|---|---|
-| DE | 703 | 429 | 498 | 180 (62) | 21 | 4 | 0 | 1041 | 52 |
-| FR | 703 | 430 | 501 | 178 (61) | 21 | 3 | 0 | 797 | 51 |
-| IT | 711 | 431 | 496 | 190 (60) | 21 | 4 | 1 | 809 | 46 |
+| DE | 703 | 429 | 498 | 180 (62) | 21 | 4 | 0 | 1041 | 37 |
+| FR | 703 | 430 | 501 | 178 (61) | 21 | 3 | 0 | 797 | 32 |
+| IT | 711 | 431 | 496 | 190 (60) | 21 | 4 | 1 | 809 | 32 |
 
 **Prüfung 1 – Sprachgleichheit:** 322 von 336 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (95.8 %); nur Zitate (ohne Nennungen ganzer Erlasse): 292 von 303 (96.4 %); je Einheit: 124 von 131 (94.7 %). Abweichungen: 14.
 
@@ -411,9 +408,9 @@ Heute geltender Stand: 20261001; früher Stand: 20210101.
 
 | Sprache | Refs | Fundstellen | intern | SR (davon Bibliothek) | EU | unsicher | fehlt am Stand | Blöcke | ms |
 |---|---|---|---|---|---|---|---|---|---|
-| DE | 464 | 355 | 198 | 247 (161) | 13 | 6 | 0 | 657 | 41 |
-| FR | 461 | 356 | 190 | 248 (162) | 13 | 10 | 0 | 541 | 43 |
-| IT | 460 | 355 | 190 | 246 (160) | 13 | 11 | 0 | 551 | 35 |
+| DE | 464 | 355 | 198 | 247 (161) | 13 | 6 | 0 | 657 | 28 |
+| FR | 461 | 356 | 190 | 248 (162) | 13 | 10 | 0 | 541 | 27 |
+| IT | 460 | 355 | 190 | 246 (160) | 13 | 11 | 0 | 551 | 24 |
 
 **Prüfung 1 – Sprachgleichheit:** 292 von 302 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (96.7 %); nur Zitate (ohne Nennungen ganzer Erlasse): 261 von 270 (96.7 %); je Einheit: 108 von 116 (93.1 %). Abweichungen: 10.
 
@@ -547,9 +544,9 @@ Arten der Fedlex-Zitate (DE, Ziel nach ELI-Typ): SR (citationToRs) 66, fga 1, oc
 
 | Sprache | Refs | Fundstellen | intern | SR (davon Bibliothek) | EU | unsicher | fehlt am Stand | Blöcke | ms |
 |---|---|---|---|---|---|---|---|---|---|
-| DE | 477 | 364 | 202 | 252 (168) | 15 | 8 | 0 | 638 | 35 |
-| FR | 474 | 367 | 194 | 253 (169) | 15 | 12 | 0 | 533 | 43 |
-| IT | 473 | 366 | 194 | 251 (167) | 15 | 13 | 0 | 539 | 40 |
+| DE | 477 | 364 | 202 | 252 (168) | 15 | 8 | 0 | 638 | 39 |
+| FR | 474 | 367 | 194 | 253 (169) | 15 | 12 | 0 | 533 | 25 |
+| IT | 473 | 366 | 194 | 251 (167) | 15 | 13 | 0 | 539 | 24 |
 
 **Prüfung 1 – Sprachgleichheit:** 298 von 309 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (96.4 %); nur Zitate (ohne Nennungen ganzer Erlasse): 268 von 278 (96.4 %); je Einheit: 107 von 116 (92.2 %). Abweichungen: 11.
 
@@ -586,11 +583,11 @@ Heute geltender Stand: 20261001; früher Stand: 20210101.
 
 | Sprache | Refs | Fundstellen | intern | SR (davon Bibliothek) | EU | unsicher | fehlt am Stand | Blöcke | ms |
 |---|---|---|---|---|---|---|---|---|---|
-| DE | 424 | 364 | 89 | 85 (36) | 247 | 3 | 1 | 495 | 31 |
-| FR | 423 | 364 | 90 | 84 (35) | 239 | 10 | 1 | 434 | 31 |
-| IT | 425 | 362 | 89 | 85 (37) | 233 | 18 | 1 | 436 | 35 |
+| DE | 423 | 363 | 97 | 85 (36) | 238 | 3 | 4 | 495 | 23 |
+| FR | 423 | 364 | 90 | 84 (35) | 239 | 10 | 1 | 434 | 24 |
+| IT | 425 | 362 | 89 | 85 (37) | 233 | 18 | 1 | 436 | 17 |
 
-**Prüfung 1 – Sprachgleichheit:** 261 von 283 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (92.2 %); nur Zitate (ohne Nennungen ganzer Erlasse): 227 von 245 (92.7 %); je Einheit: 54 von 63 (85.7 %). Abweichungen: 22.
+**Prüfung 1 – Sprachgleichheit:** 262 von 283 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (92.6 %); nur Zitate (ohne Nennungen ganzer Erlasse): 227 von 245 (92.7 %); je Einheit: 54 von 63 (85.7 %). Abweichungen: 21.
 
 | Einheit | Block | Ursache | Art | geprüft | DE | FR | IT |
 |---|---|---|---|---|---|---|---|
@@ -598,14 +595,13 @@ Heute geltender Stand: 20261001; früher Stand: 20210101.
 | art_25 | p | Nennung eines Erlasses (ohne Zitat) nur in einzelnen Sprachfassungen | Quelle | nein (automatisch) | GebV-AIG «GebV-AIG» | Oem-LEI «Oem-LEI» | – |
 | art_27 | p2 | unsicher in DE, FR, IT: Erlass nicht bestimmbar («Schengener Durchführungsübereinkommens»); Erlass nicht bestimmbar («Convention»); Erlass nicht bestimmbar («Convenzione») | Index | nein (automatisch) | Art. 19 Abs. 4 Bst. a VZAE «Art. 19 Abs. 4 Bst. a der Verordnung vom 24. Oktober 2007»; unsicher: «Artikel 18 Absatz 2 des Schengener Durchführungsü…» | art. 19, al. 4, let. a «art. 19, al. 4, let. a»; unsicher: «art. 18, par. 2, de la Convention» | art. 19 cpv. 4 lett. a OASA «art. 19 cpv. 4 lett. a dell’ordinanza del 24 ottobre 2007»; unsicher: «articolo 18 paragrafo 2 della Convenzione» |
 | art_29 | p1 | IT «articolo 8 e all’allegato VI … del codice frontiere Schengen»: Präposition «all’» trennt die Zitate; Art. 8 unsicher statt EU | Index | ja | Art. 8 Schengener Grenzkodex «Artikel 8 und Anhang VI Ziffern 1 und 2 des Schengener Gren…» | art. 8, code frontières Schengen «art. 8 et l’annexe VI, ch. 1 et 2, du code frontières Schen…» | unsicher: «articolo 8» |
-| art_34 | p1 | DE-Einleitungssatz nennt den Visakodex, FR/IT die Verordnung (EU) 2017/2226; FR/IT ohne Formel «articles suivants», Aufzählung daher unsicher | Quelle | ja | Visakodex «Visakodex» | règlement (UE) 2017/2226 «règlement (UE) 2017/2226» | regolamento (UE) 2017/2226 «regolamento (UE) 2017/2226» |
-| art_34 | p1.a | Punkte zu Art. 34 Abs. 1: DE-Einleitungssatz weist sie dem Visakodex zu, FR/IT nennen die Verordnung (EU) 2017/2226 als Ganzes ohne Zuweisungsformel → FR/IT unsicher | Quelle | ja | Art. 13 Abs. 7 Visakodex «Art. 13 Abs. 7» | unsicher: «art. 13, par. 7» | unsicher: «art. 13 par. 7» |
-| art_34 | p1.b | Punkte zu Art. 34 Abs. 1: DE-Einleitungssatz weist sie dem Visakodex zu, FR/IT nennen die Verordnung (EU) 2017/2226 als Ganzes ohne Zuweisungsformel → FR/IT unsicher | Quelle | ja | Art. 13a Abs. 3 Visakodex «Art. 13a Abs. 3 und 4»; Art. 13a Abs. 4 Visakodex «Art. 13a Abs. 3 und 4» | unsicher: «art. 13bis, par. 3 et 4» | unsicher: «art. 13bis par. 3 e 4» |
-| art_34 | p1.c | Punkte zu Art. 34 Abs. 1: DE-Einleitungssatz weist sie dem Visakodex zu, FR/IT nennen die Verordnung (EU) 2017/2226 als Ganzes ohne Zuweisungsformel → FR/IT unsicher | Quelle | ja | Art. 21 Abs. 2 Visakodex «Art. 21 Abs. 2» | unsicher: «art. 21, par. 2» | unsicher: «art. 21 par. 2» |
-| art_34 | p1.d | Punkte zu Art. 34 Abs. 1: DE-Einleitungssatz weist sie dem Visakodex zu, FR/IT nennen die Verordnung (EU) 2017/2226 als Ganzes ohne Zuweisungsformel → FR/IT unsicher | Quelle | ja | Art. 36 Visakodex «Art. 36» | unsicher: «art. 36» | unsicher: «art. 36» |
-| art_34 | p1.e | Punkte zu Art. 34 Abs. 1: DE-Einleitungssatz weist sie dem Visakodex zu, FR/IT nennen die Verordnung (EU) 2017/2226 als Ganzes ohne Zuweisungsformel → FR/IT unsicher | Quelle | ja | Art. 36 Abs. 2a Visakodex «Art. 36 Abs. 2a» | unsicher: «art. 50, par. 4» | unsicher: «art. 50 par. 4» |
-| art_34 | p1.f | Punkte zu Art. 34 Abs. 1: DE-Einleitungssatz weist sie dem Visakodex zu, FR/IT nennen die Verordnung (EU) 2017/2226 als Ganzes ohne Zuweisungsformel → FR/IT unsicher | Quelle | ja | Art. 50 Abs. 5 Visakodex «Art. 50 Abs. 5» | unsicher: «art. 50, par. 5» | unsicher: «art. 50 par. 5» |
-| art_34 | p1.g | Punkte zu Art. 34 Abs. 1: DE-Einleitungssatz weist sie dem Visakodex zu, FR/IT nennen die Verordnung (EU) 2017/2226 als Ganzes ohne Zuweisungsformel → FR/IT unsicher | Quelle | ja | Art. 72 Abs. 8 Visakodex «Art. 72 Abs. 8» | unsicher: «art. 72, par. 8» | unsicher: «art. 72 par. 8» |
+| art_34 | p1.a | Punkte zu Art. 34 Abs. 1: DE-Einleitungssatz weist sie dem Visakodex zu, FR/IT nennen die Verordnung (EU) 2017/2226 als Ganzes ohne Zuweisungsformel → FR/IT unsicher | Quelle | ja | Art. 13 Abs. 7 «Art. 13 Abs. 7» | unsicher: «art. 13, par. 7» | unsicher: «art. 13 par. 7» |
+| art_34 | p1.b | Punkte zu Art. 34 Abs. 1: DE-Einleitungssatz weist sie dem Visakodex zu, FR/IT nennen die Verordnung (EU) 2017/2226 als Ganzes ohne Zuweisungsformel → FR/IT unsicher | Quelle | ja | Art. 13a Abs. 3 «Art. 13a Abs. 3 und 4»; Art. 13a Abs. 4 «Art. 13a Abs. 3 und 4» | unsicher: «art. 13bis, par. 3 et 4» | unsicher: «art. 13bis par. 3 e 4» |
+| art_34 | p1.c | Punkte zu Art. 34 Abs. 1: DE-Einleitungssatz weist sie dem Visakodex zu, FR/IT nennen die Verordnung (EU) 2017/2226 als Ganzes ohne Zuweisungsformel → FR/IT unsicher | Quelle | ja | Art. 21 Abs. 2 «Art. 21 Abs. 2» | unsicher: «art. 21, par. 2» | unsicher: «art. 21 par. 2» |
+| art_34 | p1.d | Punkte zu Art. 34 Abs. 1: DE-Einleitungssatz weist sie dem Visakodex zu, FR/IT nennen die Verordnung (EU) 2017/2226 als Ganzes ohne Zuweisungsformel → FR/IT unsicher | Quelle | ja | Art. 36 «Art. 36» | unsicher: «art. 36» | unsicher: «art. 36» |
+| art_34 | p1.e | Punkte zu Art. 34 Abs. 1: DE-Einleitungssatz weist sie dem Visakodex zu, FR/IT nennen die Verordnung (EU) 2017/2226 als Ganzes ohne Zuweisungsformel → FR/IT unsicher | Quelle | ja | Art. 50 Abs. 4 «Art. 50 Abs. 4» | unsicher: «art. 50, par. 4» | unsicher: «art. 50 par. 4» |
+| art_34 | p1.f | Punkte zu Art. 34 Abs. 1: DE-Einleitungssatz weist sie dem Visakodex zu, FR/IT nennen die Verordnung (EU) 2017/2226 als Ganzes ohne Zuweisungsformel → FR/IT unsicher | Quelle | ja | Art. 50 Abs. 5 «Art. 50 Abs. 5» | unsicher: «art. 50, par. 5» | unsicher: «art. 50 par. 5» |
+| art_34 | p1.g | Punkte zu Art. 34 Abs. 1: DE-Einleitungssatz weist sie dem Visakodex zu, FR/IT nennen die Verordnung (EU) 2017/2226 als Ganzes ohne Zuweisungsformel → FR/IT unsicher | Quelle | ja | Art. 72 Abs. 8 «Art. 72 Abs. 8» | unsicher: «art. 72, par. 8» | unsicher: «art. 72 par. 8» |
 | art_34_c | p1.a | DE: Zitat «der Verordnungen [EU] 2019/» ist in der Quelle auf zwei Blöcke verteilt (Rest «817 und [EU] 2019/818» im Unterblock s2) → DE unsicher | Datensatz | ja | unsicher: «Art. 32 Abs. 5 der Verordnungen» | art. 32, par. 5, règlements [UE] 2019/817 «art. 32, par. 5, des règlements [UE] 2019/817 et [UE] 2019/…»; art. 32, par. 5, [UE] 2019/818 «art. 32, par. 5, des règlements [UE] 2019/817 et [UE] 2019/…» | art. 32 par. 5 regolamenti [UE] 2019/817 «art. 32 par. 5 dei regolamenti [UE] 2019/817 e [UE] 2019/818»; art. 32 par. 5 [UE] 2019/818 «art. 32 par. 5 dei regolamenti [UE] 2019/817 e [UE] 2019/818» |
 | art_34_c | p1.b | DE: Zitat «der Verordnungen [EU] 2019/» ist in der Quelle auf zwei Blöcke verteilt (Rest «817 und [EU] 2019/818» im Unterblock s2) → DE unsicher | Datensatz | ja | unsicher: «Art. 33 Abs. 6 der Verordnungen» | art. 33, par. 6, règlements [UE] 2019/817 «art. 33, par. 6, des règlements [UE] 2019/817 et [UE] 2019/…»; art. 33, par. 6, [UE] 2019/818 «art. 33, par. 6, des règlements [UE] 2019/817 et [UE] 2019/…» | art. 33 par. 6 regolamenti [UE] 2019/817 «art. 33 par. 6 dei regolamenti [UE] 2019/817 e [UE] 2019/818»; art. 33 par. 6 [UE] 2019/818 «art. 33 par. 6 dei regolamenti [UE] 2019/817 e [UE] 2019/818» |
 | art_34_f | p4 | DE «Verordnung (EU) 2021/1160», FR/IT «2021/1060» | Quelle | ja | Verordnung (EU) 2021/1160 «Verordnung (EU) 2021/1160» | règlement (UE) 2021/1060 «règlement (UE) 2021/1060» | regolamento (UE) 2021/1060 «regolamento (UE) 2021/1060» |
@@ -617,10 +613,13 @@ Heute geltender Stand: 20261001; früher Stand: 20210101.
 | art_34_k | p2.c | unsicher in IT: Aufzählung: der Einleitungssatz nennt einen anderen Erlass als Ganzes («regolamento (UE) 2025/12»), Bezug der Punkte nicht eindeutig | Index | nein (automatisch) | Art. 6 Abs. 3 Verordnung (EU) 2025/12 «Art. 6 Abs. 3» | art. 6, par. 3, règlement (UE) 2025/12 «art. 6, par. 3» | unsicher: «art. 6 par. 3» |
 | art_34_k | p2.d | unsicher in IT: Aufzählung: der Einleitungssatz nennt einen anderen Erlass als Ganzes («regolamento (UE) 2025/12»), Bezug der Punkte nicht eindeutig | Index | nein (automatisch) | Art. 9 Abs. 6 Verordnung (EU) 2025/12 «Art. 9 Abs. 6» | art. 9, par. 6, règlement (UE) 2025/12 «art. 9, par. 6» | unsicher: «art. 9 par. 6» |
 
-**Prüfung 2 – Auflösung:** interne Ziele 268 (alle Sprachen), davon am Stand vorhanden 268 (100.0 %); Ziele in Bibliotheks-Erlassen 108, davon vorhanden 105 (97.2 %). Unterteilung nicht eindeutig gefunden (keyMissing, Ziel bleibt die Einheit): 4.
+**Prüfung 2 – Auflösung:** interne Ziele 276 (alle Sprachen), davon am Stand vorhanden 273 (98.9 %); Ziele in Bibliotheks-Erlassen 108, davon vorhanden 105 (97.2 %). Unterteilung nicht eindeutig gefunden (keyMissing, Ziel bleibt die Einheit): 7.
 
 | Sprache | Quelle | Zitat | Ziel | Erklärung |
 |---|---|---|---|---|
+| DE | art_34 p1.b | «Art. 13a Abs. 3 und 4» | Art. 13a Abs. 3 | Einheit kommt im Datensatz nie vor (Quelle zitiert eine nicht vorhandene Bestimmung) |
+| DE | art_34 p1.b | «Art. 13a Abs. 3 und 4» | Art. 13a Abs. 4 | Einheit kommt im Datensatz nie vor (Quelle zitiert eine nicht vorhandene Bestimmung) |
+| DE | art_34 p1.g | «Art. 72 Abs. 8» | Art. 72 Abs. 8 | Einheit kommt im Datensatz nie vor (Quelle zitiert eine nicht vorhandene Bestimmung) |
 | DE | art_54 p | «Artikel 103 Absatz 1 AIG» | Art. 103 Abs. 1 AIG (cc-2007-758, Stand 20260612) | am Stand aufgehoben («…») |
 | FR | art_54 p | «art. 103, al. 1, LEI» | art. 103, al. 1, LEI (cc-2007-758, Stand 20260612) | am Stand aufgehoben («…») |
 | IT | art_54 p | «articolo 103 capoverso 1 LStrI» | art. 103 cpv. 1 LStrI (cc-2007-758, Stand 20260612) | am Stand aufgehoben («…») |
@@ -637,11 +636,11 @@ Heute geltender Stand: 20261001; früher Stand: 20210101.
 
 | Sprache | Zitate gesamt | davon SR | Paare Einheit→SR (Fedlex) | im Index | Index-Paare ohne Fedlex-Eintrag |
 |---|---|---|---|---|---|
-| DE | 190 | 39 | 39 | 37 (94.9 %) | 18 |
+| DE | 188 | 39 | 39 | 37 (94.9 %) | 18 |
 | FR | 186 | 39 | 39 | 36 (92.3 %) | 18 |
 | IT | 185 | 39 | 39 | 36 (92.3 %) | 19 |
 
-Arten der Fedlex-Zitate (DE, Ziel nach ELI-Typ): SR (citationToRs) 39, oc 151. Fedlex führt nur die Verweise in Fussnoten («ref»), Ebene Quelle = Einheit (eId), Ziel = Erlass.
+Arten der Fedlex-Zitate (DE, Ziel nach ELI-Typ): SR (citationToRs) 39, oc 149. Fedlex führt nur die Verweise in Fussnoten («ref»), Ebene Quelle = Einheit (eId), Ziel = Erlass.
 
 - DE Fedlex-Paare ohne Index-Eintrag: art_14→0.142.112.681; preamble→170.512
 - DE Index-Paare ohne Fedlex-Eintrag (Nennungen ohne Fussnote, über Kürzel bzw. Register aufgelöst): art_10→0.142.112.681, art_10_a→142.20, art_13→142.20, art_14→142.20, art_21→142.20, art_26→142.20, art_31→142.20, art_32→142.20, art_33→142.20, art_39_a→142.20, art_45→142.20, art_54→142.20, art_63→142.20, art_67→142.20, art_68_a→142.20, art_68_b→142.31, art_68_c→142.20, art_68_f→142.20
@@ -695,19 +694,19 @@ Arten der Fedlex-Zitate (DE, Ziel nach ELI-Typ): SR (citationToRs) 39, oc 151. F
 | DE | art_10 p1 | ntransit, sofern sie die Voraussetzungen von ⟦Artikel 5 Buchstaben a und c–f⟧ erfüllen. | Art. 5 Bst. c | internal, Block p.c |
 | DE | art_10 p4.f | ie Staatsangehörige eines Vertragsstaats des ⟦Übereinkommens vom 7. Dezember 1944⟧ über die internationale Zivil | SR 0.748.0 | sr |
 | DE | art_32 p1 | e Vorkehren für Luftverkehrsunternehmen nach ⟦Artikel 92 Absatz 1 AIG⟧ gelten die folgenden Massnahm | Art. 92 Abs. 1 AIG | sr (cc-2007-758), Block p1 |
-| DE | art_34 p1.b | tel zur Bereitstellung dieser Unterstützung (⟦Art. 13a Abs. 3 und 4⟧); | Art. 13a Abs. 3 Visakodex | eu |
-| DE | art_34_a p1.d | deokommunikationsmittel sowie deren Einsatz (⟦Art. 27 Abs. 5⟧); | Art. 27 Abs. 5 Verordnung (EU) 2018/1240 | eu |
-| DE | art_34_a p1.k | n-Aussengrenzen technisch nicht möglich ist (⟦Art. 48 Abs. 4⟧); | Art. 48 Abs. 4 Verordnung (EU) 2018/1240 | eu |
-| DE | art_34_b p.d | das Anbringen der Visummarke (⟦Art. 29 Abs. 1a⟧); | Art. 29 Abs. 1a Visakodex | eu |
-| DE | art_34_e p2.a | Verlängerung eines Visums zu verwenden sind (⟦Art. 7b Abs. 7⟧); | Art. 7b Abs. 7 Verordnung (EG) Nr. 767/2008 | eu |
-| DE | art_34_j p | räge von beschränkter Tragweite im Sinne von ⟦Artikel 7a RVOG⟧ darstellen und sofern die Dur | Art. 7a RVOG | sr |
-| DE | art_34_j p.a | en von Daten in den EU-Informationssystemen (⟦Art. 15 Abs. 5⟧); | Art. 15 Abs. 5 Verordnung (EU) 2024/1356 | eu |
-| DE | art_39_a p2 | ns beauftragt werden, eine Vereinbarung nach ⟦Artikel 43 Absatz 2 und Anhang X des Visakodex⟧ ab. | Art. 43 Abs. 2 Visakodex | eu |
-| DE | art_41 p2 | che Behörde. Das Verfahren richtet sich nach ⟦Artikel 22 des Visakodex⟧. | Art. 22 Visakodex | eu |
-| DE | art_59 p | Die Daten nach ⟦Artikel 55 Absatz 1⟧ können im Einzelfall folgende | Art. 55 Abs. 1 | internal, Block p1 |
-| DE | art_68 p1 | ungen der kantonalen Migrationsbehörden nach ⟦Artikel 39⟧ stehen die kantonalen Rechtsw | Art. 39 | internal |
-| DE | art_68_a p2.b | Rückkehr- und Wiedereingliederungshilfe nach ⟦Artikel 60 AIG⟧. | Art. 60 AIG | sr (cc-2007-758) |
-| DE | art_68_f p2 | und für die Beendigung wird im Formular nach ⟦Artikel 68d⟧ vermerkt. | Art. 68d | internal |
+| DE | art_34 p1.b | tel zur Bereitstellung dieser Unterstützung (⟦Art. 13a Abs. 3 und 4⟧); | Art. 13a Abs. 4 | internal, fehlt am Stand |
+| DE | art_34_a p1.e | die Anforderungen im Bereich der Risiken (⟦Art. 33 Abs. 3⟧); | Art. 33 Abs. 3 Verordnung (EU) 2018/1240 | eu |
+| DE | art_34_a p1.l | rhaltung und Wiederherstellung des Betriebs (⟦Art. 59 Abs. 4⟧); | Art. 59 Abs. 4 Verordnung (EU) 2018/1240 | eu |
+| DE | art_34_b p.e | a an den Schengen-Aussengrenzen an Seeleute (⟦Art. 36 Abs. 2a⟧); | Art. 36 Abs. 2a Visakodex | eu |
+| DE | art_34_e p2.abis | der vorgegebenen Liste von Beschäftigungen (⟦Art. 9 Abs. 3⟧); | Art. 9 Abs. 3 Verordnung (EG) Nr. 767/2008 | eu |
+| DE | art_34_j p | achfolgend genannten Artikel und Absätze der ⟦Verordnung (EU) 2024/1356⟧ erlassen wurden und Folgendes | Verordnung (EU) 2024/1356 | eu |
+| DE | art_34_j p.b | g einer Bedrohung für die innere Sicherheit (⟦Art. 16 Abs. 8⟧). | Art. 16 Abs. 8 Verordnung (EU) 2024/1356 | eu |
+| DE | art_39_a p2 | ns beauftragt werden, eine Vereinbarung nach ⟦Artikel 43 Absatz 2 und Anhang X des Visakodex⟧ ab. | Anhang X Visakodex | eu |
+| DE | art_41 p3 | Das SEM unterrichtet in den nach den ⟦Artikeln 31 und 34 des Visakodex⟧ vorgesehenen Fällen die ander | Art. 31 Visakodex | eu |
+| DE | art_62 p | Auswertung richten sich sinngemäss nach den ⟦Artikeln 50 Absatz 3 und 51–53⟧. | Art. 50 Abs. 3 | internal, Unterteilung nicht gefunden |
+| DE | art_68 p2 | g, Annullierung oder Aufhebung von Visa nach ⟦Artikel 21 Absatz 1 Buchstabe c⟧ werden im Namen des SEM mit e | Art. 21 Abs. 1 Bst. c | internal, Block p1.c |
+| DE | art_68_a p3 | Die Information nach den ⟦Absätzen 1 und 2⟧ erfolgt in Papierform oder in | Art. 68a Abs. 1 | internal, Block p1 |
+| DE | annex_1 h1.a | ⟦Abkommen vom 26. Oktober 2004⟧ zwischen der Schweizerischen | SR 0.362.31 | sr |
 | FR | art_1 p4.f | ⟦règlement (CE) no 1683/95⟧; | règlement (CE) no 1683/95 | eu |
 | FR | art_3 p4.a | as une ou plusieurs des conditions d’entrée (⟦art. 6, par. 5, let. a et c, du code frontières Schengen⟧), ou qui | art. 6, par. 5, let. c, code frontières Schengen | eu |
 | FR | art_6 p3.b | aux conditions de l’⟦al. 2, let. a, ch. 3, b et c⟧, dans des cas justifiés. | art. 6, al. 2, let. b | internal, Block p2.b |
@@ -753,9 +752,9 @@ Arten der Fedlex-Zitate (DE, Ziel nach ELI-Typ): SR (citationToRs) 39, oc 151. F
 
 | Sprache | Refs | Fundstellen | intern | SR (davon Bibliothek) | EU | unsicher | fehlt am Stand | Blöcke | ms |
 |---|---|---|---|---|---|---|---|---|---|
-| DE | 287 | 235 | 82 | 61 (20) | 141 | 3 | 0 | 411 | 23 |
-| FR | 287 | 237 | 83 | 60 (19) | 143 | 1 | 0 | 345 | 26 |
-| IT | 289 | 237 | 82 | 61 (21) | 144 | 2 | 0 | 370 | 17 |
+| DE | 287 | 235 | 82 | 61 (20) | 141 | 3 | 0 | 411 | 17 |
+| FR | 287 | 237 | 83 | 60 (19) | 143 | 1 | 0 | 345 | 15 |
+| IT | 289 | 237 | 82 | 61 (21) | 144 | 2 | 0 | 370 | 13 |
 
 **Prüfung 1 – Sprachgleichheit:** 187 von 193 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (96.9 %); nur Zitate (ohne Nennungen ganzer Erlasse): 164 von 168 (97.6 %); je Einheit: 50 von 55 (90.9 %). Abweichungen: 6.
 
@@ -787,11 +786,11 @@ Heute geltender Stand: 20260612; früher Stand: 20210101.
 
 | Sprache | Refs | Fundstellen | intern | SR (davon Bibliothek) | EU | unsicher | fehlt am Stand | Blöcke | ms |
 |---|---|---|---|---|---|---|---|---|---|
-| DE | 588 | 406 | 396 | 149 (46) | 37 | 6 | 13 | 905 | 60 |
-| FR | 586 | 403 | 395 | 148 (47) | 37 | 6 | 13 | 738 | 40 |
-| IT | 586 | 404 | 395 | 143 (46) | 37 | 11 | 13 | 747 | 38 |
+| DE | 588 | 406 | 396 | 149 (46) | 37 | 6 | 13 | 905 | 33 |
+| FR | 585 | 403 | 395 | 147 (46) | 37 | 6 | 13 | 738 | 28 |
+| IT | 586 | 404 | 395 | 143 (46) | 37 | 11 | 13 | 747 | 27 |
 
-**Prüfung 1 – Sprachgleichheit:** 303 von 313 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (96.8 %); nur Zitate (ohne Nennungen ganzer Erlasse): 259 von 268 (96.6 %); je Einheit: 129 von 135 (95.6 %). Abweichungen: 10.
+**Prüfung 1 – Sprachgleichheit:** 304 von 313 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (97.1 %); nur Zitate (ohne Nennungen ganzer Erlasse): 260 von 268 (97.0 %); je Einheit: 130 von 135 (96.3 %). Abweichungen: 9.
 
 | Einheit | Block | Ursache | Art | geprüft | DE | FR | IT |
 |---|---|---|---|---|---|---|---|
@@ -802,11 +801,10 @@ Heute geltender Stand: 20260612; früher Stand: 20210101.
 | art_17 | p1 | FR «loi fédérale sur la procédure administrative» ohne Datum (keine Nennung erkannt) | Quelle | ja | VwVG «Verwaltungsverfahrensgesetzes vom 20. Dezember 1968» | – | PA «legge del 20 dicembre 1968» |
 | art_51 | p1bis | IT: im heute geltenden Stand fehlt die SR-Fussnote zu «Codice civile (CC)» (in früheren Ständen vorhanden) → IT unsicher, DE/FR ZGB | Quelle | ja | Art. 105 Ziff. 5 ZGB «Artikel 105 Ziffer 5 oder 105a des Zivilgesetzbuchs (ZGB)»; Art. 105a ZGB «Artikel 105 Ziffer 5 oder 105a des Zivilgesetzbuchs (ZGB)»; Art. 106 ZGB «Artikel 106 ZGB» | art. 105, ch. 5, CC «art. 105, ch. 5, ou 105a du code civil (CC)»; art. 105a, CC «art. 105, ch. 5, ou 105a du code civil (CC)»; art. 106, CC «art. 106 CC» | unsicher: «articolo 105 numero 5 o 105a del Codice civile (C…», «articolo 106 CC» |
 | art_71 | p1bis | unsicher in IT: Erlass nicht bestimmbar («CC») | Index | nein (automatisch) | Art. 105 Ziff. 5 ZGB «Artikel 105 Ziffer 5 oder 105a ZGB»; Art. 105a ZGB «Artikel 105 Ziffer 5 oder 105a ZGB»; Art. 106 ZGB «Artikel 106 ZGB» | art. 105, ch. 5, CC «art. 105, ch. 5, ou 105a CC»; art. 105a, CC «art. 105, ch. 5, ou 105a CC»; art. 106, CC «art. 106 CC» | unsicher: «articolo 105 numero 5 o 105a CC», «articolo 106 CC» |
-| art_84 | p | DE «Artikel 83 Absätze 3 und 4 AIG», FR «art. 83, al. 3 à 5, LEI» | Quelle | ja | – | art. 83, al. 5, LEI «art. 83, al. 3 à 5, LEI» | – |
 | disp_u1 | p.s2 | FR «art. 50 de la loi fédérale» ohne Datum: Erlass nicht bestimmbar (unsicher) | Quelle | ja | Art. 50 VwVG «Artikel 50 des Verwaltungsverfahrensgesetzes vom 20. Dezemb…» | unsicher: «art. 50 de la loi fédérale» | art. 50 PA «articolo 50 della legge federale del 20 dicembre 1968» |
 | disp_u2 | p.s2 | IT «della legge nella versione del 26 giugno 1998»: Erlass nicht bestimmbar; DE/FR «Artikel 87» (dieses Gesetzes) | Quelle | ja | Art. 87 «Artikel 87» | art. 87 «art. 87 de la présente loi» | unsicher: «articolo 87 della legge nella versione del 26 giu…» |
 
-**Prüfung 2 – Auflösung:** interne Ziele 1186 (alle Sprachen), davon am Stand vorhanden 1147 (96.7 %); Ziele in Bibliotheks-Erlassen 139, davon vorhanden 139 (100.0 %). Unterteilung nicht eindeutig gefunden (keyMissing, Ziel bleibt die Einheit): 21.
+**Prüfung 2 – Auflösung:** interne Ziele 1186 (alle Sprachen), davon am Stand vorhanden 1147 (96.7 %); Ziele in Bibliotheks-Erlassen 138, davon vorhanden 138 (100.0 %). Unterteilung nicht eindeutig gefunden (keyMissing, Ziel bleibt die Einheit): 21.
 
 | Sprache | Quelle | Zitat | Ziel | Erklärung |
 |---|---|---|---|---|
@@ -863,7 +861,7 @@ Heute geltender Stand: 20260612; früher Stand: 20210101.
 | Sprache | Zitate gesamt | davon SR | Paare Einheit→SR (Fedlex) | im Index | Index-Paare ohne Fedlex-Eintrag |
 |---|---|---|---|---|---|
 | DE | 1217 | 91 | 90 | 88 (97.8 %) | 2 |
-| FR | 1219 | 93 | 91 | 86 (94.5 %) | 2 |
+| FR | 1218 | 93 | 91 | 86 (94.5 %) | 2 |
 | IT | 1207 | 91 | 88 | 86 (97.7 %) | 2 |
 
 Arten der Fedlex-Zitate (DE, Ziel nach ELI-Typ): SR (citationToRs) 91, fga 474, oc 652. Fedlex führt nur die Verweise in Fussnoten («ref»), Ebene Quelle = Einheit (eId), Ziel = Erlass.
@@ -936,15 +934,15 @@ Arten der Fedlex-Zitate (DE, Ziel nach ELI-Typ): SR (citationToRs) 91, fga 474, 
 | FR | art_46 p1ter | s le cas d’une demande multiple au sens de l’⟦art. 111c⟧, le canton désigné dans la pr | art. 111c | internal |
 | FR | art_61 p2 | rnée. La procédure d’annonce est régie par l’⟦art. 85a, al. 2 à 6, LEI⟧. | art. 85a, al. 4, LEI | sr (cc-2007-758), Block p4 |
 | FR | art_73 p.c | sion entrée en force d’expulsion au sens des ⟦art. 66a ou 66abis CP⟧ ou 49a ou 49abis CPM. | art. 66a, CP | sr |
-| FR | art_88 p3bis | royé à des groupes de réfugiés en vertu de l’⟦art. 56⟧, la Confédération peut verser | art. 56 | internal |
-| FR | art_91 p7 | de la collaboration internationale visée à l’⟦art. 113⟧, verser des subventions à des | art. 113 | internal |
-| FR | art_102_a_bis p3 | Les données visées à l’⟦al. 2, let. a et b⟧, sont automatiquement enregis | art. 102abis, al. 2, let. b | internal, Block p2.b |
-| FR | art_107 p1 | application de l’art. 10, al. 1 à 3, et des ⟦art. 18 à 48 de la présente loi⟧, ainsi que de l’art. 71 LEI, | art. 37b | internal |
-| FR | art_109 p2 | és contre des décisions prises en vertu de l’⟦art. 31a, al. 4⟧. | art. 31a, al. 4 | internal, Block p4 |
-| FR | art_110 p1 | des art. 23, al. 1, et 40 en relation avec l’⟦art. 6a, al. 2, let. a⟧, ou contre une décision visée | art. 6a, al. 2, let. a | internal, Block p2.a |
-| FR | art_121 p4 | compte pour le calcul des délais prévus à l’⟦art. 74, al. 2 et 3⟧. | art. 74, al. 3 | internal, Block p3 |
-| FR | disp_u2 p.s3 | ucun décompte intermédiaire ou final selon l’⟦al. 2⟧ avant l’entrée en vigueur de | al. 2 | internal, Unterteilung nicht gefunden |
-| FR | disp_u4 p.s4 | ur de la modification du 14 décembre 2012. L’⟦art. 110a⟧ n’est pas applicable aux proc | art. 110a | internal, fehlt am Stand |
+| FR | art_88 p3bis | erser les indemnités forfaitaires visées à l’⟦al. 3⟧ pendant plus de cinq ans, not | art. 88, al. 3 | internal, Block p3 |
+| FR | art_93_b p2 | etour fourni dans les cantons est régi par l’⟦art. 93, al. 4⟧. | art. 93, al. 4 | internal, Block p4 |
+| FR | art_102_a_ter p2 | ter des données dans Eurodac conformément au ⟦règlement (UE) 2024/1358⟧: | règlement (UE) 2024/1358 | eu |
+| FR | art_107 p1 | application de l’art. 10, al. 1 à 3, et des ⟦art. 18 à 48 de la présente loi⟧, ainsi que de l’art. 71 LEI, | art. 39 | internal |
+| FR | art_109 p3 | n matière et contre les décisions visées aux ⟦art. 23, al. 1, et 40⟧ en relation avec l’art. 6a, a | art. 23, al. 1 | internal, Block p1 |
+| FR | art_110 p1 | 2, let. a, ou contre une décision visée à l’⟦art. 111b⟧. | art. 111b | internal |
+| FR | art_122 p.a | ⟦art. 8, al. 4⟧ (obligation de collaborer à l | art. 8, al. 4 | internal, Block p4 |
+| FR | disp_u3 p | re 2012 de la présente loi sont soumises aux ⟦art. 12, 19, 20, 41, al. 2, 52 et 68⟧ dans leur ancienne teneur. | art. 12 | internal |
+| FR | disp_u4 p.s5 | qui ont été reconnues comme réfugiés selon l’⟦art. 51⟧ de l’ancien droit. | art. 51 | internal |
 | IT | art_8_b p | ighi del richiedente l’asilo sono retti dall’⟦articolo 17 del regolamento (UE) 2024/1351⟧. Il richiedente l’asilo è inf | art. 17 regolamento (UE) 2024/1351 | eu |
 | IT | art_9 p1.d | stupefacenti e altre sostanze secondo l’⟦articolo 2 della legge del 3 ottobre 1951⟧ sugli stupefacenti nonché bev | art. 2 RS 812.121 | sr |
 | IT | art_17 p5 | la notificazione della decisione secondo gli ⟦articoli 23 capoverso 1, 31a o 111c⟧. | art. 111c | internal |
@@ -970,9 +968,9 @@ Arten der Fedlex-Zitate (DE, Ziel nach ELI-Typ): SR (citationToRs) 91, fga 474, 
 
 | Sprache | Refs | Fundstellen | intern | SR (davon Bibliothek) | EU | unsicher | fehlt am Stand | Blöcke | ms |
 |---|---|---|---|---|---|---|---|---|---|
-| DE | 458 | 305 | 322 | 121 (34) | 9 | 6 | 12 | 717 | 50 |
-| FR | 458 | 304 | 323 | 120 (35) | 9 | 6 | 12 | 608 | 42 |
-| IT | 456 | 303 | 321 | 121 (34) | 9 | 5 | 12 | 617 | 41 |
+| DE | 458 | 305 | 322 | 121 (34) | 9 | 6 | 12 | 717 | 27 |
+| FR | 458 | 304 | 323 | 120 (35) | 9 | 6 | 12 | 608 | 25 |
+| IT | 456 | 303 | 321 | 121 (34) | 9 | 5 | 12 | 617 | 20 |
 
 **Prüfung 1 – Sprachgleichheit:** 221 von 239 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (92.5 %); nur Zitate (ohne Nennungen ganzer Erlasse): 187 von 204 (91.7 %); je Einheit: 110 von 115 (95.7 %). Abweichungen: 18.
 
@@ -1055,9 +1053,9 @@ Heute geltender Stand: 20261001; früher Stand: 20220501.
 
 | Sprache | Refs | Fundstellen | intern | SR (davon Bibliothek) | EU | unsicher | fehlt am Stand | Blöcke | ms |
 |---|---|---|---|---|---|---|---|---|---|
-| DE | 50 | 43 | 21 | 23 (10) | 6 | 0 | 0 | 124 | 5 |
-| FR | 50 | 43 | 21 | 23 (10) | 6 | 0 | 0 | 113 | 5 |
-| IT | 49 | 42 | 21 | 22 (10) | 5 | 1 | 0 | 113 | 4 |
+| DE | 50 | 43 | 21 | 23 (10) | 6 | 0 | 0 | 124 | 3 |
+| FR | 50 | 43 | 21 | 23 (10) | 6 | 0 | 0 | 113 | 3 |
+| IT | 49 | 42 | 21 | 22 (10) | 5 | 1 | 0 | 113 | 5 |
 
 **Prüfung 1 – Sprachgleichheit:** 37 von 39 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (94.9 %); nur Zitate (ohne Nennungen ganzer Erlasse): 28 von 29 (96.6 %); je Einheit: 21 von 23 (91.3 %). Abweichungen: 2.
 
@@ -1165,9 +1163,9 @@ Arten der Fedlex-Zitate (DE, Ziel nach ELI-Typ): SR (citationToRs) 15, oc 12. Fe
 
 | Sprache | Refs | Fundstellen | intern | SR (davon Bibliothek) | EU | unsicher | fehlt am Stand | Blöcke | ms |
 |---|---|---|---|---|---|---|---|---|---|
-| DE | 49 | 43 | 21 | 21 (8) | 6 | 1 | 0 | 119 | 7 |
-| FR | 49 | 43 | 21 | 21 (8) | 6 | 1 | 0 | 108 | 5 |
-| IT | 49 | 43 | 21 | 21 (8) | 5 | 2 | 0 | 108 | 5 |
+| DE | 49 | 43 | 21 | 21 (8) | 6 | 1 | 0 | 119 | 5 |
+| FR | 49 | 43 | 21 | 21 (8) | 6 | 1 | 0 | 108 | 4 |
+| IT | 49 | 43 | 21 | 21 (8) | 5 | 2 | 0 | 108 | 4 |
 
 **Prüfung 1 – Sprachgleichheit:** 38 von 39 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (97.4 %); nur Zitate (ohne Nennungen ganzer Erlasse): 27 von 28 (96.4 %); je Einheit: 22 von 23 (95.7 %). Abweichungen: 1.
 

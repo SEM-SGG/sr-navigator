@@ -10,7 +10,7 @@
     "footnote": 2297,
     "impact": 699,
     "origin": 83,
-    "editorial": 73,
+    "editorial": 75,
     "structural": 100
    },
    "rev": {
@@ -24,7 +24,7 @@
     5116
    ],
    "keys": [
-    3383,
+    3399,
     0
    ],
    "markup": 0
@@ -36,24 +36,24 @@
    "extra": 0,
    "fnMiss": 0,
    "spur": {
-    "footnote": 611,
+    "footnote": 647,
     "impact": 57,
-    "origin": 271,
+    "origin": 328,
     "editorial": 10,
     "structural": 0
    },
    "rev": {
-    "total": 49,
-    "found": 49,
+    "total": 51,
+    "found": 51,
     "explained": 0,
     "open": 0
    },
    "lang": [
-    2473,
-    2489
+    2629,
+    2646
    ],
    "keys": [
-    1531,
+    1594,
     0
    ],
    "markup": 0
@@ -65,7 +65,7 @@
    "extra": 0,
    "fnMiss": 0,
    "spur": {
-    "footnote": 576,
+    "footnote": 574,
     "impact": 285,
     "origin": 135,
     "editorial": 51,
@@ -82,7 +82,7 @@
     2025
    ],
    "keys": [
-    2293,
+    2270,
     3
    ],
    "markup": 0
@@ -96,8 +96,8 @@
    "spur": {
     "footnote": 993,
     "impact": 120,
-    "origin": 24,
-    "editorial": 9,
+    "origin": 26,
+    "editorial": 10,
     "structural": 42
    },
    "rev": {
@@ -111,7 +111,7 @@
     2576
    ],
    "keys": [
-    3292,
+    3306,
     0
    ],
    "markup": 0
