@@ -44,7 +44,7 @@ test('Keine zweite Quelle: package.json und package-lock.json nennen keine Versi
 test('Workflow «Release»: startet bei CHANGELOG.md und der Produktdokumentation, baut die Seite mit installierten Paketen', () => {
   const yml = read('.github/workflows/release.yml');
   const paths = /\n    paths:\n((?:      - .*\n)+)/.exec(yml)[1].trim().split('\n').map((l) => l.trim().slice(2));
-  for (const p of ['CHANGELOG.md', 'site/**', 'docs/sr-navigator-dokumentation.html', 'docs/dokumentation/**']) assert.ok(paths.includes(p), `${p} fehlt unter paths`);
+  for (const p of ['CHANGELOG.md', 'site/**', 'docs/sr-navigator-dokumentation.html', 'docs/dokumentation/**', 'scripts/lib/dokumentation.mjs', 'scripts/lib/dokumentation-daten.mjs']) assert.ok(paths.includes(p), `${p} fehlt unter paths`);
   // Die Schriften der Dokumentation stammen aus node_modules.
   const pages = yml.slice(yml.indexOf('\n  pages:'));
   assert.ok(pages.indexOf('run: npm ci') > 0 && pages.indexOf('run: npm ci') < pages.indexOf('scripts/build-site.mjs'), 'npm ci fehlt vor build-site.mjs');

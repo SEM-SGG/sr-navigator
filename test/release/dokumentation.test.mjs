@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOC_FILE, DOC_IMAGES, checkDoc, readDoc, renderDoc } from '../../scripts/lib/dokumentation.mjs';
+import { DATA_NAMES, dataValues } from '../../scripts/lib/dokumentation-daten.mjs';
 import { fontFaceCss } from '../../build-fonts.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -16,6 +17,7 @@ const SAMPLE = [
   '<span>Version {{VERSION}} · Datenstand Fedlex: 18. November 2026</span>', '<span>Versione {{VERSION}}</span>',
   '<p>Fassung vom 15.06.2025, Art. 1.2.3 bleibt, 2026.11.18 auch.</p>',
   '<script>const SHOTS = {"a":{"de":"dokumentation/a-de.webp"}}; if (x) { y = {z: {}}}</script>',
+  DATA_NAMES.map((n) => `<b>{{${n}}}</b>`).join(''),
 ].join('\n');
 
 test('checkDoc: gültiger Text ohne Meldung, mit Zahl der Versionsstellen und Bilder', () => {
@@ -31,10 +33,13 @@ test('checkDoc: feste Version, beschädigter Platzhalter, fehlendes und überzä
     only(SAMPLE.replace('Versione {{VERSION}}', `Versione ${broken}`), img, /Zeile 5: «.*» ist kein gültiger Platzhalter/);
   }
   only(SAMPLE.replace('{{FONTS}}', ''), img, /Der Platzhalter \{\{FONTS\}\} fehlt/);
+  // Datenstand und Zahlen: Wer den Platzhalter durch einen festen Wert ersetzt, sieht es sofort.
+  only(SAMPLE.replace('{{DATA_DATE_FR}}', '18 novembre 2026'), img, /Der Platzhalter \{\{DATA_DATE_FR\}\} fehlt/);
+  only(SAMPLE.replace('{{COUNT_VERSIONS_IT}}', '187'), img, /Der Platzhalter \{\{COUNT_VERSIONS_IT\}\} fehlt/);
   only(SAMPLE, [], /Zeile 7: Das Bild docs\/dokumentation\/a-de\.webp fehlt/);
   only(SAMPLE, ['a-de.webp', 'a-de (1).webp'], /^docs\/dokumentation\/a-de \(1\)\.webp: Der Text verwendet dieses Bild nicht/);
   only(SAMPLE.replace('a-de.webp', 'a-de.tiff'), ['a-de.tiff'], /kein bekanntes Format/);
-  only(SAMPLE + '\n<img src="data:image/webp;base64,AAAA">', img, /Zeile 8: Eine Datei ist in den Text eingebettet/);
+  only(SAMPLE + '\n<img src="data:image/webp;base64,AAAA">', img, /Zeile 9: Eine Datei ist in den Text eingebettet/);
 });
 
 test('Dokumentation im Repository: gültig und klein genug für den Editor im Browser', () => {
@@ -57,14 +62,15 @@ test('renderDoc: eine einzige Datei ohne Verweise auf Dateien daneben, Bilder un
   assert.equal(embedded.length, files.length);
   for (const f of files) assert.ok(embedded.some((b) => b.equals(readFileSync(join(ROOT, DOC_IMAGES, f)))), f);
   // Ohne die eingesetzten Teile bleibt genau der Text aus dem Repository.
-  const text = (s) => s.replace(/\{\{VERSION\}\}/g, '9.8.7');
+  const values = { VERSION: '9.8.7', ...dataValues(JSON.parse(readFileSync(join(ROOT, 'data/library.json'), 'utf8'))) };
+  const text = (s) => s.replace(/\{\{(\w+)\}\}/g, (_, n) => values[n]);
   assert.equal(out.slice(out.indexOf('<body')).replace(/"data:image[^"]*"/g, '""'), text(html.slice(html.indexOf('<body'))).replace(/"dokumentation\/[^"]*"/g, '""'));
   assert.throws(() => renderDoc(ROOT, { version: '1.4' }), /Form 1\.2\.3/);
 });
 
 test('check-dokumentation.mjs: grün ohne installierte Pakete, rot bei fehlendem Bild oder Text', () => {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'sr-doku-')));
-  for (const f of ['scripts/check-dokumentation.mjs', 'scripts/lib/dokumentation.mjs', 'scripts/lib/favicon.mjs', 'build-fonts.mjs']) { mkdirSync(join(dir, f, '..'), { recursive: true }); cpSync(join(ROOT, f), join(dir, f)); }
+  for (const f of ['scripts/check-dokumentation.mjs', 'scripts/lib/dokumentation.mjs', 'scripts/lib/dokumentation-daten.mjs', 'scripts/lib/favicon.mjs', 'src/core', 'package.json', 'build-fonts.mjs']) { mkdirSync(join(dir, f, '..'), { recursive: true }); cpSync(join(ROOT, f), join(dir, f), { recursive: true }); }
   mkdirSync(join(dir, DOC_IMAGES), { recursive: true });
   writeFileSync(join(dir, DOC_FILE), SAMPLE);
   writeFileSync(join(dir, DOC_IMAGES, 'a-de.webp'), 'x');

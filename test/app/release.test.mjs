@@ -203,11 +203,12 @@ function siteSandbox({ app = true } = {}) {
   const root = fileURLToPath(new URL('../../', import.meta.url));
   // realpath: Unter macOS ist tmpdir() ein symbolischer Link; sonst erkennt das Skript den direkten Aufruf nicht.
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'sr-site-')));
-  for (const f of ['scripts/build-site.mjs', 'scripts/lib/changelog.mjs', 'scripts/lib/favicon.mjs', 'src/app/assets/favicon.svg', 'src/app/assets/favicon-32.png', 'site/index.template.html', 'scripts/lib/dokumentation.mjs', 'build-fonts.mjs', 'docs/sr-navigator-dokumentation.html', 'docs/dokumentation', 'CHANGELOG.md', 'release.config.json']) {
+  for (const f of ['scripts/build-site.mjs', 'scripts/lib/changelog.mjs', 'scripts/lib/favicon.mjs', 'src/app/assets/favicon.svg', 'src/app/assets/favicon-32.png', 'site/index.template.html', 'scripts/lib/dokumentation.mjs', 'scripts/lib/dokumentation-daten.mjs', 'src/core', 'package.json', 'build-fonts.mjs', 'docs/sr-navigator-dokumentation.html', 'docs/dokumentation', 'CHANGELOG.md', 'release.config.json']) {
     mkdirSync(join(dir, f, '..'), { recursive: true });
     cpSync(join(root, f), join(dir, f), { recursive: true });
   }
   symlinkSync(join(root, 'node_modules'), join(dir, 'node_modules')); // Schriften der Dokumentation
+  symlinkSync(join(root, 'data'), join(dir, 'data')); // Datenstand der Dokumentation
   const cfg = JSON.parse(readFileSync(join(dir, 'release.config.json'), 'utf8'));
   // Inhalt mit Zeichen ausserhalb von ASCII, Zeilenenden \r\n und Nullbyte: Die Kopie muss Byte für Byte gleich sein.
   const bytes = Buffer.concat([Buffer.from('<!DOCTYPE html>\r\n<title>SR-Navigator «Prüfung» ß</title>\n', 'utf8'), Buffer.from([0, 255, 254, 10])]);

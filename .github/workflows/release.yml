@@ -14,6 +14,7 @@ on:
       - site/**
       - scripts/build-site.mjs
       - scripts/lib/dokumentation.mjs
+      - scripts/lib/dokumentation-daten.mjs
       - docs/sr-navigator-dokumentation.html
       - docs/dokumentation/**
   workflow_dispatch:
