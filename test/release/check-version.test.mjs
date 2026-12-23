@@ -6,7 +6,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isBuildInput, isHigher, judgeVersion, runtimePackages } from '../../scripts/check-version.mjs';
+import { isBuildInput, judgeVersion, runtimePackages } from '../../scripts/check-version.mjs';
 
 const SCRIPT = join(resolve(dirname(fileURLToPath(import.meta.url)), '../..'), 'scripts/check-version.mjs');
 const lock = (o = {}) => JSON.stringify({ version: '1.0.0', packages: { '': { version: '1.0.0' }, 'node_modules/preact': { version: '11.0.0', integrity: 'a' }, 'node_modules/esbuild': { version: '0.28.0', dev: true }, ...o } });
@@ -14,13 +14,7 @@ const at = (version, l = lock()) => ({ version, lock: l });
 
 test('Eingaben des Baus', () => {
   for (const f of ['src/core/parser.js', 'src/app/i18n/de.js', 'data/library.json', 'build.mjs', 'build-fonts.mjs', 'release.config.json']) assert.ok(isBuildInput(f), f);
-  for (const f of ['README.md', 'data/VALIDATION.md', 'scripts/build-data.mjs', 'test/core/refs.test.mjs', 'site/index.template.html', 'docs/sr-navigator-dokumentation.html', '.github/workflows/ci.yml', 'package.json']) assert.ok(!isBuildInput(f), f);
-});
-
-test('Versionen vergleichen', () => {
-  assert.ok(isHigher('1.5.10', '1.5.9')); assert.ok(isHigher('2.0.0', '1.9.9'));
-  assert.ok(!isHigher('1.5.1', '1.5.1')); assert.ok(!isHigher('1.4.9', '1.5.0'));
-  assert.throws(() => isHigher('1.5', '1.5.0'), /Form 1\.2\.3/);
+  for (const f of ['README.md', 'data/VALIDATION.md', 'scripts/build-data.mjs', 'test/core/refs.test.mjs', 'site/index.template.html', 'docs/sr-navigator-dokumentation.html', '.github/workflows/ci.yml', 'package.json', 'CHANGELOG.md']) assert.ok(!isBuildInput(f), f);
 });
 
 test('Änderung am Navigator braucht eine höhere Version, übrige Änderungen nicht', () => {
@@ -47,7 +41,7 @@ test('Aufruf wie in «CI»: Merge mit main, Vergleich mit HEAD^1; lokal mit dem 
   const git = (...args) => { const r = spawnSync('git', args, { cwd: dir, encoding: 'utf8', env }); assert.equal(r.status, 0, r.stderr); };
   const put = (f, text, msg) => { writeFileSync(join(dir, f), text); if (msg) { git('add', '.'); git('commit', '--quiet', '-m', msg); } };
   const check = (...args) => spawnSync('node', [SCRIPT, ...args], { cwd: dir, encoding: 'utf8', env });
-  const version = (v) => { put('package.json', JSON.stringify({ version: v })); put('package-lock.json', lock()); };
+  const version = (v) => { put('CHANGELOG.md', `# Änderungen\n\n## ${v} (1. Dezember 2026)\n\n- neu\n`); put('package-lock.json', lock()); };
   git('init', '--quiet', '-b', 'main'); mkdirSync(join(dir, 'src'));
   version('1.0.0'); put('src/a.js', '1', 'Start');
   git('switch', '--quiet', '-c', 'zweig'); put('src/a.js', '2', 'Navigator geändert');
@@ -55,7 +49,7 @@ test('Aufruf wie in «CI»: Merge mit main, Vergleich mit HEAD^1; lokal mit dem 
   git('switch', '--quiet', '-c', 'merge'); git('merge', '--quiet', '--no-ff', '--no-edit', 'zweig');
   const bad = check('--base', 'HEAD^1');
   assert.equal(bad.status, 1);
-  assert.match(bad.stderr, /src\/a\.js\.\n.*Erhöhe die Version/);
+  assert.match(bad.stderr, /src\/a\.js\.\n.*zuoberst in CHANGELOG\.md einen Abschnitt mit einer höheren Version/);
   // lokal, noch nicht committet
   git('switch', '--quiet', 'zweig'); git('update-ref', 'refs/remotes/origin/main', 'main');
   assert.equal(check().status, 1);

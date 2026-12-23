@@ -3,13 +3,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  bumpPatch, bumpVersionFiles, insertChangelog, changelogLines, commitSubject, fingerprint, fingerprintOf, statusOf, planPr,
+  bumpPatch, insertChangelog, changelogLines, commitSubject, fingerprint, fingerprintOf, statusOf, planPr,
   branchName, keyLabel, stageDiff, stageChanges, describeUnit, foreignChanges, judgeValidation, testCounts, prText, befundTable,
   stageKind, MAX_BODY, wordingExcerpt, failedTests, reminderText, protectedText,
 } from '../../scripts/lib/fassungen.mjs';
 import { ownPr } from '../../scripts/fassungen-pr.mjs';
 import { workArg } from '../../scripts/fetch-raw.mjs';
-import { changelogSection, changelogDate } from '../../scripts/lib/changelog.mjs';
+import { changelogSection, changelogDate, currentVersion } from '../../scripts/lib/changelog.mjs';
 
 const F = 'https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2007/759/20261001/';
 const row = (o = {}) => ({ id: 'cc-2007-759', abbr: 'VZAE', sr: '142.201', url: 'https://www.fedlex.admin.ch/eli/cc/2007/759/de', newVersions: [], newFiles: [], changedFiles: [], error: null, ...o });
@@ -17,27 +17,17 @@ const replacedRow = () => row({ changedFiles: ['de', 'fr', 'it'].map((l) => ({ s
 const newRow = () => row({ id: 'cc-2021-734', abbr: 'EESV', sr: '142.206', newVersions: ['2027-01-01'], newFiles: [{ date: '2027-01-01', lang: 'de', url: 'https://example.invalid/de.xml' }] });
 const quiet = (id, abbr) => row({ id, abbr });
 
-test('Version: Patch-Stufe in package.json und an zwei Stellen in package-lock.json', () => {
+test('Version: Patch-Stufe', () => {
   assert.equal(bumpPatch('1.3.1'), '1.3.2');
   assert.equal(bumpPatch('2.0.9'), '2.0.10');
   assert.throws(() => bumpPatch('1.3'), /Form 1\.2\.3/);
-  const pkg = '{\n  "name": "sr-navigator",\n  "version": "1.3.1",\n  "private": true\n}\n';
-  const lock = '{\n  "name": "sr-navigator",\n  "version": "1.3.1",\n  "lockfileVersion": 3,\n  "packages": {\n    "": {\n      "name": "sr-navigator",\n      "version": "1.3.1"\n    },\n    "node_modules/x": {\n      "version": "1.3.1"\n    }\n  }\n}\n';
-  const r = bumpVersionFiles(pkg, lock);
-  assert.equal(r.version, '1.3.2');
-  assert.equal(r.pkg, pkg.replace('1.3.1', '1.3.2'));
-  const l = JSON.parse(r.lock);
-  assert.equal(l.version, '1.3.2');
-  assert.equal(l.packages[''].version, '1.3.2');
-  assert.equal(l.packages['node_modules/x'].version, '1.3.1', 'Abhängigkeit mit gleicher Nummer bleibt');
-  assert.equal(r.lock.split('\n').length, lock.split('\n').length, 'Format bleibt');
-  assert.throws(() => bumpVersionFiles(pkg, lock.replace(/1\.3\.1/, '1.3.0')), /package-lock\.json nennt nicht/);
 });
 
 test('Changelog: Abschnitt zuoberst, lesbar für release-info.mjs', () => {
   const md = '# Änderungen\n\n## 1.3.1 (18. November 2026)\n\n- alt\n';
   const out = insertChangelog(md, '1.3.2', '23. November 2026', ['erste Zeile', 'zweite Zeile']);
   assert.equal(out, '# Änderungen\n\n## 1.3.2 (23. November 2026)\n\n- erste Zeile\n- zweite Zeile\n\n## 1.3.1 (18. November 2026)\n\n- alt\n');
+  assert.equal(currentVersion(out), '1.3.2');
   assert.equal(changelogSection(out, '1.3.2'), '- erste Zeile\n- zweite Zeile');
   assert.equal(changelogDate(out, '1.3.2'), '23. November 2026');
   assert.equal(changelogSection(out, '1.3.1'), '- alt');

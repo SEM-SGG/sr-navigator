@@ -101,7 +101,7 @@ Voraussetzung ist Node.js. Geprüft ist der Build mit Node.js 22.
 | Projektseite bauen | `npm run site` | `dist/site/` mit `index.html`, `version.json`, `dokumentation.html` und dem Navigator unter `app/index.html` |
 | Kern testen | `npm run test:core` | Parser, Datenmodell, Fedlex-Abruf, Verweis-Index |
 | Veröffentlichung testen | `npm run test:release` | Skripte für Release, Projektseite, Fassungen und Produktdokumentation |
-| Version in der Produktdokumentation und in `package-lock.json` prüfen | `node scripts/check-dokumentation.mjs` | Meldung je abweichende Stelle; mit `--fix` setzt das Skript die Version aus `package.json` in beiden Dateien |
+| Produktdokumentation prüfen | `node scripts/check-dokumentation.mjs` | Meldung je fehlendes Bild, beschädigten Platzhalter oder fest geschriebene Version |
 | Prüfen, ob eine Änderung am Navigator eine neue Version trägt | `node scripts/check-version.mjs` | Vergleich mit `origin/main`; Fehler, wenn sich der Navigator ändert und die Version gleich bleibt |
 | Oberfläche testen | `npm run test:app` | Unit-Tests und Browsertests in Chrome, Firefox und Edge |
 | Fedlex auf neue Fassungen prüfen | `npm run check:fassungen` | Befund als Tabelle, ohne Issue |
@@ -120,12 +120,12 @@ node scripts/fetch-meta.mjs cc-2007-758 cc-2007-759 cc-2018-493 cc-1999-358 cc-2
 | --- | --- |
 | `AGENTS.md`, `CLAUDE.md` | Arbeitsanleitung für Agenten (Codex, Claude Code und andere) |
 | `SPEC.md` | Spezifikation mit allen Entscheiden |
-| `CHANGELOG.md` | Änderungen je Version, zugleich Text der Releases |
+| `CHANGELOG.md` | Änderungen je Version, zugleich Text der Releases. Der oberste Abschnitt ist die einzige Stelle, an der die Version steht |
 | `release.config.json` | Adressen von Repository und Projektseite, Funktionsadresse für Rückmeldungen, Einstellungen der Versionsprüfung |
 | `src/core/` | Parser, Datenmodell, Fedlex-Abruf, Verweis-Index |
 | `src/app/` | Oberfläche (Preact), Texte DE, FR, IT, Gestaltung |
 | `site/` | Vorlage der Projektseite |
-| `docs/` | Produktdokumentation als eigenständige HTML-Datei (DE, FR, IT), auf der Projektseite unter `dokumentation.html`; Abfragen an Fedlex |
+| `docs/` | Produktdokumentation (DE, FR, IT): Text in `sr-navigator-dokumentation.html`, Bilder in `dokumentation/`, auf der Projektseite zusammengesetzt unter `dokumentation.html`; Abfragen an Fedlex |
 | `data/` | Bibliothek der eingebetteten Erlasse und Prüfberichte |
 | `test/` | Tests für Kern, Veröffentlichung und Oberfläche, Prüfbericht `test/app/REPORT.md` |
 | `check/` | unabhängige Prüfskripte für Wortlaut, Änderungen und Verweise |

@@ -1,7 +1,7 @@
 // Baut die Projektseite (GitHub Pages) nach dist/site/: index.html (Download-Seite in DE, FR, IT), version.json,
-// dokumentation.html (die Produktdokumentation, unverändert kopiert aus docs/sr-navigator-dokumentation.html; feste
+// dokumentation.html (die Produktdokumentation, zusammengesetzt aus docs/ mit scripts/lib/dokumentation.mjs; feste
 // Adresse <siteUrl>dokumentation.html nach der Konvention der Organisation) und app/index.html (der Navigator selbst,
-// unverändert kopiert aus dist/<asset>, zum Öffnen über einen Link).
+// unverändert kopiert aus dist/<asset>, zum Öffnen über einen Link). Die Version steht zuoberst in CHANGELOG.md.
 // Der Navigator ruft version.json ab, um auf eine neuere Version hinzuweisen (src/app/update.js).
 // Aufruf im Wurzelverzeichnis:
 //   node scripts/build-site.mjs [--date JJJJ-MM-TT] [--out dist/site] [--require-app]
@@ -10,12 +10,12 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, copyFileSync, rmSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve, join } from 'node:path';
-import { changelogSection } from './lib/changelog.mjs';
+import { changelogSection, currentVersion } from './lib/changelog.mjs';
+import { DOC_FILE, renderDoc } from './lib/dokumentation.mjs';
 import { faviconLinks } from './lib/favicon.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-/** Produktdokumentation im Repository und ihr Name auf der Projektseite. */
-export const DOC_SOURCE = 'docs/sr-navigator-dokumentation.html';
+/** Name der Produktdokumentation auf der Projektseite. */
 export const DOC_PAGE = 'dokumentation.html';
 
 /** Versionsangabe für den Navigator: { version, date, url, notes: { de } }. url zeigt auf die Datei genau dieser Release. */
@@ -52,29 +52,28 @@ function main() {
   const args = process.argv.slice(2);
   const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
   const read = (f) => readFileSync(join(ROOT, f), 'utf8');
-  const { version } = JSON.parse(read('package.json'));
+  const changelog = read('CHANGELOG.md');
+  const version = currentVersion(changelog);
   const config = JSON.parse(read('release.config.json'));
   const date = opt('--date', new Date().toISOString().slice(0, 10));
   const out = resolve(ROOT, opt('--out', 'dist/site'));
-  const notes = changelogSection(read('CHANGELOG.md'), version);
-  if (!notes) throw new Error(`CHANGELOG.md: Abschnitt «## ${version} (Datum)» fehlt oder ist leer.`);
+  const notes = changelogSection(changelog, version);
   const asset = join(ROOT, 'dist', config.asset);
   const hasApp = existsSync(asset);
   if (!hasApp && args.includes('--require-app')) {
     throw new Error(`dist/${config.asset} fehlt. Ohne diese Datei entsteht keine Seite unter app/. Zuerst «npm run build» ausführen oder die Datei der Release nach dist/ laden.`);
   }
   const sizeBytes = hasApp ? statSync(asset).size : null;
-  const doc = join(ROOT, DOC_SOURCE);
-  if (!existsSync(doc)) throw new Error(`${DOC_SOURCE} fehlt. Ohne diese Datei entsteht keine Seite ${DOC_PAGE}.`);
+  const doc = renderDoc(ROOT, { version });
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, 'index.html'), renderPage(read('site/index.template.html'), { version, date, config, sizeBytes }));
   writeFileSync(join(out, config.manifest || 'version.json'), JSON.stringify(buildManifest({ version, date, config, notes }), null, 2) + '\n');
   writeFileSync(join(out, '.nojekyll'), '');
-  copyFileSync(doc, join(out, DOC_PAGE));
+  writeFileSync(join(out, DOC_PAGE), doc);
   // Navigator unter app/: dieselbe Datei wie in der Release, Byte für Byte. Ohne Build entfällt app/index.html (eine alte Kopie wird entfernt).
   if (hasApp) { mkdirSync(join(out, 'app'), { recursive: true }); copyFileSync(asset, join(out, 'app', 'index.html')); }
   else rmSync(join(out, 'app', 'index.html'), { force: true });
-  const files = ['index.html', config.manifest || 'version.json', `${DOC_PAGE} (Kopie von ${DOC_SOURCE})`, ...(hasApp ? [`app/index.html (Kopie von dist/${config.asset})`] : [])];
+  const files = ['index.html', config.manifest || 'version.json', `${DOC_PAGE} (zusammengesetzt aus ${DOC_FILE})`, ...(hasApp ? [`app/index.html (Kopie von dist/${config.asset})`] : [])];
   console.log(`${out.replace(ROOT + '/', '')}: ${files.join(', ')} (Version ${version} vom ${date})`);
   if (!hasApp) console.log(`dist/${config.asset} fehlt: Seite ohne app/ gebaut.`);
 }

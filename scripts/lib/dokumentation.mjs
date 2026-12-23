@@ -1,45 +1,66 @@
-// Versionsangaben in der Produktdokumentation (docs/sr-navigator-dokumentation.html).
-// Die Dokumentation nennt die Version an mehreren Stellen: im Titel «(v1.2.3)», in der Kopfzeile und im Kopf der Seite
-// «Version 1.2.3» bzw. «Versione 1.2.3», in der Fusszeile und in den Titeln je Sprache im Skript.
-// scripts/check-dokumentation.mjs prüft, dass jede dieser Stellen die Version aus package.json nennt;
-// scripts/apply-fassungen.mjs setzt beim automatischen Einbau die neue Version mit setDocVersion.
+// Produktdokumentation. Im Repository liegen der Text (docs/sr-navigator-dokumentation.html) und die Bilder
+// (docs/dokumentation/) getrennt, damit sich der Text im Browser bearbeiten lässt. scripts/build-site.mjs setzt daraus
+// mit renderDoc eine einzige HTML-Datei ohne fremde Ressourcen zusammen: dist/site/dokumentation.html.
+// Platzhalter im Text:
+//   {{VERSION}}   Version aus CHANGELOG.md
+//   {{FAVICON}}   Symbol im Browser-Tab (src/app/assets/favicon.*)
+//   {{FONTS}}     Schriften IBM Plex, dieselben wie im Navigator (build-fonts.mjs)
+// Ein Bild steht im Text als "dokumentation/<name>.webp".
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join, extname } from 'node:path';
+import { fontFaceCss } from '../../build-fonts.mjs';
+import { faviconLinks } from './favicon.mjs';
 
 export const DOC_FILE = 'docs/sr-navigator-dokumentation.html';
+export const DOC_IMAGES = 'docs/dokumentation';
 
+const NAMES = ['VERSION', 'FAVICON', 'FONTS'];
+const TYPES = { '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
+const PLACEHOLDER = new RegExp(`\\{\\{(${NAMES.join('|')})\\}\\}`, 'g');
+const BROKEN = new RegExp(`\\{\\{[^{}]*\\}{0,2}|\\{(?:${NAMES.join('|')})\\b\\}*|\\b(?:${NAMES.join('|')})\\}+`, 'g');
+const IMAGE = /"dokumentation\/([^"]*)"/g;
 // «Version 1.2.3», «Versione 1.2.3» und «(v1.2.3)». Andere Zahlen der Form 1.2.3 (zum Beispiel Daten) zählen nicht.
-const PATTERN = /(\bVersione? |\(v)(\d+\.\d+\.\d+)\b/g;
+const FIXED_VERSION = /(?:\bVersione? |\(v)(\d+\.\d+\.\d+)\b/g;
 
-/** Alle Versionsangaben: [{ line, version, text }]. text ist die Fundstelle, gekürzt auf die Zeile um die Angabe. */
-export function docVersions(html) {
-  const out = [];
+/**
+ * Prüft den Text gegen die vorhandenen Bilder. Ergebnis { problems, versions, images }: Meldungen mit Zeile und Behebung,
+ * Zahl der Stellen mit der Version, Zahl der verwendeten Bilder.
+ */
+export function checkDoc(html, files) {
+  const problems = [];
+  const used = new Set(), seen = new Set();
+  let versions = 0;
   String(html).split(/\r?\n/).forEach((l, i) => {
-    for (const m of l.matchAll(PATTERN)) {
-      const from = Math.max(0, m.index - 40);
-      out.push({ line: i + 1, version: m[2], text: l.slice(from, m.index + m[0].length + 40).trim() });
+    const at = (msg) => problems.push(`${DOC_FILE}, Zeile ${i + 1}: ${msg}`);
+    for (const [, name] of l.matchAll(PLACEHOLDER)) { seen.add(name); if (name === 'VERSION') versions++; }
+    for (const [text] of l.replace(PLACEHOLDER, '').matchAll(BROKEN)) at(`«${text}» ist kein gültiger Platzhalter. Erlaubt sind ${NAMES.map((n) => `{{${n}}}`).join(', ')}.`);
+    for (const [, v] of l.matchAll(FIXED_VERSION)) at(`Die Version ${v} steht fest im Text. Schreibe {{VERSION}} statt der Nummer; der Bau setzt die Version aus CHANGELOG.md ein.`);
+    if (/;base64,/.test(l)) at(`Eine Datei ist in den Text eingebettet. Lege sie unter ${DOC_IMAGES}/ ab und schreibe an dieser Stelle "dokumentation/<name>.webp".`);
+    for (const [, name] of l.matchAll(IMAGE)) {
+      used.add(name);
+      if (!files.includes(name)) at(`Das Bild ${DOC_IMAGES}/${name} fehlt.`);
+      else if (!TYPES[extname(name)]) at(`Das Bild ${name} hat kein bekanntes Format (${Object.keys(TYPES).join(', ')}).`);
     }
   });
-  return out;
+  for (const n of NAMES) if (!seen.has(n)) problems.push(`${DOC_FILE}: Der Platzhalter {{${n}}} fehlt.`);
+  for (const f of files) if (!used.has(f)) problems.push(`${DOC_IMAGES}/${f}: Der Text verwendet dieses Bild nicht. Prüfe den Dateinamen oder lösche das Bild.`);
+  return { problems, versions, images: used.size };
 }
 
-/** Prüft die Dokumentation gegen die Version. Ergebnis { ok, found, wrong: [{ line, version, text }] }. */
-export function checkDocVersion(html, version) {
-  const found = docVersions(html);
-  const wrong = found.filter((f) => f.version !== version);
-  return { ok: found.length > 0 && wrong.length === 0, found: found.length, wrong };
+/** Text und Dateinamen der Bilder aus dem Repository. */
+export function readDoc(root) {
+  const file = join(root, DOC_FILE), dir = join(root, DOC_IMAGES);
+  if (!existsSync(file)) throw new Error(`${DOC_FILE} fehlt. Ohne diese Datei entsteht keine Seite dokumentation.html.`);
+  return { html: readFileSync(file, 'utf8'), files: existsSync(dir) ? readdirSync(dir).filter((f) => !f.startsWith('.')).sort() : [] };
 }
 
-/** Setzt jede Versionsangabe auf version. Endet mit Fehler, wenn die Dokumentation keine Versionsangabe enthält. */
-export function setDocVersion(html, version) {
+/** Die fertige Dokumentation als eine HTML-Datei. Endet mit den Meldungen von checkDoc, wenn etwas nicht stimmt. */
+export function renderDoc(root, { version }) {
   if (!/^\d+\.\d+\.\d+$/.test(version || '')) throw new Error(`Version «${version}» hat nicht die Form 1.2.3.`);
-  if (!docVersions(html).length) throw new Error(`${DOC_FILE}: keine Versionsangabe gefunden (erwartet «Version 1.2.3» oder «(v1.2.3)»).`);
-  return String(html).replace(PATTERN, (_, pre) => pre + version);
-}
-
-/** Meldung für einen roten Lauf, auf Deutsch, mit Datei, Fundstelle und Behebung. */
-export function docVersionMessage(result, version) {
-  if (result.ok) return null;
-  const fix = 'Behebung: «node scripts/check-dokumentation.mjs --fix» setzt die Version an allen Stellen. Ohne Node.js: jede genannte Stelle in der Datei von Hand berichtigen.';
-  if (!result.found) return `${DOC_FILE}: keine Versionsangabe gefunden. Erwartet ist «Version ${version}» in Kopfzeile, Seitenkopf und Fusszeile und «(v${version})» im Titel.\n${fix}`;
-  const lines = result.wrong.map((w) => `  Zeile ${w.line}: nennt ${w.version} statt ${version} («${w.text}»)`);
-  return `${DOC_FILE}: Die Versionsangabe passt nicht zu package.json (Version ${version}).\n${lines.join('\n')}\n${fix}`;
+  const { html, files } = readDoc(root);
+  const { problems } = checkDoc(html, files);
+  if (problems.length) throw new Error(problems.join('\n'));
+  const values = { VERSION: version, FAVICON: faviconLinks(root), FONTS: fontFaceCss(root, { display: 'swap' }) };
+  const image = (name) => `"data:${TYPES[extname(name)]};base64,${readFileSync(join(root, DOC_IMAGES, name)).toString('base64')}"`;
+  return html.replace(PLACEHOLDER, (_, n) => values[n]).replace(IMAGE, (_, name) => image(name));
 }

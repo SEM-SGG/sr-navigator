@@ -30,7 +30,7 @@ jobs:
         run: npm ci
       - name: Check version, changelog and release settings
         run: node scripts/release-info.mjs
-      - name: Check the version in the product documentation and package-lock.json
+      - name: Check the product documentation
         run: node scripts/check-dokumentation.mjs
       # Im Pull Request ist HEAD der Merge mit main und HEAD^1 der Stand von main.
       - name: Check that a change to the navigator comes with a new version

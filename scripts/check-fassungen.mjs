@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkUpdates } from '../src/core/fedlex.js';
+import { currentVersion } from './lib/changelog.mjs';
 import { befundTable, fingerprint, joinDe } from './lib/fassungen.mjs';
 import { gh, annotate, assign } from './lib/github.mjs';
 
@@ -70,7 +71,7 @@ export function report(rows, { generated, today }) {
 async function main() {
   const root = new URL('../', import.meta.url);
   const library = JSON.parse(readFileSync(new URL('data/library.json', root), 'utf8'));
-  const { version } = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
+  const version = currentVersion(readFileSync(new URL('CHANGELOG.md', root), 'utf8'));
   const outAt = process.argv.indexOf('--out');
   const outFile = outAt > 0 ? process.argv[outAt + 1] : null;
   const rows = await checkLibrary(library, { pauses: process.env.GITHUB_ACTIONS === 'true' ? [60000, 120000] : [] });

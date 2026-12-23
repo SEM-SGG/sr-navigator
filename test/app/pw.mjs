@@ -6,9 +6,10 @@ import { test as base, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { currentVersion } from '../../scripts/lib/changelog.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-export const VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
+export const VERSION = currentVersion(readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8'));
 export const CFG = JSON.parse(readFileSync(join(ROOT, 'release.config.json'), 'utf8'));
 export const MANIFEST_URL = CFG.siteUrl + CFG.manifest;
 export const LIST_URL = `${CFG.repoUrl}/releases`;

@@ -645,21 +645,39 @@ geben ihm kopierbare Aufträge und prüfen den Pull Request im Browser.
 
 - **Arbeitsanleitung:** `AGENTS.md` (Grundregeln, Prüfbefehle, Abläufe, Beschreibung des Pull Requests), `CLAUDE.md`
   bindet sie ein. Vorlage `.github/pull_request_template.md` mit der Zeile zur Produktdokumentation.
-- **Produktdokumentation:** `scripts/build-site.mjs` kopiert `docs/sr-navigator-dokumentation.html` unverändert nach
-  `dist/site/dokumentation.html` (Konvention der Organisation: `dokumentation.html` an der Wurzel der Pages-Seite). Fehlt
-  die Datei, bricht das Skript ab. Der Workflow «Release» läuft auch bei einer Änderung der Datei.
-- **Versionsprüfung der Dokumentation:** `scripts/check-dokumentation.mjs` (Logik in `scripts/lib/dokumentation.mjs`)
-  vergleicht jede Angabe «Version 1.2.3», «Versione 1.2.3» und «(v1.2.3)» mit `package.json` und nennt jede abweichende
-  Zeile; `--fix` setzt die Version. Ebenso prüft und setzt es die beiden Felder `version` in `package-lock.json` (Wurzel
-  und `packages[""]`, Logik in `scripts/lib/lockfile.mjs`); der übrige Inhalt der Lock-Datei bleibt byte-gleich. So
-  stimmt die Lock-Datei auch nach einer Veröffentlichung über den Browser (`MAINTAINING.md`). Die Prüfung läuft in
-  «CI», im Workflow «Release» vor der Veröffentlichung und als Test beim Einbau neuer Fassungen.
-  `scripts/apply-fassungen.mjs` setzt die neue Version in der Dokumentation selbst,
-  `scripts/fassungen-pr.mjs` committet die Datei mit. Die Fusszeile der Dokumentation nennt kein Datum und keine
-  Dateigrösse mehr, weil der automatische Einbau sie nicht nachführt.
+- **Produktdokumentation:** auf der Projektseite unter `dokumentation.html` (Konvention der Organisation: `dokumentation.html`
+  an der Wurzel der Pages-Seite). Fehlt sie, bricht `scripts/build-site.mjs` ab. Der Workflow «Release» läuft auch bei einer
+  Änderung der Dokumentation. Aufbau und Version: §18. Die Fusszeile nennt kein Datum und keine Dateigrösse, weil der
+  automatische Einbau sie nicht nachführt.
 - **Rückmeldung ohne GitHub-Konto:** Funktionsadresse in `release.config.json` (`contact`). `releaseInfo` übernimmt sie
   nur in der Form einer E-Mail-Adresse und liefert dazu `docsUrl` (`<siteUrl>dokumentation.html`). Die Ansicht Info zeigt
   den Link zur Dokumentation und die Adresse als `mailto:`-Link; die Projektseite nennt beide. Links sind keine Abrufe;
   Netzzugriff und CSP bleiben unverändert.
 - **Datenregel der SGG:** wörtlich im README, sinngemäss in der Produktdokumentation (§04), Hinweis in den
   Issue-Vorlagen und in der Ansicht Info.
+
+## 18 Etappe 8: Version nur in `CHANGELOG.md`, Produktdokumentation geteilt (Auftrag vom 23. Dezember 2026)
+
+Ziel: Eine Fachperson veröffentlicht eine Version und ändert die Produktdokumentation im Browser, ohne Agenten. Dieser
+Abschnitt ersetzt §13 bis §17, wo sie die Version in `package.json` nennen.
+
+- **Eine Quelle:** Die Version ist die Nummer im obersten Abschnitt von `CHANGELOG.md` (`currentVersion` in
+  `scripts/lib/changelog.mjs`). Das Format `1.2.3` bleibt, weil verteilte Kopien es in `version.json` erwarten.
+  `build.mjs`, `scripts/build-site.mjs`, `release-info.mjs`, `check-version.mjs`, `check-fassungen.mjs`,
+  `apply-fassungen.mjs` und die Browsertests lesen sie dort. `package.json` und `package-lock.json` haben kein Feld
+  `version` (npm verlangt es nur für Pakete, die man veröffentlicht); ein Test hält das fest.
+- **Prüfung:** Die oberste Überschrift hat die Form `## 1.2.3 (2. Dezember 2026)`, der Abschnitt ist nicht leer, und keine
+  frühere Version ist gleich hoch oder höher. Sonst enden «CI» und «Release» mit einer Meldung samt Zeile. Ohne die dritte
+  Regel ginge eine vertippte, tiefere Nummer als neueste Release hinaus.
+- **Workflow «Release»:** startet bei einer Änderung an `CHANGELOG.md`, `site/` oder der Produktdokumentation. Besteht die
+  Release der obersten Version schon, stellt er nur die Projektseite neu bereit. So wirkt auch eine Korrektur am Text des
+  obersten Abschnitts auf `version.json`; der Text der bestehenden Release bleibt.
+- **Produktdokumentation:** Text in `docs/sr-navigator-dokumentation.html` (rund 200 KB statt 4,2 MB), Bilder einzeln in
+  `docs/dokumentation/`. `renderDoc` (`scripts/lib/dokumentation.mjs`) setzt Version, Favicon, Schriften aus `node_modules`
+  und Bilder ein und ergibt eine einzige Datei ohne fremde Ressourcen. Bei der Umstellung war sie Byte für Byte gleich wie
+  vorher. `scripts/check-dokumentation.mjs` meldet fehlende und nicht verwendete Bilder, beschädigte Platzhalter,
+  eingebettete Dateien und fest geschriebene Versionen.
+- **Entfallen:** `scripts/lib/lockfile.mjs`, die Option `--fix` von `check-dokumentation.mjs` und der Auftrag an einen Agenten,
+  die Version nachzusetzen. Der automatische Einbau ändert `package.json`, `package-lock.json` und die Dokumentation nicht mehr.
+- **Tests:** `test/release/version.test.mjs`, `dokumentation.test.mjs`, `apply-fassungen.test.mjs` (Schritt «Version und
+  Changelog» mit Attrappen für Abruf und Bau).

@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkLibrary, report } from '../../scripts/check-fassungen.mjs';
+import { currentVersion } from '../../scripts/lib/changelog.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const library = JSON.parse(readFileSync(join(ROOT, 'data/library.json'), 'utf8'));
@@ -67,6 +68,7 @@ test('Befund ohne Ausfall: Issue zugewiesen, Lauf grün; kein Erlass prüfbar: r
   assert.doesNotMatch(ok.issue, /Nicht geprüft/);
   assert.deepEqual(ok.assignees, ['fachperson']);
   assert.equal(ok.befund.issue, 1);
+  assert.equal(ok.befund.version, currentVersion(readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8')), 'Version für den Fingerabdruck');
   const none = run({ down: library.order, fresh: 'cc-2007-759' });
   assert.equal(none.status, 1);
   assert.match(none.stderr, /Kein Erlass liess sich prüfen/);
