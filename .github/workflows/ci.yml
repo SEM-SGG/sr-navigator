@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # Vergleich mit main für die Prüfung der Version
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -30,6 +32,10 @@ jobs:
         run: node scripts/release-info.mjs
       - name: Check the version in the product documentation and package-lock.json
         run: node scripts/check-dokumentation.mjs
+      # Im Pull Request ist HEAD der Merge mit main und HEAD^1 der Stand von main.
+      - name: Check that a change to the navigator comes with a new version
+        if: github.event_name == 'pull_request'
+        run: node scripts/check-version.mjs --base HEAD^1
       - name: Run core tests
         run: npm run test:core
         env:
