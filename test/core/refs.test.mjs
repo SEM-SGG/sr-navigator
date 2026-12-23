@@ -1,25 +1,36 @@
-// Tests für src/core/refs.js (node --test test/core/*.test.mjs) — echte Fälle aus data/library.json in DE, FR, IT
+// Tests für src/core/refs.js (node --test test/core/*.test.mjs) — echte Fälle in DE, FR, IT
+//
+// Zwei Datenquellen:
+// - L, ix():   eingefrorener Auszug (test/core/fixtures/verweise.json). Jeder Test, der einen genauen Wortlaut, ein
+//              bestimmtes Ziel oder einen Fehler der Quelle erwartet, liest ihn. Fedlex berichtigt auch bestehende Stände;
+//              am Auszug ändert das nichts. Weitere Bestimmungen: test/core/fixtures/make-verweise.mjs.
+// - LIB, ixLib(): eingebettete Bibliothek (data/library.json), neuester Stand. Nur für Regeln, die für jeden Wortlaut gelten.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildRefIndex, plainText, highlight, refsFrom, refsTo, targetKey, nodeKey, edges, externalUrl, worksFromLibrary, artUnitId } from '../../src/core/refs.js';
+import { buildRefIndex, plainText, highlight, refsFrom, refsTo, targetKey, nodeKey, edges, externalUrl, worksFromLibrary, artUnitId, WHY_CODES } from '../../src/core/refs.js';
 import { stageAt } from '../../src/core/model.js';
 
-const L = JSON.parse(fs.readFileSync(new URL('../../data/library.json', import.meta.url), 'utf8'));
-const works = worksFromLibrary(L);
+const readJson = (path) => JSON.parse(fs.readFileSync(new URL(path, import.meta.url), 'utf8'));
+const L = readJson('./fixtures/verweise.json');
+const LIB = readJson('../../data/library.json');
 const AIG = 'cc-2007-758', VZAE = 'cc-2007-759', VEV = 'cc-2018-493', ASYLG = 'cc-1999-358', EESV = 'cc-2021-734';
-const CACHE = new Map();
-const ix = (id, lang, stage) => {
-  const k = `${id}|${lang}|${stage}`;
-  if (!CACHE.has(k)) CACHE.set(k, buildRefIndex(L.works[id], lang, stage, { works }));
-  return CACHE.get(k);
+const indexer = (lib) => {
+  const works = worksFromLibrary(lib), cache = new Map();
+  return (id, lang, stage) => {
+    const k = `${id}|${lang}|${stage}`;
+    if (!cache.has(k)) cache.set(k, buildRefIndex(lib.works[id], lang, stage, { works }));
+    return cache.get(k);
+  };
 };
+const ix = indexer(L), ixLib = indexer(LIB);
+const latest = (id) => LIB.works[id].stages.at(-1).id;
 const at = (index, unit, key) => index.refs.filter((r) => r.from.unit === unit && r.from.key === key);
 const sure = (rs) => rs.filter((r) => !r.uncertain);
 const keys = (rs) => [...new Set(sure(rs).map((r) => targetKey(r.to)))].sort();
 const LANGS = ['de', 'fr', 'it'];
 const ws = (x) => x.replace(/\s+/g, ' '); // Quelle enthält geschützte Leerzeichen
-const S = '20261101'; // AIG, heute geltend
+const S = '20261101'; // AIG, Stand im Auszug
 
 test('Einfacher Verweis und relativer Verweis (AIG Art. 7 Abs. 2): «Absatz 1» → Art. 7 Abs. 1; Schengener Grenzkodex', () => {
   for (const lang of LANGS) {
@@ -134,8 +145,6 @@ test('Unsicher statt geraten: Rückverweis «dieser Verordnungen», Übereinkomm
   assert.match(r1.why, /Rückverweis/);
   const r2 = at(ix(AIG, 'de', S), 'art_95', 'p').find((r) => /Übereinkommens\s+vom\s+19\.\s+Juni\s+1990/.test(r.text));
   assert.equal(r2.uncertain, true);
-  // unsichere Verweise sind keine Kanten
-  assert.ok(!edges(ix(AIG, 'de', S)).some((e) => e.refs.some((r) => r.uncertain)));
 });
 
 test('Aufzählung unter einem Einleitungssatz mit fremdem Erlass (VEV Art. 34b): Visakodex statt eigener Artikel', () => {
@@ -197,9 +206,7 @@ test('Gliederung mit Grossbuchstabe: AsylG Art. 63 Abs. 1 Bst. b «Artikel 1 Buc
   assert.equal(sure(at(ix(ASYLG, 'fr', st), 'art_63', 'p1.b'))[0].to.label, 'art. 1, section C, ch. 1–6, RS 0.142.30');
 });
 
-test('whyCode aus fester Liste; EU-Bezeichnung wie an der Fundstelle', async () => {
-  const { WHY_CODES } = await import('../../src/core/refs.js');
-  for (const lang of LANGS) for (const r of ix(AIG, lang, S).refs.filter((x) => x.uncertain)) assert.ok(WHY_CODES.includes(r.whyCode), `${lang} ${r.whyCode}`);
+test('whyCode eines Rückverweises; EU-Bezeichnung wie an der Fundstelle', () => {
   const r1 = at(ix(AIG, 'de', S), 'art_110_f', 'p4').find((r) => r.uncertain);
   assert.equal(r1.whyCode, 'anaphor');
   // «Verordnung (EG) Nr. 810/2009» bleibt mit «(EG)»; IT «regolamento (CE) n. 810/2009»
@@ -235,19 +242,7 @@ test('Keine Verweise: «Art» als Wort, Zahlen, Daten, Stunden, Prozent', () => 
   assert.ok(rs.every((r) => !/48/.test(r.text)));
 });
 
-test('Fundstellen: text und at zeigen genau auf die Stelle im Klartext; hit liegt in at (AIG, alle Sprachen)', () => {
-  for (const lang of LANGS) {
-    const index = ix(AIG, lang, S);
-    const ds = L.works[AIG];
-    for (const r of index.refs) {
-      const u = ds.units[r.from.unit];
-      const v = u.versions[lang].filter((x) => Number(x.stage) <= Number(S)).at(-1);
-      const b = v.blocks.find((x) => x.k === r.from.key);
-      const P = plainText(b.t);
-      assert.equal(P.slice(r.at[0], r.at[1]), r.text, `${lang} ${r.from.unit} ${r.from.key}`);
-      assert.ok(r.hit[0] >= r.at[0] && r.hit[1] <= r.at[1], `${lang} hit ${r.from.unit}`);
-    }
-  }
+test('Hervorhebung über Auszeichnungen hinweg', () => {
   assert.equal(highlight('Art. 66<i>a</i> StGB', [[5, 8]]), 'Art. <mark>66</mark><i><mark>a</mark></i><mark></mark> StGB'.replace('<mark></mark>', ''));
 });
 
@@ -261,10 +256,9 @@ test('Hilfsfunktionen: ausgehend (Block samt Unterblöcken), eingehend aus ander
   const inc = refsTo(aig, { work: ASYLG, unit: 'art_26', key: 'p1bis' });
   assert.ok(inc.some((r) => r.from.unit === 'art_9_c'));
   assert.ok(refsTo(aig, { work: ASYLG, unit: 'art_26' }).length >= inc.length);
-  // Kanten: «Artikel 20, 23 und 24» = drei Kanten mit je einer Fundstelle; keine Kante in dieselbe Einheit
+  // Kanten: «Artikel 20, 23 und 24» = drei Kanten mit je einer Fundstelle
   const E = edges(aig).filter((e) => e.from === 'art_25');
   for (const u of ['art_20', 'art_23', 'art_24']) assert.equal(E.find((e) => e.to === `w:${AIG}#${u}`).n, 1);
-  assert.ok(!edges(aig).some((e) => e.to === `w:${AIG}#${e.from}`));
   assert.equal(nodeKey({ kind: 'sr', sr: '311.0', unit: 'art_66_a' }, { units: false }), 'sr:311.0');
   assert.equal(artUnitId('109lquater'), 'art_109_l_quater');
 });
@@ -277,8 +271,32 @@ test('Sprachgleichheit an Stichproben-Blöcken (DE = FR = IT)', () => {
   }
 });
 
-test('Deterministisch und schnell (AIG je Stand und Sprache)', () => {
-  const ds = L.works[AIG];
+// ------------------------------------------------------------ Regeln für jeden Wortlaut (eingebettete Bibliothek)
+
+test('Bibliothek, neuester Stand: Fundstellen zeigen genau auf den Klartext; hit liegt in at (alle Erlasse, DE/FR/IT)', () => {
+  for (const id of LIB.order) for (const lang of LANGS) {
+    const st = latest(id), index = ixLib(id, lang, st);
+    assert.ok(index.refs.length > 0, `${id} ${lang}: Verweise gefunden`);
+    for (const r of index.refs) {
+      const v = LIB.works[id].units[r.from.unit].versions[lang].filter((x) => Number(x.stage) <= Number(st)).at(-1);
+      const P = plainText(v.blocks.find((x) => x.k === r.from.key).t);
+      assert.equal(P.slice(r.at[0], r.at[1]), r.text, `${id} ${lang} ${r.from.unit} ${r.from.key}`);
+      assert.ok(r.hit[0] >= r.at[0] && r.hit[1] <= r.at[1], `${id} ${lang} hit ${r.from.unit}`);
+    }
+  }
+});
+
+test('Bibliothek, neuester Stand: unsichere Verweise mit whyCode aus fester Liste und ohne Kante; keine Kante in dieselbe Einheit', () => {
+  for (const id of LIB.order) for (const lang of LANGS) {
+    const index = ixLib(id, lang, latest(id)), E = edges(index);
+    for (const r of index.refs.filter((x) => x.uncertain)) assert.ok(WHY_CODES.includes(r.whyCode), `${id} ${lang} ${r.whyCode}`);
+    assert.ok(!E.some((e) => e.refs.some((r) => r.uncertain)), `${id} ${lang}: Kante aus unsicherem Verweis`);
+    assert.ok(!E.some((e) => e.to === `w:${id}#${e.from}`), `${id} ${lang}: Kante in dieselbe Einheit`);
+  }
+});
+
+test('Bibliothek: deterministisch und schnell (AIG je Stand und Sprache)', () => {
+  const ds = LIB.works[AIG], works = worksFromLibrary(LIB);
   const a = JSON.stringify(buildRefIndex(ds, 'fr', '20250615', { works }).refs);
   const b = JSON.stringify(buildRefIndex(ds, 'fr', '20250615', { works }).refs);
   assert.equal(a, b);
