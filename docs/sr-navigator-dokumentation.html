@@ -871,9 +871,9 @@ kbd {
       <span class="lang-it">SR-Navigator · Documentazione di prodotto · Raccolta sistematica del diritto federale (RS)</span>
     </span>
     <span>
-      <span class="lang-de">Version {{VERSION}} · Datenstand Fedlex: 18. November 2026</span>
-      <span class="lang-fr">Version {{VERSION}} · État des données Fedlex : 18 novembre 2026</span>
-      <span class="lang-it">Versione {{VERSION}} · Stato dei dati Fedlex: 18 novembre 2026</span>
+      <span class="lang-de">Version {{VERSION}} · Datenstand Fedlex: {{DATA_DATE_DE}}</span>
+      <span class="lang-fr">Version {{VERSION}} · État des données Fedlex : {{DATA_DATE_FR}}</span>
+      <span class="lang-it">Versione {{VERSION}} · Stato dei dati Fedlex: {{DATA_DATE_IT}}</span>
     </span>
   </div>
 </div>
@@ -1122,14 +1122,14 @@ kbd {
             <span class="lang-it">5 atti</span>
           </div>
           <div class="kpi-label">
-            <span class="lang-de">187 Fassungen · 777 Einheiten</span>
-            <span class="lang-fr">187 versions · 777 unités</span>
-            <span class="lang-it">187 versioni · 777 unità</span>
+            <span class="lang-de">{{COUNT_VERSIONS_DE}} Fassungen · {{COUNT_UNITS_DE}} Einheiten</span>
+            <span class="lang-fr">{{COUNT_VERSIONS_FR}} versions · {{COUNT_UNITS_FR}} unités</span>
+            <span class="lang-it">{{COUNT_VERSIONS_IT}} versioni · {{COUNT_UNITS_IT}} unità</span>
           </div>
           <div class="kpi-sub">
-            <span class="lang-de">82 Fassungen mit XML-Wortlaut + Erweiterung via Fedlex</span>
-            <span class="lang-fr">82 versions avec texte XML + ajout libre depuis Fedlex</span>
-            <span class="lang-it">82 versioni con testo XML + aggiunta libera da Fedlex</span>
+            <span class="lang-de">{{COUNT_XML_DE}} Fassungen mit XML-Wortlaut + Erweiterung via Fedlex</span>
+            <span class="lang-fr">{{COUNT_XML_FR}} versions avec texte XML + ajout libre depuis Fedlex</span>
+            <span class="lang-it">{{COUNT_XML_IT}} versioni con testo XML + aggiunta libera da Fedlex</span>
           </div>
         </div>
         <div class="kpi-tile success">
@@ -1568,211 +1568,15 @@ kbd {
             <span class="lang-it">Biblioteca integrata: versioni, unità e rinvii rilevati</span>
           </h3>
           <span class="viz-tag">
-            <span class="lang-de">5 Erlasse · Stand Nov. 2026</span>
-            <span class="lang-fr">5 actes · État nov. 2026</span>
-            <span class="lang-it">5 atti · Stato nov. 2026</span>
+            <span class="lang-de">5 Erlasse · Stand {{DATA_MONTH_DE}}</span>
+            <span class="lang-fr">5 actes · État {{DATA_MONTH_FR}}</span>
+            <span class="lang-it">5 atti · Stato {{DATA_MONTH_IT}}</span>
           </span>
         </div>
         <div class="viz-surface">
-          <!-- DE SVG -->
-          <svg class="lang-de" viewBox="0 0 960 278" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Eingebettete Bibliothek DE">
-            <text x="16" y="22" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#161616">Erlass (SR)</text>
-            <text x="200" y="22" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#161616">Fassungen auf Fedlex (dunkel = XML-Wortlaut, hell = PDF)</text>
-            <text x="640" y="22" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#161616">Einheiten</text>
-            <text x="735" y="22" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#161616">Verweise (aktuell)</text>
-            <line x1="16" y1="32" x2="944" y2="32" stroke="#161616" stroke-width="1"/>
-
-            <!-- AIG -->
-            <text x="16" y="60" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#161616">AIG</text>
-            <text x="58" y="60" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#6f6f6f">SR 142.20</text>
-            <text x="16" y="76" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#6f6f6f">XML: 04/2020 – 01/2027*</text>
-            <rect x="200" y="47" width="324" height="22" fill="#e0e0e0"/>
-            <rect x="200" y="47" width="138" height="22" fill="#161616"/>
-            <rect x="338" y="47" width="12" height="22" fill="#9a8452"/>
-            <text x="534" y="62" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#161616">23 / 54</text>
-            <text x="640" y="62" font-family="IBM Plex Mono, monospace" font-size="12" fill="#161616">269</text>
-            <rect x="735" y="49" width="145" height="18" fill="#dc0018"/>
-            <text x="888" y="62" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#161616">1 021</text>
-
-            <!-- VZAE -->
-            <line x1="16" y1="86" x2="944" y2="86" stroke="#e0e0e0"/>
-            <text x="16" y="108" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#161616">VZAE</text>
-            <text x="58" y="108" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#6f6f6f">SR 142.201</text>
-            <text x="16" y="124" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#6f6f6f">XML: 01/2021 – 10/2026</text>
-            <rect x="200" y="95" width="324" height="22" fill="#e0e0e0"/>
-            <rect x="200" y="95" width="96" height="22" fill="#161616"/>
-            <text x="534" y="110" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#161616">16 / 54</text>
-            <text x="640" y="110" font-family="IBM Plex Mono, monospace" font-size="12" fill="#161616">157</text>
-            <rect x="735" y="97" width="66" height="18" fill="#525252"/>
-            <text x="810" y="110" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#161616">464</text>
-
-            <!-- VEV -->
-            <line x1="16" y1="134" x2="944" y2="134" stroke="#e0e0e0"/>
-            <text x="16" y="156" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#161616">VEV</text>
-            <text x="58" y="156" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#6f6f6f">SR 142.204</text>
-            <text x="16" y="172" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#6f6f6f">XML: 01/2021 – 10/2026</text>
-            <rect x="200" y="143" width="198" height="22" fill="#e0e0e0"/>
-            <rect x="200" y="143" width="150" height="22" fill="#161616"/>
-            <text x="408" y="158" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#161616">25 / 33</text>
-            <text x="640" y="158" font-family="IBM Plex Mono, monospace" font-size="12" fill="#161616">99</text>
-            <rect x="735" y="145" width="60" height="18" fill="#525252"/>
-            <text x="804" y="158" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#161616">424</text>
-
-            <!-- AsylG -->
-            <line x1="16" y1="182" x2="944" y2="182" stroke="#e0e0e0"/>
-            <text x="16" y="204" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#161616">AsylG</text>
-            <text x="58" y="204" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#6f6f6f">SR 142.31</text>
-            <text x="16" y="220" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#6f6f6f">XML: 01/2021 – 01/2027*</text>
-            <rect x="200" y="191" width="240" height="22" fill="#e0e0e0"/>
-            <rect x="200" y="191" width="72" height="22" fill="#161616"/>
-            <rect x="272" y="191" width="12" height="22" fill="#9a8452"/>
-            <text x="450" y="206" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#161616">12 / 40</text>
-            <text x="640" y="206" font-family="IBM Plex Mono, monospace" font-size="12" fill="#161616">225</text>
-            <rect x="735" y="193" width="84" height="18" fill="#525252"/>
-            <text x="828" y="206" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#161616">588</text>
-
-            <!-- EESV -->
-            <line x1="16" y1="230" x2="944" y2="230" stroke="#e0e0e0"/>
-            <text x="16" y="252" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#161616">EESV</text>
-            <text x="58" y="252" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#6f6f6f">SR 142.206</text>
-            <text x="16" y="268" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#6f6f6f">XML: 05/2022 – 10/2026</text>
-            <rect x="200" y="239" width="36" height="22" fill="#161616"/>
-            <text x="246" y="254" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#161616">6 / 6 (100 % XML)</text>
-            <text x="640" y="254" font-family="IBM Plex Mono, monospace" font-size="12" fill="#161616">27</text>
-            <rect x="735" y="241" width="10" height="18" fill="#525252"/>
-            <text x="754" y="254" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#161616">50</text>
-            <text x="944" y="272" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#54431a">* inkl. beschlossener, noch nicht geltender Fassung (1. Jan. 2027)</text>
-          </svg>
-
-          <!-- FR SVG -->
-          <svg class="lang-fr" viewBox="0 0 960 278" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bibliothèque intégrée FR">
-            <text x="16" y="22" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#161616">Acte (RS)</text>
-            <text x="200" y="22" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#161616">Versions sur Fedlex (foncé = texte XML, clair = PDF)</text>
-            <text x="640" y="22" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#161616">Unités</text>
-            <text x="735" y="22" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#161616">Renvois (en vigueur)</text>
-            <line x1="16" y1="32" x2="944" y2="32" stroke="#161616" stroke-width="1"/>
-
-            <text x="16" y="60" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#161616">LEI</text>
-            <text x="62" y="60" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#6f6f6f">RS 142.20</text>
-            <text x="16" y="76" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#6f6f6f">XML : 04/2020 – 01/2027*</text>
-            <rect x="200" y="47" width="324" height="22" fill="#e0e0e0"/>
-            <rect x="200" y="47" width="138" height="22" fill="#161616"/>
-            <rect x="338" y="47" width="12" height="22" fill="#9a8452"/>
-            <text x="534" y="62" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#161616">23 / 54</text>
-            <text x="640" y="62" font-family="IBM Plex Mono, monospace" font-size="12" fill="#161616">269</text>
-            <rect x="735" y="49" width="145" height="18" fill="#dc0018"/>
-            <text x="888" y="62" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#161616">1 021</text>
-
-            <line x1="16" y1="86" x2="944" y2="86" stroke="#e0e0e0"/>
-            <text x="16" y="108" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#161616">OASA</text>
-            <text x="62" y="108" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#6f6f6f">RS 142.201</text>
-            <text x="16" y="124" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#6f6f6f">XML : 01/2021 – 10/2026</text>
-            <rect x="200" y="95" width="324" height="22" fill="#e0e0e0"/>
-            <rect x="200" y="95" width="96" height="22" fill="#161616"/>
-            <text x="534" y="110" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#161616">16 / 54</text>
-            <text x="640" y="110" font-family="IBM Plex Mono, monospace" font-size="12" fill="#161616">157</text>
-            <rect x="735" y="97" width="66" height="18" fill="#525252"/>
-            <text x="810" y="110" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#161616">461</text>
-
-            <line x1="16" y1="134" x2="944" y2="134" stroke="#e0e0e0"/>
-            <text x="16" y="156" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#161616">OEV</text>
-            <text x="62" y="156" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#6f6f6f">RS 142.204</text>
-            <text x="16" y="172" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#6f6f6f">XML : 01/2021 – 10/2026</text>
-            <rect x="200" y="143" width="198" height="22" fill="#e0e0e0"/>
-            <rect x="200" y="143" width="150" height="22" fill="#161616"/>
-            <text x="408" y="158" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#161616">25 / 33</text>
-            <text x="640" y="158" font-family="IBM Plex Mono, monospace" font-size="12" fill="#161616">99</text>
-            <rect x="735" y="145" width="60" height="18" fill="#525252"/>
-            <text x="804" y="158" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#161616">423</text>
-
-            <line x1="16" y1="182" x2="944" y2="182" stroke="#e0e0e0"/>
-            <text x="16" y="204" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#161616">LAsi</text>
-            <text x="62" y="204" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#6f6f6f">RS 142.31</text>
-            <text x="16" y="220" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#6f6f6f">XML : 01/2021 – 01/2027*</text>
-            <rect x="200" y="191" width="240" height="22" fill="#e0e0e0"/>
-            <rect x="200" y="191" width="72" height="22" fill="#161616"/>
-            <rect x="272" y="191" width="12" height="22" fill="#9a8452"/>
-            <text x="450" y="206" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#161616">12 / 40</text>
-            <text x="640" y="206" font-family="IBM Plex Mono, monospace" font-size="12" fill="#161616">225</text>
-            <rect x="735" y="193" width="84" height="18" fill="#525252"/>
-            <text x="828" y="206" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#161616">586</text>
-
-            <line x1="16" y1="230" x2="944" y2="230" stroke="#e0e0e0"/>
-            <text x="16" y="252" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#161616">OEES</text>
-            <text x="62" y="252" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#6f6f6f">RS 142.206</text>
-            <text x="16" y="268" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#6f6f6f">XML : 05/2022 – 10/2026</text>
-            <rect x="200" y="239" width="36" height="22" fill="#161616"/>
-            <text x="246" y="254" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#161616">6 / 6 (100 % XML)</text>
-            <text x="640" y="254" font-family="IBM Plex Mono, monospace" font-size="12" fill="#161616">27</text>
-            <rect x="735" y="241" width="10" height="18" fill="#525252"/>
-            <text x="754" y="254" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#161616">50</text>
-            <text x="944" y="272" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#54431a">* inclut la version adoptée pas encore en vigueur (1er janv. 2027)</text>
-          </svg>
-
-          <!-- IT SVG -->
-          <svg class="lang-it" viewBox="0 0 960 278" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Biblioteca integrata IT">
-            <text x="16" y="22" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#161616">Atto (RS)</text>
-            <text x="200" y="22" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#161616">Versioni su Fedlex (scuro = testo XML, chiaro = PDF)</text>
-            <text x="640" y="22" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#161616">Unità</text>
-            <text x="735" y="22" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#161616">Rinvii (in vigore)</text>
-            <line x1="16" y1="32" x2="944" y2="32" stroke="#161616" stroke-width="1"/>
-
-            <text x="16" y="60" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#161616">LStrI</text>
-            <text x="62" y="60" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#6f6f6f">RS 142.20</text>
-            <text x="16" y="76" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#6f6f6f">XML: 04/2020 – 01/2027*</text>
-            <rect x="200" y="47" width="324" height="22" fill="#e0e0e0"/>
-            <rect x="200" y="47" width="138" height="22" fill="#161616"/>
-            <rect x="338" y="47" width="12" height="22" fill="#9a8452"/>
-            <text x="534" y="62" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#161616">23 / 54</text>
-            <text x="640" y="62" font-family="IBM Plex Mono, monospace" font-size="12" fill="#161616">269</text>
-            <rect x="735" y="49" width="147" height="18" fill="#dc0018"/>
-            <text x="890" y="62" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#161616">1 038</text>
-
-            <line x1="16" y1="86" x2="944" y2="86" stroke="#e0e0e0"/>
-            <text x="16" y="108" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#161616">OASA</text>
-            <text x="62" y="108" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#6f6f6f">RS 142.201</text>
-            <text x="16" y="124" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#6f6f6f">XML: 01/2021 – 10/2026</text>
-            <rect x="200" y="95" width="324" height="22" fill="#e0e0e0"/>
-            <rect x="200" y="95" width="96" height="22" fill="#161616"/>
-            <text x="534" y="110" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#161616">16 / 54</text>
-            <text x="640" y="110" font-family="IBM Plex Mono, monospace" font-size="12" fill="#161616">157</text>
-            <rect x="735" y="97" width="66" height="18" fill="#525252"/>
-            <text x="810" y="110" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#161616">460</text>
-
-            <line x1="16" y1="134" x2="944" y2="134" stroke="#e0e0e0"/>
-            <text x="16" y="156" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#161616">OEV</text>
-            <text x="62" y="156" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#6f6f6f">RS 142.204</text>
-            <text x="16" y="172" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#6f6f6f">XML: 01/2021 – 10/2026</text>
-            <rect x="200" y="143" width="198" height="22" fill="#e0e0e0"/>
-            <rect x="200" y="143" width="150" height="22" fill="#161616"/>
-            <text x="408" y="158" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#161616">25 / 33</text>
-            <text x="640" y="158" font-family="IBM Plex Mono, monospace" font-size="12" fill="#161616">99</text>
-            <rect x="735" y="145" width="60" height="18" fill="#525252"/>
-            <text x="804" y="158" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#161616">425</text>
-
-            <line x1="16" y1="182" x2="944" y2="182" stroke="#e0e0e0"/>
-            <text x="16" y="204" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#161616">LAsi</text>
-            <text x="62" y="204" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#6f6f6f">RS 142.31</text>
-            <text x="16" y="220" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#6f6f6f">XML: 01/2021 – 01/2027*</text>
-            <rect x="200" y="191" width="240" height="22" fill="#e0e0e0"/>
-            <rect x="200" y="191" width="72" height="22" fill="#161616"/>
-            <rect x="272" y="191" width="12" height="22" fill="#9a8452"/>
-            <text x="450" y="206" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#161616">12 / 40</text>
-            <text x="640" y="206" font-family="IBM Plex Mono, monospace" font-size="12" fill="#161616">225</text>
-            <rect x="735" y="193" width="84" height="18" fill="#525252"/>
-            <text x="828" y="206" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#161616">586</text>
-
-            <line x1="16" y1="230" x2="944" y2="230" stroke="#e0e0e0"/>
-            <text x="16" y="252" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#161616">OEES</text>
-            <text x="62" y="252" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#6f6f6f">RS 142.206</text>
-            <text x="16" y="268" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#6f6f6f">XML: 05/2022 – 10/2026</text>
-            <rect x="200" y="239" width="36" height="22" fill="#161616"/>
-            <text x="246" y="254" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#161616">6 / 6 (100 % XML)</text>
-            <text x="640" y="254" font-family="IBM Plex Mono, monospace" font-size="12" fill="#161616">27</text>
-            <rect x="735" y="241" width="10" height="18" fill="#525252"/>
-            <text x="754" y="254" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#161616">49</text>
-            <text x="944" y="272" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#54431a">* inclusa la versione adottata non ancora in vigore (1° gen. 2027)</text>
-          </svg>
+          {{LIBRARY_CHART_DE}}
+          {{LIBRARY_CHART_FR}}
+          {{LIBRARY_CHART_IT}}
         </div>
       </div>
 
@@ -2392,9 +2196,9 @@ kbd {
             <span class="lang-fr">Ne rien deviner, signaler les doutes</span>
             <span class="lang-it">Non tirare a indovinare, segnalare i dubbi</span>
           </h4>
-          <p class="lang-de">Über 2 540 erkannte Verweise im aktuellen Stand (92–97 % Sprachgleichheit DE/FR/IT). Mehrdeutige Fundstellen werden nie als Kante gezeichnet, sondern mit Grund in der Liste aufgeführt.</p>
-          <p class="lang-fr">Plus de 2 540 renvois détectés dans la version en vigueur (92 à 97 % de concordance DE/FR/IT). Les passages ambigus ne forment jamais de lien et sont listés avec leur motif.</p>
-          <p class="lang-it">Oltre 2 540 rinvii rilevati nella versione vigente (92–97 % di concordanza DE/FR/IT). I passi ambigui non diventano mai collegamenti, ma figurano in elenco con il motivo.</p>
+          <p class="lang-de">{{COUNT_REFS_DE}} erkannte Verweise im aktuellen Stand (92–97 % Sprachgleichheit DE/FR/IT). Mehrdeutige Fundstellen werden nie als Kante gezeichnet, sondern mit Grund in der Liste aufgeführt.</p>
+          <p class="lang-fr">{{COUNT_REFS_FR}} renvois détectés dans la version en vigueur (92 à 97 % de concordance DE/FR/IT). Les passages ambigus ne forment jamais de lien et sont listés avec leur motif.</p>
+          <p class="lang-it">{{COUNT_REFS_IT}} rinvii rilevati nella versione vigente (92–97 % di concordanza DE/FR/IT). I passi ambigui non diventano mai collegamenti, ma figurano in elenco con il motivo.</p>
         </div>
 
         <div class="feature-cell">

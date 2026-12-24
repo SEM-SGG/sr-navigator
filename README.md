@@ -101,7 +101,7 @@ Voraussetzung ist Node.js. Geprüft ist der Build mit Node.js 22.
 | Projektseite bauen | `npm run site` | `dist/site/` mit `index.html`, `version.json`, `dokumentation.html` und dem Navigator unter `app/index.html` |
 | Kern testen | `npm run test:core` | Parser, Datenmodell, Fedlex-Abruf, Verweis-Index |
 | Veröffentlichung testen | `npm run test:release` | Skripte für Release, Projektseite, Fassungen und Produktdokumentation |
-| Produktdokumentation prüfen | `node scripts/check-dokumentation.mjs` | Meldung je fehlendes Bild, beschädigten Platzhalter oder fest geschriebene Version |
+| Produktdokumentation prüfen | `node scripts/check-dokumentation.mjs` | Meldung je fehlendes Bild, fehlenden oder beschädigten Platzhalter oder fest geschriebene Version |
 | Prüfen, ob eine Änderung am Navigator eine neue Version trägt | `node scripts/check-version.mjs` | Vergleich mit `origin/main`; Fehler, wenn sich der Navigator ändert und die Version gleich bleibt |
 | Oberfläche testen | `npm run test:app` | Unit-Tests und Browsertests in Chrome, Firefox und Edge |
 | Fedlex auf neue Fassungen prüfen | `npm run check:fassungen` | Befund als Tabelle, ohne Issue |

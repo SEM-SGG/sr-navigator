@@ -1,5 +1,5 @@
-// Prüft, ob sich die Produktdokumentation zusammensetzen lässt: Platzhalter gültig, Version nirgends fest im Text, jedes
-// Bild vorhanden und verwendet (Regeln in scripts/lib/dokumentation.mjs). Endet mit Fehler und nennt jede Stelle.
+// Prüft, ob sich die Produktdokumentation zusammensetzen lässt: Platzhalter gültig und vollständig, Version nirgends fest
+// im Text, jedes Bild vorhanden und verwendet (Regeln in scripts/lib/dokumentation.mjs). Endet mit Fehler und nennt jede Stelle.
 // Aufruf im Wurzelverzeichnis, ohne installierte Pakete:
 //   node scripts/check-dokumentation.mjs
 // Läuft in «CI» und im Workflow «Release» vor der Veröffentlichung.

@@ -5,16 +5,19 @@
 //   {{VERSION}}   Version aus CHANGELOG.md
 //   {{FAVICON}}   Symbol im Browser-Tab (src/app/assets/favicon.*)
 //   {{FONTS}}     Schriften IBM Plex, dieselben wie im Navigator (build-fonts.mjs)
+//   {{DATA_DATE_DE}}, {{COUNT_VERSIONS_DE}}, {{LIBRARY_CHART_DE}} und weitere: Datenstand, Zahlen und Tabelle der
+//                 eingebetteten Erlasse aus data/library.json (scripts/lib/dokumentation-daten.mjs)
 // Ein Bild steht im Text als "dokumentation/<name>.webp".
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { fontFaceCss } from '../../build-fonts.mjs';
 import { faviconLinks } from './favicon.mjs';
+import { DATA_NAMES, dataValues } from './dokumentation-daten.mjs';
 
 export const DOC_FILE = 'docs/sr-navigator-dokumentation.html';
 export const DOC_IMAGES = 'docs/dokumentation';
 
-const NAMES = ['VERSION', 'FAVICON', 'FONTS'];
+const NAMES = ['VERSION', 'FAVICON', 'FONTS', ...DATA_NAMES]; // jeder muss im Text vorkommen
 const TYPES = { '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 const PLACEHOLDER = new RegExp(`\\{\\{(${NAMES.join('|')})\\}\\}`, 'g');
 const BROKEN = new RegExp(`\\{\\{[^{}]*\\}{0,2}|\\{(?:${NAMES.join('|')})\\b\\}*|\\b(?:${NAMES.join('|')})\\}+`, 'g');
@@ -42,7 +45,7 @@ export function checkDoc(html, files) {
       else if (!TYPES[extname(name)]) at(`Das Bild ${name} hat kein bekanntes Format (${Object.keys(TYPES).join(', ')}).`);
     }
   });
-  for (const n of NAMES) if (!seen.has(n)) problems.push(`${DOC_FILE}: Der Platzhalter {{${n}}} fehlt.`);
+  for (const n of NAMES) if (!seen.has(n)) problems.push(`${DOC_FILE}: Der Platzhalter {{${n}}} fehlt. Setze ihn wieder an seine Stelle; der Bau setzt den Wert ein.`);
   for (const f of files) if (!used.has(f)) problems.push(`${DOC_IMAGES}/${f}: Der Text verwendet dieses Bild nicht. Prüfe den Dateinamen oder lösche das Bild.`);
   return { problems, versions, images: used.size };
 }
@@ -60,7 +63,7 @@ export function renderDoc(root, { version }) {
   const { html, files } = readDoc(root);
   const { problems } = checkDoc(html, files);
   if (problems.length) throw new Error(problems.join('\n'));
-  const values = { VERSION: version, FAVICON: faviconLinks(root), FONTS: fontFaceCss(root, { display: 'swap' }) };
+  const values = { VERSION: version, FAVICON: faviconLinks(root), FONTS: fontFaceCss(root, { display: 'swap' }), ...dataValues(JSON.parse(readFileSync(join(root, 'data/library.json'), 'utf8'))) };
   const image = (name) => `"data:${TYPES[extname(name)]};base64,${readFileSync(join(root, DOC_IMAGES, name)).toString('base64')}"`;
   return html.replace(PLACEHOLDER, (_, n) => values[n]).replace(IMAGE, (_, name) => image(name));
 }

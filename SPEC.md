@@ -675,9 +675,14 @@ Abschnitt ersetzt §13 bis §17, wo sie die Version in `package.json` nennen.
 - **Produktdokumentation:** Text in `docs/sr-navigator-dokumentation.html` (rund 200 KB statt 4,2 MB), Bilder einzeln in
   `docs/dokumentation/`. `renderDoc` (`scripts/lib/dokumentation.mjs`) setzt Version, Favicon, Schriften aus `node_modules`
   und Bilder ein und ergibt eine einzige Datei ohne fremde Ressourcen. Bei der Umstellung war sie Byte für Byte gleich wie
-  vorher. `scripts/check-dokumentation.mjs` meldet fehlende und nicht verwendete Bilder, beschädigte Platzhalter,
+  vorher. `scripts/check-dokumentation.mjs` meldet fehlende und nicht verwendete Bilder, fehlende und beschädigte Platzhalter,
   eingebettete Dateien und fest geschriebene Versionen.
+- **Datenstand der Produktdokumentation:** `scripts/lib/dokumentation-daten.mjs` berechnet aus `data/library.json` das Datum
+  (ältester Abruf bei Fedlex), die Zahl der Fassungen, der Fassungen mit Wortlaut, der Einheiten und der Verweise sowie die
+  Tabelle der eingebetteten Erlasse als SVG. Verweise zählen für den am Datenstand geltenden Stand, gleich wie die Spalte
+  «Refs» in `data/VALIDATION_REFS.md`. Vorher standen die Angaben fest im Text und veralteten mit jedem Einbau. Von Hand
+  geführt bleiben die Zahl der Erlasse («fünf»), die Dateigrösse und die Ergebnisse der Wortprüfung.
 - **Entfallen:** `scripts/lib/lockfile.mjs`, die Option `--fix` von `check-dokumentation.mjs` und der Auftrag an einen Agenten,
   die Version nachzusetzen. Der automatische Einbau ändert `package.json`, `package-lock.json` und die Dokumentation nicht mehr.
-- **Tests:** `test/release/version.test.mjs`, `dokumentation.test.mjs`, `apply-fassungen.test.mjs` (Schritt «Version und
-  Changelog» mit Attrappen für Abruf und Bau).
+- **Tests:** `test/release/version.test.mjs`, `dokumentation.test.mjs`, `dokumentation-daten.test.mjs`,
+  `apply-fassungen.test.mjs` (Schritt «Version und Changelog» mit Attrappen für Abruf und Bau).
