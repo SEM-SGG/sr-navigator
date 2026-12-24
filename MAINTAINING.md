@@ -201,6 +201,25 @@ Der Agent behebt die Lücke in einem Pull Request oder erklärt, warum es noch k
 
 **Bekannt seit Dezember 2026:** Zum Paket `domutils` gibt es Meldungen ohne verfügbare Korrektur. Es steckt in `linkedom`, dem Werkzeug, das beim Einbau und in den Tests die Dateien von Fedlex liest. Die Lücken können ein Programm mit absichtlich tief verschachtelten Dokumenten verlangsamen oder abbrechen. Hier liest es nur Dateien von Fedlex, und im Navigator steckt es nicht.
 
+## Pull Requests von Dependabot
+
+Unter **Pull requests** erscheint höchstens einmal im Monat ein automatischer Änderungsvorschlag vom Absender `dependabot`. **Das ist normaler Unterhalt und kein Hinweis auf einen Fehler im SR-Navigator.**
+
+Dependabot ist der Aktualisierungsdienst von GitHub. Er schlägt neue Versionen der verwendeten **GitHub Actions** vor, der Bausteine für die Workflows «CI», «Release» und «Fassungen». GitHub schaltet alte Bausteine irgendwann ab; mit den Updates laufen die Workflows weiter. Gibt es nichts Neues, erscheint kein Pull Request. Am Navigator ändert sich dadurch nichts, und eine neue Version braucht es nicht.
+
+So gehst du vor:
+
+1. Öffne den Pull Request. Sein Titel beginnt mit «GitHub Actions:», der Text darunter ist englisch.
+2. Sind alle Prüfungen unten im Pull Request grün, wähle **Merge pull request** und **Confirm merge**.
+3. Starte danach unter **Actions** den Workflow «Release» über **Run workflow** und lass Branch `main` stehen. Der Lauf stellt die Projektseite mit den neuen Bausteinen neu bereit und legt keine neue Version an. Dieser Schritt ist nötig, weil «CI» die Bausteine für die Projektseite nicht verwendet.
+4. Der Workflow «Fassungen» läuft am nächsten Montag von selbst. Prüfe danach unter **Actions**, ob er grün ist.
+
+Ist eine Prüfung oder einer dieser Läufe rot, oder bist du unsicher, kopiere diesen Auftrag für einen Agenten und ersetze `…` durch die Nummer des Pull Requests ohne `#`. Ist der Pull Request noch offen, führe ihn vorher nicht zusammen. Ein paar Tage Verzug schaden nicht.
+
+```
+Bearbeite den Pull Request von Dependabot #… im Repository SEM-SGG/sr-navigator. Halte dich an AGENTS.md, Ablauf «Pull Request von Dependabot bearbeiten».
+```
+
 ## BETA-Kennzeichnung entfernen
 
 Während der Erprobung zeigt der Navigator in der Kopfzeile neben dem Namen das Etikett «BETA». Ist die Erprobung abgeschlossen, kopiere diesen Auftrag für einen Agenten:
@@ -236,6 +255,6 @@ Bereits verteilte Dateien behalten die alten Adressen. Nach einer Übertragung d
 3. Starte unter **Actions** den Workflow «Release» über **Run workflow**.
 4. Öffne **Settings**, dann **Actions** und **General**.
 5. Setze unter **Workflow permissions** das Häkchen bei **Allow GitHub Actions to create and approve pull requests** und wähle **Save**. Ohne diese Einstellung eröffnet der Workflow «Fassungen» keinen Pull Request.
-6. Öffne **Settings**, dann **Advanced Security** (früher **Code security**), und schalte **Dependabot alerts** ein. Lass **Dependabot security updates** und **Dependabot version updates** ausgeschaltet. Was mit den Meldungen geschieht, steht im Abschnitt «Sicherheitsmeldungen».
+6. Öffne **Settings**, dann **Advanced Security** (früher **Code security**), und schalte **Dependabot alerts** ein. Lass **Dependabot security updates** ausgeschaltet. **Dependabot version updates** steuert die Datei `.github/dependabot.yml`; dort stellst du nichts um. Was mit den Meldungen geschieht, steht im Abschnitt «Sicherheitsmeldungen».
 
 Ist das Häkchen in Schritt 5 ausgegraut, sperrt die Organisation die Einstellung. Eine Person mit Admin-Recht in der Organisation setzt dasselbe Häkchen zuerst dort: Organisation **SEM-SGG**, **Settings**, **Actions**, **General**, **Workflow permissions**. Danach lässt es sich im Repository setzen.
