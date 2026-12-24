@@ -14,7 +14,7 @@ Weitere Quellen: [`README.md`](README.md) (Aufbau, Befehle, Netzzugriff, Datenre
 - **Zweig des Workflows:** Den Zweig `fassungen/einbau` schreibt nur der Workflow «Fassungen». Pushe nicht darauf: Ein fremder Commit hält den Workflow an, bis eine Fachperson den Pull Request zusammenführt oder den Zweig löscht.
 - **Keine Personendaten:** keine Personennamen, keine privaten E-Mail-Adressen, keine lokalen Pfade in Dateien, Commits oder Pull Requests. Die Funktionsadresse `sektion-grenze@sem.admin.ch` ist erlaubt.
 - **Auftrag:** Ändere nur, was der Auftrag verlangt. Was dir sonst auffällt, nennst du im Pull Request unter «Von der prüfenden Person zu kontrollieren» oder als offene Frage.
-- **Wortlaut von Erlassen:** Er stammt ausschliesslich von Fedlex, geladen über die Skripte (`scripts/fetch-raw.mjs`, `scripts/fetch-meta.mjs`, `scripts/build-data.mjs`, `scripts/apply-fassungen.mjs`). Bearbeite `data/library.json`, `raw/` und Wortlaut nie von Hand. Schwäche keine Prüfung ab, damit sie besteht.
+- **Wortlaut von Erlassen:** Er stammt ausschliesslich von Fedlex, geladen über die Skripte (`scripts/fetch-raw.mjs`, `scripts/fetch-meta.mjs`, `scripts/build-data.mjs`, `scripts/apply-fassungen.mjs`, für die Testdaten `npm run fixtures`). Bearbeite `data/library.json`, `raw/`, `test/fixtures/fedlex/` und Wortlaut nie von Hand. Schwäche keine Prüfung ab, damit sie besteht.
 - **Datenregel:** Issues und Pull Requests sind öffentlich. Übernimm keine Inhalte mit dem Vermerk INTERN, VERTRAULICH oder GEHEIM, keine besonders schützenswerten Personendaten und keine Falldaten aus Verfahren in Dateien, Commits oder Pull Requests (README, Abschnitt «Datenregel»). Enthält ein Issue solche Inhalte, zitiere sie nicht und weise im Pull Request darauf hin.
 - **Netzzugriff des Navigators:** Der Navigator ruft nur `fedlex.data.admin.ch` und die Versionsangabe auf `sem-sgg.github.io` ab; die Content-Security-Policy in `build.mjs` lässt nichts anderes zu. Füge keine Abrufe hinzu. Ein Link, den die Person anklickt, ist kein Abruf und ist erlaubt.
 - **Produktdokumentation:** Jede Änderung an Funktion, Oberfläche oder Bedienweg zieht die Produktdokumentation `docs/sr-navigator-dokumentation.html` in allen drei Sprachen nach, dazu je nach Änderung die Anleitung im Werkzeug (`guide.*` in `src/app/i18n/`), `README.md`, die Projektseite (`site/index.template.html`) und `MAINTAINING.md`. Die Bilder liegen einzeln in `docs/dokumentation/` und stehen im Text als `"dokumentation/<name>.webp"`. Lass die Platzhalter in doppelten geschweiften Klammern stehen und bette keine Dateien in den Text ein; `scripts/build-site.mjs` setzt daraus eine einzige Datei zusammen. Datenstand, Zahl der Fassungen, Einheiten und Verweise sowie die Tabelle der eingebetteten Erlasse berechnet der Bau aus `data/library.json` (`scripts/lib/dokumentation-daten.mjs`); schreibe diese Angaben nie von Hand. Die Dokumentation erscheint auf der Projektseite unter `https://sem-sgg.github.io/sr-navigator/dokumentation.html`.
@@ -38,14 +38,16 @@ Diese Befehle laufen vor jedem Pull Request, in dieser Reihenfolge, im Wurzelver
 | `node scripts/release-info.mjs` | `Version <x>: Abschnitt in CHANGELOG.md vorhanden, Datei sr-navigator.html.` |
 | `node scripts/check-dokumentation.mjs` | `docs/sr-navigator-dokumentation.html: 11 Stellen mit {{VERSION}}, 21 Bilder, alles vorhanden.` |
 | `node scripts/check-version.mjs` | `Version <x>: Navigator und eingebettete Daten unverändert, keine neue Version nötig.` oder `Version <alt> -> <neu>: Änderung am Navigator mit neuer Version.` |
-| `SR_NO_NET=1 npm run test:core` | `fail 0`; ohne Ordner `raw/` acht übersprungen |
+| `SR_NO_NET=1 npm run test:core` | `fail 0`; ohne Ordner `raw/` zwei übersprungen |
 | `npm run test:release` | `fail 0`, `skipped 0` |
 | `npm run test:app:unit` | `fail 0`, `skipped 0` |
-| `npm run build` | `dist/sr-navigator.html: … MB \| Daten: data/library.json (…) \| Kern: src/core`, ohne `WARNUNG` |
+| `npm run build` | `dist/sr-navigator.html: … MB \| Daten: data/library.json (…)`, ohne `WARNUNG` |
 | `npm run site` | `dist/site: index.html, version.json, dokumentation.html (…), app/index.html (…)` |
-| `NO_NET=1 npx playwright test -c test/app/playwright.config.mjs --project=chrome` | `0 failed`; ohne Ordner `raw/` sechs übersprungen |
+| `NO_NET=1 npx playwright test -c test/app/playwright.config.mjs --project=chrome` | `0 failed`, `1 skipped` (echter Abruf von Fedlex) |
 
 Die Browsertests erwarten Google Chrome unter `/usr/bin/google-chrome`. Fehlt Chrome in deiner Umgebung, schreibe das im Pull Request unter «Testing»; der Lauf «CI» führt sie aus.
+
+Die Tests lesen Dateien von Fedlex aus `test/fixtures/fedlex/` (eingefroren). Änderst du eine Abfrage in `src/core/fedlex.js`, fehlt dort die Antwort, und Tests zur EESV werden rot. Lade die Testdaten dann mit `npm run fixtures` neu. Eine neue Fassung auf Fedlex verlangt das nicht.
 
 Wenn du Daten oder Code in `src/core/` änderst, lädst du zusätzlich die Rohdaten (rund 110 MB, Befehle im README, Abschnitt «Lokal bauen und testen») und führst `npm run test:core` ohne `SR_NO_NET` aus. Erwartet: `fail 0`, `skipped 0`. Ist `fedlex.data.admin.ch` aus deiner Umgebung nicht erreichbar, schreibe das im Pull Request.
 
@@ -124,9 +126,19 @@ Hintergrund: Während der Erprobung zeigt die Kopfzeile neben dem Produktnamen d
 4. Lege in `CHANGELOG.md` eine neue Version an, eine Patch-Stufe höher, zum Beispiel mit «Die Erprobung ist abgeschlossen: Die Kopfzeile zeigt das Etikett BETA nicht mehr.» (Abschnitt «Grundregeln»).
 5. Führe die Prüfbefehle aus und eröffne den Pull Request. Unter «Von der prüfenden Person zu kontrollieren» nennst du, dass die Kopfzeile nach dem Zusammenführen und der Release kein Etikett mehr zeigt und das Käfer-Symbol bleibt.
 
-### Pull Requests von Dependabot
+### Sicherheitsmeldung zu einem Paket
 
-Das Repository erhält keine Pull Requests von Dependabot: Es gibt keine `.github/dependabot.yml`, und die automatischen Sicherheitsupdates sind ausgeschaltet. Richte Dependabot nicht ein. Meldet GitHub eine Sicherheitslücke in einer Abhängigkeit, behandelt die Fachperson sie mit dem Auftrag «Behebe den Fehler aus Issue #…», nachdem sie dazu ein Issue eröffnet hat.
+```
+Prüfe die Sicherheitsmeldung zum Paket … im Repository SEM-SGG/sr-navigator. Halte dich an AGENTS.md, Ablauf «Sicherheitsmeldung zu einem Paket».
+```
+
+Hintergrund: GitHub meldet bekannte Lücken in npm-Paketen, sobald die Einstellung **Dependabot alerts** eingeschaltet ist (`MAINTAINING.md`, Abschnitt «Sicherheitsmeldungen»). Pull Requests von Dependabot erhält das Repository nicht: Es gibt keine `.github/dependabot.yml`, und die automatischen Sicherheitsupdates sind ausgeschaltet. Richte beides nicht ein.
+
+1. Lege einen Zweig ab `origin/main` an und führe `npm ci` und `npm audit` aus. `npm ls <paket>` zeigt, wer das Paket verwendet.
+2. Stelle fest, ob das Paket in `dist/sr-navigator.html` steckt: Laufzeitpakete stehen in `package.json` unter `dependencies`, Werkzeuge für Bau und Tests unter `devDependencies`. `build.mjs` schliesst `html2canvas`, `dompurify`, `canvg` und `core-js` aus der Datei aus.
+3. Behebe die Lücke mit `npm audit fix`, nie mit `--force`. Gibt es keine Korrektur ohne `--force`, änderst du nichts und antwortest der Fachperson, was das Paket tut, woher seine Eingaben kommen und ob Nutzende betroffen sind.
+4. Ändert sich ein Laufzeitpaket, verlangt `scripts/check-version.mjs` eine neue Version, eine Patch-Stufe höher.
+5. Führe die Prüfbefehle aus und eröffne den Pull Request.
 
 ## Beschreibung des Pull Requests
 

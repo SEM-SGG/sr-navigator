@@ -3,7 +3,7 @@
 import { html } from 'htm/preact';
 import { render } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { refsAvailable, refsContext } from '../data.js';
+import { refsContext } from '../data.js';
 import { openRefLibrary, settingsStore, persistSettings } from '../app.js';
 import { go, getState, toHash, createStore } from '../state.js';
 import { cite } from '../lib/cite.js';
@@ -41,12 +41,11 @@ export function exposeRefsTestApi(api) {
   };
 }
 
-/** Kontext für die Modellfunktionen; status: loading | ready | none (kein Index) | error. enabled=false: noch nicht laden. */
+/** Kontext für die Modellfunktionen; status: loading | ready | error. enabled=false: noch nicht laden. */
 export function useRefsCtx(data, lang, stageId, enabled = true) {
-  const [st, setSt] = useState({ status: refsAvailable() ? 'loading' : 'none' });
+  const [st, setSt] = useState({ status: 'loading' });
   useEffect(() => {
     if (!enabled) return undefined;
-    if (!refsAvailable()) { setSt({ status: 'none' }); return undefined; }
     let alive = true;
     setSt((s) => (s.status === 'ready' && s.key === `${data.id}|${lang}|${stageId}` ? s : { status: 'loading' }));
     openRefLibrary()

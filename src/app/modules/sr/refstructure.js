@@ -353,8 +353,7 @@ export function RefStructSection({ data, route }) {
       <button type="button" class="btn btn-tertiary" id="rs-png" disabled=${!model} aria-disabled=${busy ? 'true' : undefined} onClick=${exportPng}><${Icon} name="download" />${busy ? t('export.busy') : t('refs.exportPng')}</button>
     </div>
     <div class="rs-body" ref=${holder} style=${model ? undefined : { minHeight: PLACEHOLDER_H + 'px' }}>
-      ${st.status === 'none' ? html`<${Notice} kind="info">${t('refs.noIndex')}</${Notice}>`
-        : st.status === 'error' ? html`<${Notice} kind="error">${t('refs.error')}</${Notice}>`
+      ${st.status === 'error' ? html`<${Notice} kind="error">${t('refs.error')}</${Notice}>`
         : !model ? html`<div class="rs-placeholder" style=${{ height: PLACEHOLDER_H + 'px' }} role="status"><p class="muted">${near ? t('refs.loading') : t('refs.st.later')}</p></div>`
         : view === 'table' ? html`<${StructTable} data=${data} ctx=${st.ctx} model=${model} lang=${lang} stageId=${stageId} />`
         : html`<div class=${'rs-grid ' + (beside ? 'is-beside' : 'is-below')}>

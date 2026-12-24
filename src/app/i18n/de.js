@@ -3,7 +3,6 @@
 export default {
   app: {
     subtitle: 'Änderungen an Erlassen der Systematischen Rechtssammlung',
-    fixtures: 'Testdaten: Dieser Build enthält Auszüge aus Fedlex, nicht die vollständigen Erlasse.',
     loadFailed: 'Die Anwendung konnte die Daten nicht laden: {msg}',
     unknownWork: 'Der Erlass {id} ist nicht in der Bibliothek.',
     openFailed: 'Der Erlass liess sich nicht öffnen: {msg}',
@@ -270,8 +269,8 @@ export default {
       ],
     },
     data: {
-      title: 'Datenstand je Erlass', built: 'Datei erstellt', basis: 'Grundlage', fixtures: 'Testdaten (Auszüge aus Fedlex)',
-      real: 'Datensatz aus Fedlex', core: 'Kernbibliothek', coreYes: 'aus src/core: {list}', coreNo: 'Ersatzfunktionen der Oberfläche',
+      title: 'Datenstand je Erlass', built: 'Datei erstellt', basis: 'Grundlage',
+      real: 'Datensatz aus Fedlex',
       notes: { one: '{n} Hinweis zu den Daten', other: '{n} Hinweise zu den Daten' },
     },
     col: { fetched: 'Abgerufen', versions: 'Fassungen', source: 'Herkunft', stage: 'Fassung ab', until: 'bis', acts: 'Ändernde Erlasse', gap: 'Ohne Wortlaut davor', langs: 'Sprachen mit Änderung' },
@@ -292,13 +291,13 @@ export default {
       guideLink: 'Anleitung öffnen',
     },
   },
-  notes: { unitsNoToc: '{n} Einheiten ohne Eintrag in der Gliederung: {list}', coreError: 'Kernfunktion fehlgeschlagen ({msg}); Ersatzfunktion verwendet.' },
+  notes: { unitsNoToc: '{n} Einheiten ohne Eintrag in der Gliederung: {list}' },
   refs: {
     title: 'Verweise', view: 'Darstellung', net: 'Netz', enlarge: 'Netz vergrössern', netTitle: 'Verweisnetz',
     list: { label: 'Liste', from: 'in {cite}', to: 'auf {cite}', noneOut: 'Keine ausgehenden Verweise.', noneIn: 'Keine Verweise hierauf.' },
     scope: { label: 'Umfang', article: 'ganzer Artikel', annex: 'ganzer Anhang', unit: 'ganze Einheit' },
     stageNote: 'Fassung vom {date}; Verweise aus anderen Erlassen der Bibliothek aus deren Fassung vom selben Tag',
-    loading: 'Verweise werden ermittelt …', noIndex: 'Der Verweis-Index fehlt in dieser Ausgabe des Werkzeugs.', error: 'Die Verweise liessen sich nicht ermitteln.', none: 'Keine Verweise erkannt.',
+    loading: 'Verweise werden ermittelt …', error: 'Die Verweise liessen sich nicht ermitteln.', none: 'Keine Verweise erkannt.',
     in: 'Verweise hierauf', out: 'Verweist auf',
     nFund: { one: '{n} Fundstelle', other: '{n} Fundstellen' }, moreFund: { one: 'und {n} weitere Fundstelle', other: 'und {n} weitere Fundstellen' },
     missing: 'fehlt an diesem Stand', netAria: 'Verweisnetz zu {cite}',

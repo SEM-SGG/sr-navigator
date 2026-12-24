@@ -11,18 +11,18 @@ import { rawFetch, RAW, ROOT } from './lib/rawfetch.mjs';
 export const EMBEDDED = ['cc-2007-758', 'cc-2007-759', 'cc-2018-493', 'cc-1999-358', 'cc-2021-734'];
 export const LANGS = ['de', 'fr', 'it'];
 
-export function fetchedDate(id) {
-  const dir = join(RAW, id, 'fedlex');
+export function fetchedDate(id, root = RAW) {
+  const dir = join(root, id, 'fedlex');
   let d = null;
   for (const f of readdirSync(dir)) { const j = JSON.parse(readFileSync(join(dir, f), 'utf8')); const x = (j.fetched || '').slice(0, 10); if (!d || x > d) d = x; }
   return d;
 }
 
-export async function buildFromRaw(id, { log } = {}) {
+export async function buildFromRaw(id, { log, root = RAW } = {}) {
   const missing = [];
-  const fetch = rawFetch(id, { missing });
+  const fetch = rawFetch(id, { missing, root });
   const m = await fetchWorkMeta(id, { fetch });
-  const dir = join(RAW, id);
+  const dir = join(root, id);
   const texts = new Map(readdirSync(dir).filter((f) => /^\d{8}_(de|fr|it)\.xml$/.test(f)).sort().map((f) => [f.slice(0, 11), readFileSync(join(dir, f), 'utf8')]));
   // nur Texte, die laut Metadaten zu einer Fassung gehören
   const known = new Set();
@@ -32,7 +32,7 @@ export async function buildFromRaw(id, { log } = {}) {
   if (extra.length) Object.assign(m.actsMeta, await fetchActsMeta(extra, { fetch }));
   if (missing.length) throw new Error(`${id}: fehlende Antworten in raw/: ${missing.length} (node scripts/fetch-meta.mjs ${id})`);
   const t0 = Date.now();
-  const b = await buildBundle({ ...m, texts, fetched: fetchedDate(id) }, { DOMParser, langs: LANGS, log, yield: false });
+  const b = await buildBundle({ ...m, texts, fetched: fetchedDate(id, root) }, { DOMParser, langs: LANGS, log, yield: false });
   return { bundle: b, ms: Date.now() - t0, files: texts.size };
 }
 

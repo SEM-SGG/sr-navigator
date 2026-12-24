@@ -187,6 +187,20 @@ Der Workflow «Fassungen» startet von selbst am Montagmorgen. GitHub führt ihn
 
 **Wenn GitHub den Workflow abgeschaltet hat:** Bei öffentlichen Repositories schaltet GitHub zeitgesteuerte Workflows nach 60 Tagen ohne Aktivität im Repository ab. Zeigt **Actions** einen entsprechenden Hinweis, wähle den Workflow «Fassungen» und klicke **Enable workflow**. Wer das tut, erhält ab dann die Fehlermails.
 
+## Sicherheitsmeldungen
+
+GitHub kann bekannte Lücken in den verwendeten npm-Paketen melden. Eine Person mit Admin-Recht schaltet das einmal ein: Abschnitt «Einmalige Einrichtung», Schritt 6. Die Meldungen stehen danach unter **Security** und dort unter **Dependabot**.
+
+Die meisten Pakete dienen nur dem Bau und den Tests. Eine Lücke darin betrifft die Datei `sr-navigator.html` nicht und eilt nicht. Kopiere für jede neue Meldung diesen Auftrag für einen Agenten und ersetze `…` durch den Namen des Pakets:
+
+```
+Prüfe die Sicherheitsmeldung zum Paket … im Repository SEM-SGG/sr-navigator. Halte dich an AGENTS.md, Ablauf «Sicherheitsmeldung zu einem Paket».
+```
+
+Der Agent behebt die Lücke in einem Pull Request oder erklärt, warum es noch keine Korrektur gibt. In diesem Fall kannst du die Meldung mit **Dismiss alert** und dem Grund **Risk is tolerable to this project** schliessen.
+
+**Bekannt seit Dezember 2026:** Zum Paket `domutils` gibt es Meldungen ohne verfügbare Korrektur. Es steckt in `linkedom`, dem Werkzeug, das beim Einbau und in den Tests die Dateien von Fedlex liest. Die Lücken können ein Programm mit absichtlich tief verschachtelten Dokumenten verlangsamen oder abbrechen. Hier liest es nur Dateien von Fedlex, und im Navigator steckt es nicht.
+
 ## BETA-Kennzeichnung entfernen
 
 Während der Erprobung zeigt der Navigator in der Kopfzeile neben dem Namen das Etikett «BETA». Ist die Erprobung abgeschlossen, kopiere diesen Auftrag für einen Agenten:
@@ -222,5 +236,6 @@ Bereits verteilte Dateien behalten die alten Adressen. Nach einer Übertragung d
 3. Starte unter **Actions** den Workflow «Release» über **Run workflow**.
 4. Öffne **Settings**, dann **Actions** und **General**.
 5. Setze unter **Workflow permissions** das Häkchen bei **Allow GitHub Actions to create and approve pull requests** und wähle **Save**. Ohne diese Einstellung eröffnet der Workflow «Fassungen» keinen Pull Request.
+6. Öffne **Settings**, dann **Advanced Security** (früher **Code security**), und schalte **Dependabot alerts** ein. Lass **Dependabot security updates** und **Dependabot version updates** ausgeschaltet. Was mit den Meldungen geschieht, steht im Abschnitt «Sicherheitsmeldungen».
 
 Ist das Häkchen in Schritt 5 ausgegraut, sperrt die Organisation die Einstellung. Eine Person mit Admin-Recht in der Organisation setzt dasselbe Häkchen zuerst dort: Organisation **SEM-SGG**, **Settings**, **Actions**, **General**, **Workflow permissions**. Danach lässt es sich im Repository setzen.

@@ -1,4 +1,10 @@
 // Gemeinsame Prüfhilfen der UI-Tests (SR-Navigator; übernommen vom SGK-Navigator und ergänzt).
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { rawFetch } from '../../scripts/lib/rawfetch.mjs';
+
+const FIXTURES = fileURLToPath(new URL('../fixtures/fedlex', import.meta.url));
 
 /** Prüft im Browser: unbeabsichtigter Überlauf, Ellipsen ohne Tooltip, Überlappungen in Standleiste, Zeitstrahl, Inhaltsverzeichnis, Kopfzeile. */
 export const layoutCheck = () => {
@@ -153,84 +159,24 @@ export const buttonCheck = () => {
   return out;
 };
 
-// ------------------------------------------------------------------ Fedlex-Attrappe (SPEC §8: Abruf gemockt, Antworten aus raw/)
-import { readFileSync as _rf, existsSync as _ex, readdirSync as _rd } from 'node:fs';
-import { join as _join, dirname as _dirname, resolve as _resolve } from 'node:path';
-import { fileURLToPath as _f2p } from 'node:url';
-const _ROOT = _resolve(_dirname(_f2p(import.meta.url)), '../..');
-const RAW = _join(_ROOT, 'raw');
-import { test as _pwTest } from '@playwright/test';
-const REC = _join(_ROOT, 'test/app/fixtures/fedlex-recorded.json');
-export const RECORD_FILE = REC;
-
-/** Datei-URL → Datei in raw/ (aus versions.json). */
-function fileIndex() {
-  const m = new Map();
-  if (!_ex(RAW)) return m;
-  for (const d of _rd(RAW)) {
-    const vf = _join(RAW, d, 'versions.json');
-    if (!_ex(vf)) continue;
-    const vj = JSON.parse(_rf(vf, 'utf8'));
-    for (const v of vj.versions) for (const [l, f] of Object.entries(v.files || {})) if (f && f.xml) m.set(f.xml, _join(RAW, d, `${v.date.replace(/-/g, '')}_${l}.xml`));
-  }
-  return m;
-}
-const LIT = /^\d{4}-\d{2}-\d{2}$|^-?\d+$/;
-function toSparqlJson(rows, vars) {
-  return { head: { vars }, results: { bindings: rows.map((r) => Object.fromEntries(vars.filter((k) => r[k] != null).map((k) => [k, /^https?:\/\//.test(r[k]) ? { type: 'uri', value: r[k] } : { type: 'literal', value: String(r[k]) }]))) } };
-}
-/** Antwort aus raw/<werk>/sparql/*.json für die Abfragen von scripts/fetch-raw.mjs (gleiche Form wie fetchWorkMeta der Oberfläche). */
-function rawSparql(q) {
-  const m = /<https:\/\/fedlex\.data\.admin\.ch\/eli\/(cc\/\d+\/[\w]+)>/.exec(q);
-  if (!m) return null;
-  const dir = _join(RAW, m[1].replace(/\//g, '-'), 'sparql');
-  if (!_ex(dir)) return { head: { vars: [] }, results: { bindings: [] } };
-  const read = (n, vars) => toSparqlJson(_ex(_join(dir, n + '.json')) ? JSON.parse(_rf(_join(dir, n + '.json'), 'utf8')) : [], vars);
-  if (/SELECT DISTINCT \?p \?o WHERE \{ <[^>]+> \?p \?o \}/.test(q)) return read('work', ['p', 'o']);
-  if (/SELECT DISTINCT \?t \?p \?o/.test(q)) return read('taxonomy', ['t', 'p', 'o']);
-  if (/SELECT DISTINCT \?cons \?date \?end/.test(q)) return read('consolidations', ['cons', 'date', 'end']);
-  if (/SELECT DISTINCT \?cons \?lang \?fmt \?file/.test(q)) return read('files', ['cons', 'lang', 'fmt', 'file']);
-  if (/SELECT DISTINCT \?imp \?target \?p \?o/.test(q)) return read('impacts', ['imp', 'target', 'p', 'o']);
-  if (/SELECT DISTINCT \?s \?p \?o WHERE \{ \?s jolux:foreseenImpactToLegalResource/.test(q)) return read('pending', ['s', 'p', 'o']);
-  return null;
-}
-void LIT;
-/** SPARQL-Abfrage aus GET (query=…) oder POST (Formular) */
-export function queryOf(req) {
-  if (req.method() === 'POST') return new URLSearchParams(req.postData() || '').get('query') || '';
-  return new URL(req.url()).searchParams.get('query') || '';
-}
-
+// ------------------------------------------------------------------ Fedlex-Attrappe (SPEC §8: Abruf gemockt)
 /**
- * Fedlex im Browser ersetzen: Dateien aus raw/, SPARQL aus test/app/fixtures/fedlex-recorded.json (aufgezeichnet mit
- * test/app/record-fedlex.mjs) oder aus raw/<werk>/sparql. Optionen: delayMs (je Datei), offline (Netzfehler).
+ * Fedlex im Browser ersetzen: Volltexte und Antworten auf Abfragen aus den Testdaten (test/fixtures/fedlex/, geladen mit
+ * test/fixtures/make-fedlex.mjs). Optionen: delayMs (je Datei), offline (Netzfehler).
  * Liefert ein Protokoll { sparql, files, missing, offline }; offline lässt sich während des Tests umschalten.
  */
 export async function mockFedlex(page, { delayMs = 0, offline = false } = {}) {
-  // Die Antworten stammen aus raw/. Fehlt der Ordner (frischer Klon), überspringt Playwright den Test.
-  _pwTest.skip(!_ex(_join(RAW, 'cc-2021-734', 'fedlex')), 'Ordner raw/ fehlt (Bezug der Rohdaten: README, Abschnitt «Navigator pflegen»)');
-  const files = fileIndex();
-  const rec = _ex(REC) ? JSON.parse(_rf(REC, 'utf8')) : { sparql: {} };
   const log = { sparql: 0, files: 0, missing: [], offline };
+  const answer = rawFetch('cc-2021-734', { root: FIXTURES, stats: log, missing: log.missing });
   await page.route('https://fedlex.data.admin.ch/**', async (route) => {
-    const url = route.request().url();
     if (log.offline) return route.abort('internetdisconnected').catch(() => {});
-    const head = { 'access-control-allow-origin': '*' };
-    if (url.startsWith('https://fedlex.data.admin.ch/sparqlendpoint')) {
-      const q = queryOf(route.request());
-      log.sparql++;
-      const body = rec.sparql[q] || rawSparql(q);
-      if (!body) { log.missing.push(q.slice(0, 300)); return route.fulfill({ status: 500, headers: head, body: 'nicht aufgezeichnet' }); }
-      return route.fulfill({ status: 200, headers: { ...head, 'content-type': 'application/sparql-results+json' }, body: typeof body === 'string' ? body : JSON.stringify(body) });
-    }
-    const f = files.get(url);
-    if (f && _ex(f)) {
-      log.files++;
-      if (delayMs) await new Promise((r) => setTimeout(r, delayMs));
-      return route.fulfill({ status: 200, headers: { ...head, 'content-type': 'application/xml' }, body: _rf(f, 'utf8') }).catch(() => {});
-    }
-    log.missing.push(url);
-    return route.fulfill({ status: 404, headers: head, body: 'nicht in raw/' });
+    const req = route.request();
+    const r = await answer(req.url(), { body: req.postData() || '' });
+    const type = r.headers.get('content-type');
+    if (r.ok && delayMs && /xml/.test(type)) await new Promise((ok) => setTimeout(ok, delayMs));
+    return route.fulfill({ status: r.status, headers: { 'access-control-allow-origin': '*', 'content-type': type }, body: await r.text() }).catch(() => {});
   });
   return log;
 }
+/** Zahl der Volltexte der EESV in den Testdaten (alle Fassungen, drei Sprachen). */
+export const eesvFiles = () => readdirSync(join(FIXTURES, 'cc-2021-734')).filter((f) => f.endsWith('.xml')).length;

@@ -1,8 +1,8 @@
 // Einheitstests (node --test): Zitierweise DE/FR/IT mit echten Fällen, Wörterbücher, Datumsformat, Bereinigung,
-// Wort-Diff, Suche, Ersatzmodell, rohes Markup über alle Einheiten der eingebetteten Bibliothek.
+// Wort-Diff, Suche, Datenmodell, rohes Markup über alle Einheiten der eingebetteten Bibliothek.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cite, parseKey, workAbbr } from '../../src/app/lib/cite.js';
@@ -10,8 +10,8 @@ import { diffText } from '../../src/app/lib/diff.js';
 import { parseRef } from '../../src/app/lib/search.js';
 import { fmtDate, plain } from '../../src/app/lib/format.js';
 import { safeInline, safeNote, titleInline } from '../../src/app/lib/sanitize.js';
-import * as fb from '../../src/app/fallback-model.js';
-import { sparqlString } from '../../src/app/fedlex-fallback.js';
+import { stageAt, getVersion, blockHistory } from '../../src/core/model.js';
+import { sparqlString } from '../../src/core/fedlex.js';
 import de from '../../src/app/i18n/de.js';
 import fr from '../../src/app/i18n/fr.js';
 import it from '../../src/app/i18n/it.js';
@@ -139,26 +139,25 @@ test('SPARQL-Literale: Nutzereingaben verändern die Abfrage nicht', () => {
 });
 
 // ------------------------------------------------------------------ Bibliothek
-const libFile = existsSync(join(ROOT, 'data/library.json')) ? join(ROOT, 'data/library.json') : join(ROOT, 'test/app/fixtures/library.json');
-const lib = JSON.parse(readFileSync(libFile, 'utf8'));
+const lib = JSON.parse(readFileSync(join(ROOT, 'data/library.json'), 'utf8'));
 
-test(`Ersatzmodell: stageAt exakt, Versionen und Chronologie (${libFile.replace(ROOT + '/', '')})`, () => {
+test('Datenmodell: stageAt exakt, Versionen und Chronologie (data/library.json)', () => {
   for (const id of lib.order) {
     const ds = lib.works[id];
     const s = ds.stages;
-    assert.equal(fb.stageAt(ds, s[0].date), s[0].id);
-    assert.equal(fb.stageAt(ds, '1900-01-01'), null);
+    assert.equal(stageAt(ds, s[0].date), s[0].id);
+    assert.equal(stageAt(ds, '1900-01-01'), null);
     if (s.length > 1) {
       const d = new Date(s[1].date); d.setDate(d.getDate() - 1);
-      assert.equal(fb.stageAt(ds, d.toISOString().slice(0, 10)), s[0].id);
-      assert.equal(fb.stageAt(ds, s[1].date), s[1].id);
+      assert.equal(stageAt(ds, d.toISOString().slice(0, 10)), s[0].id);
+      assert.equal(stageAt(ds, s[1].date), s[1].id);
     }
     const u = Object.keys(ds.units).find((x) => ds.units[x].versions.de && ds.units[x].versions.de.length > 1);
     if (u) {
       const v = ds.units[u].versions.de;
-      assert.equal(fb.getVersion(ds, u, 'de', v[1].stage), v[1]);
+      assert.equal(getVersion(ds, u, 'de', v[1].stage), v[1]);
       const k = v[1].blocks.find((b) => b.t)?.k;
-      if (k) assert.ok(fb.blockHistory(ds, u, 'de', k).length >= 1);
+      if (k) assert.ok(blockHistory(ds, u, 'de', k).length >= 1);
     }
   }
 });

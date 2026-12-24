@@ -2,7 +2,7 @@
 import { html } from 'htm/preact';
 import { Notice, HelpLink, ExtLink } from '../../ui/common.js';
 import { fmtDate, localIso } from '../../lib/format.js';
-import { pickLang, coreSource } from '../../data.js';
+import { pickLang } from '../../data.js';
 import { libraryStore, metaStore } from '../../app.js';
 import { go } from '../../state.js';
 import { VersionSection } from '../../ui/updatehint.js';
@@ -14,7 +14,6 @@ export function InfoView({ data }) {
   const lib = libraryStore.use();
   const m = metaStore.use();
   const l = uiLang();
-  const coreUsed = [...coreSource.model, ...coreSource.fedlex].filter(([, x]) => x).map(([n]) => n);
   return html`<div class="view view-info"><main class="wide narrow" id="main" tabindex="-1">
     <header class="unit-head page-head"><p class="unit-label">${t('nav.info')}</p><h1 class="unit-title">${t('info.title')}</h1><${HelpLink} sec="grundbegriffe" /></header>
 
@@ -35,8 +34,7 @@ export function InfoView({ data }) {
       </tbody></table></div>
       <dl class="facts">
         <dt>${t('info.data.built')}</dt><dd>${m.built ? fmtDate(localIso(new Date(m.built))) : ''}</dd>
-        <dt>${t('info.data.basis')}</dt><dd>${m.fixtures ? t('info.data.fixtures') : t('info.data.real')}</dd>
-        <dt>${t('info.data.core')}</dt><dd>${coreUsed.length ? t('info.data.coreYes', { list: coreUsed.join(', ') }) : t('info.data.coreNo')}</dd>
+        <dt>${t('info.data.basis')}</dt><dd>${t('info.data.real')}</dd>
       </dl>
     </section>
 

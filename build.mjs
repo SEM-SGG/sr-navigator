@@ -1,8 +1,7 @@
 // Baut dist/sr-navigator.html: eine selbsttragende Datei (JS, CSS, Schriften, Icons, Bibliothek inline).
-// Aufruf: node build.mjs [--fixtures] [--out <pfad>] [--exclude <id,id>] [--core|--no-core] [--dev]
-//   --fixtures   Test-Fixtures (test/app/fixtures/library.json) statt data/library.json
+// Aufruf: node build.mjs [--out <pfad>] [--exclude <id,id>] [--dev]
 //   --exclude    Erlasse nicht einbetten (Testvariante für «Erlass hinzufügen»)
-//   --core       src/core verwenden, auch wenn data/STATUS.md es nicht meldet; --no-core: nie
+// Fehlt data/library.json oder ein Modul aus src/core, endet der Bau mit Fehler und schreibt keine Datei.
 import { build } from 'esbuild';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync, renameSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -20,13 +19,10 @@ const OUT = resolve(ROOT, opt('--out', 'dist/sr-navigator.html'));
 const p = (...x) => join(ROOT, ...x);
 const readJson = (f) => JSON.parse(readFileSync(f, 'utf8'));
 
-// ------------------------------------------------------------ Daten wählen
-const REAL = p('data/library.json');
-const FIX = p('test/app/fixtures/library.json');
-const useFix = flag('--fixtures') || !existsSync(REAL);
-const libFile = useFix ? FIX : REAL;
-const lib = readJson(libFile);
-if (lib.schema !== 2) throw new Error(`${libFile}: schema ${lib.schema}, erwartet 2`);
+// ------------------------------------------------------------ Daten
+const LIB = 'data/library.json';
+const lib = readJson(p(LIB));
+if (lib.schema !== 2) throw new Error(`${LIB}: schema ${lib.schema}, erwartet 2`);
 const exclude = new Set(String(opt('--exclude', '')).split(',').filter(Boolean));
 const order = (lib.order || Object.keys(lib.works)).filter((id) => lib.works[id] && !exclude.has(id));
 
@@ -40,38 +36,14 @@ function summarize(b) {
   };
 }
 
-// ------------------------------------------------------------ Kernbibliothek (virtuelle Module sr-core/*)
-// src/core wird verwendet, sobald data/STATUS.md die Funktionen als lauffähig meldet (oder mit --core).
-const statusText = existsSync(p('data/STATUS.md')) ? readFileSync(p('data/STATUS.md'), 'utf8') : '';
-const statusReady = !!statusText && !/noch nicht lauffähig/i.test(statusText) && /loadWork|getVersion/.test(statusText);
-let useCore = flag('--core') || (statusReady && !flag('--no-core'));
-const empty = p('src/app/core-missing.js');
-const coreFile = (name) => p('src/core', name + '.js');
-const corePlugin = (enabled) => ({
-  name: 'sr-core',
-  setup(b) {
-    b.onResolve({ filter: /^sr-core\/(model|fedlex|parser|refs)$/ }, (a) => {
-      const f = coreFile(a.path.split('/')[1]);
-      return { path: enabled && existsSync(f) ? f : empty };
-    });
-  },
-});
-const esb = (enabled) => build({
+// ------------------------------------------------------------ Oberfläche (src/app) mit Kernbibliothek (src/core)
+const bundle = await build({
   entryPoints: [p('src/app/main.js')],
   bundle: true, write: false, format: 'iife', target: ['chrome110', 'firefox115', 'safari16.4', 'edge110'],
   minify: !flag('--dev'), legalComments: 'none', charset: 'utf8',
-  plugins: [corePlugin(enabled)],
   external: ['html2canvas', 'dompurify', 'canvg', 'core-js'],
-  logLevel: enabled ? 'silent' : 'warning',
+  logLevel: 'warning',
 });
-let bundle;
-try { bundle = await esb(useCore); }
-catch (e) {
-  if (!useCore) throw e;
-  console.warn('src/core lässt sich nicht bündeln, Ersatzfunktionen der Oberfläche werden verwendet: ' + (e.message || e).split('\n')[0]);
-  useCore = false;
-  bundle = await esb(false);
-}
 const js = bundle.outputFiles[0].text;
 
 // ------------------------------------------------------------ CSS und Schriften (IBM Plex aus build-fonts.mjs; tokens → styles → styles-sr)
@@ -89,7 +61,7 @@ const relFile = p('release.config.json');
 const release = existsSync(relFile) ? readJson(relFile) : null;
 if (release && opt('--repo-url', null)) release.repoUrl = opt('--repo-url');
 const builtAt = opt('--built', null) ? new Date(opt('--built') + 'T12:00:00Z').toISOString() : new Date().toISOString();
-const meta = { built: builtAt, version, release, fixtures: useFix || !!lib.fixtures, library: libFile.replace(ROOT + '/', ''), generated: lib.generated || null, excluded: [...exclude], core: useCore };
+const meta = { built: builtAt, version, release, library: LIB, generated: lib.generated || null, excluded: [...exclude] };
 // Die Versionsprüfung ruft version.json von der Projektseite ab. Nur dieser Ursprung kommt zu Fedlex hinzu.
 if (release && args.includes('--no-update-check')) { delete release.siteUrl; delete release.manifest; }
 const siteOrigin = release && /^https:\/\/[\w-]+\.github\.io\/[\w.-]+\/$/.test(release.siteUrl || '') && release.manifest ? new URL(release.siteUrl).origin : null;
@@ -125,5 +97,5 @@ mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT + '.tmp', htmlOut);
 renameSync(OUT + '.tmp', OUT);
 const size = statSync(OUT).size;
-console.log(`${OUT.replace(ROOT + '/', '')}: ${(size / 1024 / 1024).toFixed(2)} MB | Daten: ${useFix ? 'Fixtures' : 'data/library.json'} (${order.join(', ')}) | Kern: ${useCore ? 'src/core' : 'Ersatzfunktionen'}`);
+console.log(`${OUT.replace(ROOT + '/', '')}: ${(size / 1024 / 1024).toFixed(2)} MB | Daten: ${LIB} (${order.join(', ')})`);
 if (size > 8 * 1024 * 1024) console.warn('WARNUNG: Datei grösser als 8 MB');

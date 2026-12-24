@@ -6,15 +6,13 @@
   "scripts": {
     "build": "node build.mjs",
     "site": "node scripts/build-site.mjs",
-    "build:fixtures": "node build.mjs --fixtures --out test/app/out/sr-navigator-fixtures.html",
-    "fixtures": "node test/app/fixtures/make-sr-fixtures.mjs",
     "test:core": "node --test test/core/*.test.mjs",
     "test:release": "node --test test/release/*.test.mjs",
     "check:fassungen": "node scripts/check-fassungen.mjs",
     "apply:fassungen": "node scripts/apply-fassungen.mjs",
     "test:app:unit": "node --test test/app/unit.test.mjs",
     "test:app": "node --test test/app/unit.test.mjs && npx playwright test -c test/app/playwright.config.mjs",
-    "test:app:record": "node test/app/record-fedlex.mjs"
+    "fixtures": "node test/fixtures/make-fedlex.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",

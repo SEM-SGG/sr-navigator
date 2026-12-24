@@ -2,7 +2,6 @@
 export default {
   app: {
     subtitle: 'Modifications des actes du Recueil systématique',
-    fixtures: 'Données de test: cette version contient des extraits de Fedlex, pas les actes complets.',
     loadFailed: 'L’application n’a pas pu charger les données: {msg}',
     unknownWork: 'L’acte {id} ne figure pas dans la bibliothèque.',
     openFailed: 'Impossible d’ouvrir l’acte: {msg}',
@@ -269,8 +268,8 @@ export default {
       ],
     },
     data: {
-      title: 'État des données par acte', built: 'Fichier créé le', basis: 'Base', fixtures: 'données de test (extraits de Fedlex)',
-      real: 'données tirées de Fedlex', core: 'Bibliothèque de base', coreYes: 'de src/core: {list}', coreNo: 'fonctions de remplacement de l’interface',
+      title: 'État des données par acte', built: 'Fichier créé le', basis: 'Base',
+      real: 'données tirées de Fedlex',
       notes: { one: '{n} remarque sur les données', other: '{n} remarques sur les données' },
     },
     col: { fetched: 'Téléchargé', versions: 'Versions', source: 'Provenance', stage: 'Version dès le', until: 'jusqu’au', acts: 'Actes modificateurs', gap: 'Sans texte avant', langs: 'Langues modifiées' },
@@ -291,13 +290,13 @@ export default {
       guideLink: 'Ouvrir le mode d’emploi',
     },
   },
-  notes: { unitsNoToc: '{n} unités sans entrée dans la structure: {list}', coreError: 'Échec d’une fonction de base ({msg}); fonction de remplacement utilisée.' },
+  notes: { unitsNoToc: '{n} unités sans entrée dans la structure: {list}' },
   refs: {
     title: 'Renvois', view: 'Affichage', net: 'Réseau', enlarge: 'Agrandir le réseau', netTitle: 'Réseau des renvois',
     list: { label: 'Liste', from: 'dans {cite}', to: 'vers {cite}', noneOut: 'Aucun renvoi sortant.', noneIn: 'Aucun renvoi vers cette disposition.' },
     scope: { label: 'Portée', article: 'article entier', annex: 'annexe entière', unit: 'unité entière' },
     stageNote: 'Version du {date}; renvois des autres actes de la bibliothèque tirés de leur version du même jour',
-    loading: 'Recherche des renvois …', noIndex: 'L’index des renvois manque dans cette version de l’outil.', error: 'Impossible de déterminer les renvois.', none: 'Aucun renvoi détecté.',
+    loading: 'Recherche des renvois …', error: 'Impossible de déterminer les renvois.', none: 'Aucun renvoi détecté.',
     in: 'Cité par', out: 'Renvoie à',
     nFund: { one: '{n} passage', other: '{n} passages' }, moreFund: { one: 'et {n} autre passage', other: 'et {n} autres passages' },
     missing: 'absent dans cette version', netAria: 'Réseau des renvois de {cite}',

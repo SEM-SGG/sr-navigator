@@ -3,7 +3,7 @@
 import { html } from 'htm/preact';
 import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { loadEmbedded, coreSource } from './data.js';
+import { loadEmbedded } from './data.js';
 import { useRoute, go, getState, normalizeHash } from './state.js';
 import { toastStore, basketStore, panelStore, libraryStore, initLibrary, loadPersisted, persistBasket, toast, openWork, cachedWork, hasWork } from './app.js';
 import { Icon, Seg } from './ui/common.js';
@@ -192,7 +192,6 @@ function App() {
   return html`<div class="app" data-ui=${ui}>
     <${Header} route=${route} data=${workData} />
     <${UpdateHint} />
-    ${(window.__srMeta || {}).fixtures ? html`<div class="fixture-bar" role="note">${t('app.fixtures')}</div>` : null}
     ${ready ? html`<${V} data=${view.sample ? data : workData} route=${route} key=${view.id + (route.w || '')} />` : html`<p class="loading" role="status">${loading ? t('common.loading') : ''}</p>`}
     <${Basket} />
     <${Toasts} />
@@ -208,7 +207,7 @@ async function boot() {
     initLibrary(emb);
     await loadPersisted();
     render(html`<${App} />`, root);
-    window.__sr = { ready: true, data: () => cachedWork(getState().w), open: openWork, i18n: { t, uiLang, keysOf }, core: coreSource, library: () => libraryStore.get() };
+    window.__sr = { ready: true, data: () => cachedWork(getState().w), open: openWork, i18n: { t, uiLang, keysOf }, library: () => libraryStore.get() };
     setTimeout(autoCheck, 0); // Versionsprüfung nach dem ersten Rendern, blockiert den Start nicht
   } catch (e) {
     console.error(e);

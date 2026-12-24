@@ -7,9 +7,8 @@ import { diffText, markAll } from '../lib/diff.js';
 import { safeInline } from '../lib/sanitize.js';
 import { cite } from '../lib/cite.js';
 import { fmtDate } from '../lib/format.js';
-import { changeLabel } from '../data.js';
+import { changeLabel, blockSig } from '../data.js';
 import { t, uiLang } from '../lib/i18n.js';
-import { blockSig } from '../fallback-model.js';
 import { go } from '../state.js';
 
 const uc = (data, unitId, key, abbr = true) => cite(data.unitMeta(unitId, uiLang()), key, uiLang(), abbr ? data.abbr(uiLang()) : null);

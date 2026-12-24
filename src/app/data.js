@@ -1,34 +1,15 @@
-// Adapter-Schicht zwischen Oberfläche und Kernbibliothek (SPEC §6).
-// Die Kernfunktionen kommen aus src/core/* (virtuelle Module "sr-core/*", im Build aufgelöst, sobald data/STATUS.md
-// die Funktionen meldet); fehlt eine Funktion, greifen die Ersatzimplementierungen aus fallback-model.js bzw.
-// fedlex-fallback.js. Die Oberfläche greift nur über diese Datei auf Daten und Kernfunktionen zu.
-import * as coreModel from 'sr-core/model';
-import * as coreFedlex from 'sr-core/fedlex';
-import * as coreRefs from 'sr-core/refs';
-import * as fb from './fallback-model.js';
-import * as fbf from './fedlex-fallback.js';
+// Adapter-Schicht zwischen Oberfläche und Kernbibliothek (SPEC §6). Die Oberfläche greift nur über diese Datei auf Daten
+// und auf die Kernfunktionen aus src/core zu.
+import { getVersion, blockHistory, changesOfStage, stageAt, unitActs, unitEvents } from '../core/model.js';
+import { searchWorks, fetchWorkMeta, loadWork, checkUpdates, updateWork } from '../core/fedlex.js';
+import { buildRefIndex, plainText, externalUrl } from '../core/refs.js';
 import { gunzipSync, strFromU8 } from 'fflate';
 import { fmtDate, todayIso, stripTags, fold, plain } from './lib/format.js';
 import { workAbbr } from './lib/cite.js';
 import { t, uiLang } from './lib/i18n.js';
 
-const fn = (mod, name) => (mod && typeof mod[name] === 'function' ? mod[name] : null);
-const MODEL_FNS = ['getVersion', 'blockHistory', 'changesOfStage', 'stageAt', 'unitActs', 'unitEvents'];
-const FEDLEX_FNS = ['searchWorks', 'fetchWorkMeta', 'loadWork', 'checkUpdates', 'updateWork'];
-export const core = {
-  ...Object.fromEntries(MODEL_FNS.map((n) => [n, fn(coreModel, n) || fb[n]])),
-  ...Object.fromEntries(FEDLEX_FNS.map((n) => [n, fn(coreFedlex, n) || fbf[n]])),
-};
-// Verweis-Index (SPEC §12.2): ausschliesslich aus src/core/refs.js; fehlt er, zeigt die Oberfläche einen Hinweis.
-const REFS_FNS = ['buildRefIndex', 'plainText', 'externalUrl'];
-export const refsCore = Object.fromEntries(REFS_FNS.map((n) => [n, fn(coreRefs, n)]));
-export const refsAvailable = () => !!refsCore.buildRefIndex;
-/** Welche Funktionen aus src/core stammen (für Info und Bericht). */
-export const coreSource = {
-  model: MODEL_FNS.map((n) => [n, !!fn(coreModel, n)]),
-  fedlex: FEDLEX_FNS.map((n) => [n, !!fn(coreFedlex, n)]),
-  refs: REFS_FNS.map((n) => [n, !!fn(coreRefs, n)]),
-};
+/** Abruf von Fedlex für die Ansichten «Bibliothek» und «Aktualisieren». */
+export const core = { searchWorks, fetchWorkMeta, loadWork, checkUpdates, updateWork };
 
 // Erlasse der Bibliothek für die Auflösung der Verweisziele (gesetzt von app.js, sobald alle Erlasse geöffnet sind).
 let refLibrary = { version: 0, works: [], datas: new Map(), order: [] };
@@ -48,7 +29,7 @@ export const refLibraryState = () => refLibrary;
  * Indizes der übrigen Erlasse der Bibliothek an ihrem Stand, der am selben Datum in Kraft ist (SPEC §12.3). Zwischengespeichert.
  */
 export function refsContext(data, lang, stageId) {
-  if (!refsAvailable() || !data || !stageId) return null;
+  if (!data || !stageId) return null;
   return data.memo(`rc|${lang}|${stageId}|${refLibrary.version}`, () => {
     const lib = refLibrary;
     const date = data.stageDate(stageId);
@@ -127,6 +108,8 @@ export function summarize(b) {
 const norm = (x) => String(x || '').replace(/\s+/g, ' ').trim();
 /** Gleicher Wortlaut (Text, Gliederungszeichen, Tabelle), unabhängig von Herkunft und Fussnoten */
 export const sameText = (a, b) => norm(a.t) === norm(b.t) && norm(a.l) === norm(b.l) && norm(a.html) === norm(b.html);
+/** Vergleichssignatur eines Blocks: Wortlaut, Gliederungszeichen und Tabelle (ohne Fussnoten und Herkunft). */
+export const blockSig = (b) => (b ? `${b.l || ''}\u0001${b.t || ''}\u0001${b.html || ''}\u0001${b.src || ''}` : null);
 
 // ---------------------------------------------------------------- Datenobjekt je Erlass
 export class Data {
@@ -168,13 +151,6 @@ export class Data {
     this._cache.set(key, v);
     return v;
   }
-  call(name, args, fallback) {
-    try { return core[name](this.ds, ...args); } catch (e) { this.coreError(name, e); return fallback ? fallback(this.ds, ...args) : null; }
-  }
-  coreError(name, e) {
-    const msg = `${name}: ${e && e.message}`;
-    if (!this.notes.some((n) => n.v && n.v.msg === msg)) { this.notes.push({ k: 'notes.coreError', v: { msg } }); console.warn('Kernfunktion fehlgeschlagen', msg); }
-  }
 
   // -------------------------------------------------- Erlass
   abbr(l = uiLang()) { return workAbbr(this.work.abbr, this.work.sr, l); }
@@ -198,7 +174,7 @@ export class Data {
   prevStage(id) { const i = this.stageIndex(id); return i > 0 ? this.stages[i - 1] : null; }
   nextStage(id) { const i = this.stageIndex(id); return i >= 0 && i < this.stages.length - 1 ? this.stages[i + 1] : null; }
   stageDate(id) { const s = this.stage(id); return s ? s.date : null; }
-  stageAt(iso) { return this.memo('sa|' + iso, () => this.call('stageAt', [iso], fb.stageAt)); }
+  stageAt(iso) { return this.memo('sa|' + iso, () => stageAt(this.ds, iso)); }
   isFuture(id) { const s = this.stage(id); return !!s && s.date > this.today; }
   /** in Kraft | früher | beschlossen, noch nicht in Kraft */
   stageStatus(id) {
@@ -287,7 +263,7 @@ export class Data {
   }
   version(unitId, lang, stageId) {
     return this.memo(`v|${unitId}|${lang}|${stageId}`, () => {
-      const v = this.call('getVersion', [unitId, lang, stageId], fb.getVersion);
+      const v = getVersion(this.ds, unitId, lang, stageId);
       return v && v.missing ? null : v; // missing: Einheit in dieser Fassung nicht vorhanden (Kernbibliothek)
     });
   }
@@ -299,8 +275,8 @@ export class Data {
       return [...list].sort((a, b) => this.stageIndex(a.stage) - this.stageIndex(b.stage));
     });
   }
-  unitActs(unitId, lang = this.langs[0]) { return this.memo(`ua|${unitId}|${lang}`, () => this.call('unitActs', [unitId, lang], fb.unitActs) || []); }
-  unitEvents(unitId) { return this.memo(`ue|${unitId}`, () => this.call('unitEvents', [unitId], fb.unitEvents) || []); }
+  unitActs(unitId, lang = this.langs[0]) { return this.memo(`ua|${unitId}|${lang}`, () => unitActs(this.ds, unitId, lang)); }
+  unitEvents(unitId) { return this.memo(`ue|${unitId}`, () => unitEvents(this.ds, unitId)); }
   // «Geändert» heisst: Wortlaut oder Titel geändert (changesOfStage bzw. blockHistory), nie das blosse Vorhandensein einer
   // Version an einem Stand. Fedlex passt Fussnoten redaktionell an; solche Versionen zählen nicht als Änderung.
   /** Einheiten mit geändertem Wortlaut in einem Stand */
@@ -319,7 +295,7 @@ export class Data {
   }
   history(unitId, lang, key) {
     return this.memo(`h|${unitId}|${lang}|${key}`, () => {
-      const h = this.call('blockHistory', [unitId, lang, key], fb.blockHistory) || [];
+      const h = blockHistory(this.ds, unitId, lang, key);
       // Kein Schritt ohne Änderung des Wortlauts (z. B. nur Herkunft oder Fussnote neu zugeordnet)
       const out = [];
       for (const x of h) {
@@ -332,7 +308,7 @@ export class Data {
   }
   changes(stageId, lang) {
     return this.memo(`c|${stageId}|${lang}`, () => {
-      const list = this.call('changesOfStage', [stageId, lang], fb.changesOfStage) || [];
+      const list = changesOfStage(this.ds, stageId, lang);
       const prev = this.prevStage(stageId);
       if (!prev) return list;
       // Nur Änderungen des Wortlauts: gleiche Blöcke (Herkunft oder Fussnote neu) fallen weg
@@ -378,14 +354,14 @@ export class Data {
   citeUnit(unitId, l) { return this.unitMeta(unitId, l); }
 
   // -------------------------------------------------- Verweise (SPEC §12.2, §12.3)
-  /** Verweis-Index am Stand (zwischengespeichert; null ohne src/core/refs.js). Rechenzeit in this.refTimes. */
+  /** Verweis-Index am Stand (zwischengespeichert; null, wenn er sich nicht berechnen lässt; die Oberfläche meldet dann einen Fehler). Rechenzeit in this.refTimes. */
   refIndex(lang, stageId) {
-    if (!refsAvailable() || !stageId) return null;
+    if (!stageId) return null;
     return this.memo(`ri|${lang}|${stageId}|${refLibrary.version}`, () => {
       const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
       let ix = null;
-      try { ix = refsCore.buildRefIndex(this.ds, lang, stageId, { works: refLibrary.works }); }
-      catch (e) { this.coreError('buildRefIndex', e); ix = null; }
+      try { ix = buildRefIndex(this.ds, lang, stageId, { works: refLibrary.works }); }
+      catch (e) { console.error('Verweis-Index', this.id, lang, stageId, e); }
       const dt = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0;
       (this.refTimes || (this.refTimes = [])).push({ lang, stage: stageId, ms: Math.round(dt), refs: ix ? ix.refs.length : 0 });
       return ix;
@@ -396,13 +372,13 @@ export class Data {
     const v = this.version(unitId, lang, stageId);
     const b = v && (v.blocks || []).find((x) => x.k === key);
     if (!b) return '';
-    return refsCore.plainText ? refsCore.plainText(b.t || '') : plain(b.t || '');
+    return plainText(b.t || '');
   }
   /** Link nach aussen (Fedlex, EUR-Lex) eines Ziels, sonst null. */
   refUrl(to, lang) {
-    if (!refsCore.externalUrl || !to) return null;
+    if (!to) return null;
     try {
-      const u = refsCore.externalUrl(to, lang);
+      const u = externalUrl(to, lang);
       return typeof u === 'string' && /^https:\/\/(www\.fedlex\.admin\.ch|fedlex\.data\.admin\.ch|eur-lex\.europa\.eu)\//.test(u) ? u : null;
     } catch { return null; }
   }
