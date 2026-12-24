@@ -132,13 +132,26 @@ Hintergrund: Während der Erprobung zeigt die Kopfzeile neben dem Produktnamen d
 Prüfe die Sicherheitsmeldung zum Paket … im Repository SEM-SGG/sr-navigator. Halte dich an AGENTS.md, Ablauf «Sicherheitsmeldung zu einem Paket».
 ```
 
-Hintergrund: GitHub meldet bekannte Lücken in npm-Paketen, sobald die Einstellung **Dependabot alerts** eingeschaltet ist (`MAINTAINING.md`, Abschnitt «Sicherheitsmeldungen»). Pull Requests von Dependabot erhält das Repository nicht: Es gibt keine `.github/dependabot.yml`, und die automatischen Sicherheitsupdates sind ausgeschaltet. Richte beides nicht ein.
+Hintergrund: GitHub meldet bekannte Lücken in npm-Paketen, sobald die Einstellung **Dependabot alerts** eingeschaltet ist (`MAINTAINING.md`, Abschnitt «Sicherheitsmeldungen»). Korrekturen für npm-Pakete schlägt Dependabot nicht selbst vor: `.github/dependabot.yml` nennt nur die GitHub Actions, und die automatischen Sicherheitsupdates sind ausgeschaltet. Ein Update kann die gebaute Datei verändern. Lass beides so.
 
 1. Lege einen Zweig ab `origin/main` an und führe `npm ci` und `npm audit` aus. `npm ls <paket>` zeigt, wer das Paket verwendet.
 2. Stelle fest, ob das Paket in `dist/sr-navigator.html` steckt: Laufzeitpakete stehen in `package.json` unter `dependencies`, Werkzeuge für Bau und Tests unter `devDependencies`. `build.mjs` schliesst `html2canvas`, `dompurify`, `canvg` und `core-js` aus der Datei aus.
 3. Behebe die Lücke mit `npm audit fix`, nie mit `--force`. Gibt es keine Korrektur ohne `--force`, änderst du nichts und antwortest der Fachperson, was das Paket tut, woher seine Eingaben kommen und ob Nutzende betroffen sind.
 4. Ändert sich ein Laufzeitpaket, verlangt `scripts/check-version.mjs` eine neue Version, eine Patch-Stufe höher.
 5. Führe die Prüfbefehle aus und eröffne den Pull Request.
+
+### Pull Request von Dependabot bearbeiten
+
+```
+Bearbeite den Pull Request von Dependabot #… im Repository SEM-SGG/sr-navigator. Halte dich an AGENTS.md, Ablauf «Pull Request von Dependabot bearbeiten».
+```
+
+Hintergrund: Dependabot sucht einmal im Monat neue Versionen der GitHub Actions und schlägt sie in einem gemeinsamen Pull Request vor (`.github/dependabot.yml`). Die Workflows nennen nur die Hauptversion, zum Beispiel `@v7`. Ein Pull Request enthält deshalb immer neue Hauptversionen, und diese können Eingaben ändern. Die Fachperson führt einen grünen Pull Request selbst zusammen. Diesen Auftrag gibt sie, wenn ein Lauf rot ist oder sie unsicher ist.
+
+1. Lies den Pull Request und die Versionshinweise der aktualisierten Actions (Links im Text von Dependabot). Achte auf geänderte Eingaben, entfallene Optionen und eine neue Mindestversion von Node.js. Vergleiche sie mit den Eingaben in `.github/workflows/`.
+2. Ist alles grün und unbedenklich, änderst du nichts. Antworte der Fachperson, dass sie den Pull Request zusammenführen kann, mit einem Satz zum Inhalt.
+3. Braucht das Update eine Anpassung, lege einen Zweig ab `origin/main` an, übernimm die Versionen aus dem Pull Request, passe die Workflows an und eröffne einen eigenen Pull Request. Pushe nicht auf den Zweig von Dependabot. Schreibe: «Ersetzt #…; nach dem Zusammenführen #… mit **Close pull request** schliessen.» Ist der Pull Request von Dependabot schon zusammengeführt und danach «Release» oder «Fassungen» rot, gehst du gleich vor: Lies das Protokoll des roten Laufs und passe die Workflows auf deinem Zweig an.
+4. «CI» verwendet nur `checkout`, `setup-node` und `upload-artifact`. Die Actions für die Projektseite laufen erst in «Release», jene für den Zwischenspeicher erst in «Fassungen». Schreibe deshalb unter «Von der prüfenden Person zu kontrollieren», dass sie nach dem Zusammenführen «Release» von Hand startet (`MAINTAINING.md`, Abschnitt «Pull Requests von Dependabot», Schritt 3).
 
 ## Beschreibung des Pull Requests
 

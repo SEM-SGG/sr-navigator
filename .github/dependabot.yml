@@ -1,0 +1,18 @@
+# Hält die Versionen der GitHub Actions aktuell: höchstens einmal im Monat ein Pull Request mit allen Updates zusammen
+# (Gruppe). Die Fachperson führt ihn zusammen, wenn alle Prüfungen grün sind (MAINTAINING.md, «Pull Requests von
+# Dependabot»). Die Workflows nennen nur die Hauptversion (zum Beispiel @v7); ein Pull Request entsteht deshalb erst bei
+# einer neuen Hauptversion.
+# npm-Pakete bewusst nicht automatisch: Ein Update kann die gebaute Datei verändern und soll gezielt mit allen Tests
+# erfolgen (AGENTS.md, «Sicherheitsmeldung zu einem Paket»).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns:
+          - '*'
+    commit-message:
+      prefix: 'GitHub Actions'

@@ -707,3 +707,13 @@ Ziel: Ein Fehler im Kern fällt im Pull Request auf und nicht erst am Montag im 
 - **Workflows:** Alle Actions laufen mit Node.js 24, in denselben Hauptversionen wie im SGK-Navigator.
 - **Sicherheitsmeldungen:** GitHub meldet Lücken über «Dependabot alerts» (Einstellung des Repositorys). Pull Requests von
   Dependabot gibt es nicht. Ablauf in `AGENTS.md` und `MAINTAINING.md`.
+
+## 20 Monatliche Updates der GitHub Actions (Auftrag vom 24. Dezember 2026)
+
+- **Dependabot für die Workflows:** `.github/dependabot.yml` schlägt höchstens einmal im Monat neue Hauptversionen der GitHub
+  Actions in einem gemeinsamen Pull Request vor, gleich wie im SGK-Navigator. Das ersetzt den Satz in §19, wonach es keine
+  Pull Requests von Dependabot gibt.
+- **Nicht für npm:** Ein Update eines Pakets kann die gebaute Datei verändern und verlangt dann eine neue Version. Pakete
+  aktualisiert weiterhin ein Agent auf Auftrag, mit allen Tests. «Dependabot security updates» bleibt ausgeschaltet.
+- **Prüfung nach dem Zusammenführen:** «CI» verwendet nur drei der acht Actions, und ein Update löst «Release» nicht aus. Die
+  Fachperson startet «Release» deshalb einmal von Hand. Der Lauf stellt nur die Projektseite neu bereit.
