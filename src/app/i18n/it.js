@@ -2,7 +2,6 @@
 export default {
   app: {
     subtitle: 'Modifiche degli atti della Raccolta sistematica',
-    fixtures: 'Dati di prova: questa versione contiene estratti di Fedlex, non gli atti completi.',
     loadFailed: 'L’applicazione non ha potuto caricare i dati: {msg}',
     unknownWork: 'L’atto {id} non è nella biblioteca.',
     openFailed: 'Impossibile aprire l’atto: {msg}',
@@ -269,8 +268,8 @@ export default {
       ],
     },
     data: {
-      title: 'Stato dei dati per atto', built: 'File creato il', basis: 'Base', fixtures: 'dati di prova (estratti di Fedlex)',
-      real: 'dati tratti da Fedlex', core: 'Libreria di base', coreYes: 'da src/core: {list}', coreNo: 'funzioni sostitutive dell’interfaccia',
+      title: 'Stato dei dati per atto', built: 'File creato il', basis: 'Base',
+      real: 'dati tratti da Fedlex',
       notes: { one: '{n} osservazione sui dati', other: '{n} osservazioni sui dati' },
     },
     col: { fetched: 'Scaricato', versions: 'Versioni', source: 'Provenienza', stage: 'Versione dal', until: 'fino al', acts: 'Atti modificatori', gap: 'Senza testo prima', langs: 'Lingue modificate' },
@@ -291,13 +290,13 @@ export default {
       guideLink: 'Aprire le istruzioni',
     },
   },
-  notes: { unitsNoToc: '{n} unità senza voce nella struttura: {list}', coreError: 'Funzione di base non riuscita ({msg}); usata la funzione sostitutiva.' },
+  notes: { unitsNoToc: '{n} unità senza voce nella struttura: {list}' },
   refs: {
     title: 'Rinvii', view: 'Visualizzazione', net: 'Rete', enlarge: 'Ingrandire la rete', netTitle: 'Rete dei rinvii',
     list: { label: 'Elenco', from: 'in {cite}', to: 'a {cite}', noneOut: 'Nessun rinvio in uscita.', noneIn: 'Nessun rinvio a questa disposizione.' },
     scope: { label: 'Portata', article: 'intero articolo', annex: 'intero allegato', unit: 'intera unità' },
     stageNote: 'Versione del {date}; rinvii degli altri atti della biblioteca tratti dalla loro versione dello stesso giorno',
-    loading: 'Ricerca dei rinvii …', noIndex: 'L’indice dei rinvii manca in questa versione dello strumento.', error: 'Impossibile determinare i rinvii.', none: 'Nessun rinvio rilevato.',
+    loading: 'Ricerca dei rinvii …', error: 'Impossibile determinare i rinvii.', none: 'Nessun rinvio rilevato.',
     in: 'Citato da', out: 'Rinvia a',
     nFund: { one: '{n} passo', other: '{n} passi' }, moreFund: { one: 'e {n} altro passo', other: 'e altri {n} passi' },
     missing: 'assente in questa versione', netAria: 'Rete dei rinvii di {cite}',

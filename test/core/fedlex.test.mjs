@@ -7,12 +7,20 @@ import { buildFromRaw, fetchedDate } from '../../scripts/build-data.mjs';
 import { rawFetch } from '../../scripts/lib/rawfetch.mjs';
 import { tokenize, sourceText, stripHtml } from '../../scripts/lib/wordcheck.mjs';
 import { getVersion, tocAt } from '../../src/core/model.js';
-import { existsSync as existsSyncRaw } from 'node:fs';
-// Tests mit Rohdaten laufen nur, wenn der Ordner raw/ vorliegt (node scripts/fetch-raw.mjs, node scripts/fetch-meta.mjs).
-const RAW_OK = existsSyncRaw(new URL('../../raw/cc-2021-734/fedlex/', import.meta.url));
-const RAW_SKIP = 'Ordner raw/ fehlt';
+import { FIXTURES, SOURCES, rohtext } from './rohdaten.mjs';
 
 const NET = process.env.SR_NO_NET !== '1';
+
+/** Wörter eines Stands in der Reihenfolge der Gliederung, zum Vergleich mit dem Quelltext (ohne Fussnoten). */
+function wortfolge(b, stage, lang) {
+  const seq = [];
+  for (const e of tocAt(b, stage, lang)) {
+    if (!e.unit) { seq.push(e.label, e.text, e.sub || ''); continue; }
+    const v = getVersion(b, e.id, lang, stage);
+    seq.push(v.label, v.title, ...v.blocks.flatMap((x) => [x.l, x.t]));
+  }
+  return tokenize(seq.map(stripHtml).join(' '));
+}
 
 test('SPARQL-Literale werden maskiert', () => {
   assert.equal(sparqlString('a"b'), '"a\\"b"');
@@ -52,42 +60,51 @@ test('Impact-Ziele werden auf Einheiten abgebildet, Einträge je Sprache zusamme
   assert.deepEqual(old.label, { de: 'AS 2006 4745', fr: 'RO 2006 4745' });
 });
 
-test('loadWork mit fetch aus raw/ ergibt dasselbe Bundle wie der Build (EESV)', { skip: !RAW_OK && RAW_SKIP }, async () => {
-  const stats = { sparql: 0, files: 0 }, missing = [];
-  const progress = [];
-  const b = await loadWork('cc-2021-734', { fetch: rawFetch('cc-2021-734', { stats, missing }), DOMParser, today: fetchedDate('cc-2021-734'), onProgress: (p) => progress.push(p) });
-  const { bundle } = await buildFromRaw('cc-2021-734');
-  assert.deepEqual(missing, []);
-  const files = bundle.stages.length * bundle.langs.length; // je Stand eine Datei je Sprache; folgt neuen Fassungen in raw/
-  assert.equal(stats.files, files);
-  assert.deepEqual(JSON.parse(JSON.stringify(b)), JSON.parse(JSON.stringify(bundle)));
-  assert.ok(progress.some((p) => p.phase === 'download' && p.done === files));
-  assert.ok(progress.some((p) => p.phase === 'parse'));
-});
+for (const { name, root } of SOURCES) {
+  test(`loadWork ergibt dasselbe Bundle wie der Build (EESV, ${name})`, async () => {
+    const stats = { sparql: 0, files: 0 }, missing = [];
+    const progress = [];
+    const b = await loadWork('cc-2021-734', { fetch: rawFetch('cc-2021-734', { stats, missing, root }), DOMParser, today: fetchedDate('cc-2021-734', root), onProgress: (p) => progress.push(p) });
+    const { bundle } = await buildFromRaw('cc-2021-734', { root });
+    assert.deepEqual(missing, []);
+    const files = bundle.stages.length * bundle.langs.length; // je Stand eine Datei je Sprache; folgt neuen Fassungen
+    assert.equal(stats.files, files);
+    assert.deepEqual(JSON.parse(JSON.stringify(b)), JSON.parse(JSON.stringify(bundle)));
+    assert.ok(progress.some((p) => p.phase === 'download' && p.done === files));
+    assert.ok(progress.some((p) => p.phase === 'parse'));
+  });
 
-test('loadWork: Abbruch über signal und Fehler je Datei mit URL', { skip: !RAW_OK && RAW_SKIP }, async () => {
-  const ac = new AbortController();
-  const inner = rawFetch('cc-2021-734');
-  let n = 0;
-  const f = async (url, init) => { if (url !== ENDPOINT && ++n === 2) ac.abort(); return inner(url, init); };
-  await assert.rejects(loadWork('cc-2021-734', { fetch: f, DOMParser, signal: ac.signal, concurrency: 1 }), (e) => e.name === 'AbortError');
-  const broken = async (url, init) => (url !== ENDPOINT && url.includes('20230901/fr') ? { ok: false, status: 404, text: async () => '' } : inner(url, init));
-  await assert.rejects(loadWork('cc-2021-734', { fetch: broken, DOMParser }), (e) => e.code === 'download' && e.errors.length === 1 && e.errors[0].url.includes('20230901/fr'));
-});
+  test(`loadWork: Abbruch über signal und Fehler je Datei mit URL (EESV, ${name})`, async () => {
+    const ac = new AbortController();
+    const inner = rawFetch('cc-2021-734', { root });
+    let n = 0;
+    const f = async (url, init) => { if (url !== ENDPOINT && ++n === 2) ac.abort(); return inner(url, init); };
+    await assert.rejects(loadWork('cc-2021-734', { fetch: f, DOMParser, signal: ac.signal, concurrency: 1 }), (e) => e.name === 'AbortError');
+    const broken = async (url, init) => (url !== ENDPOINT && url.includes('20230901/fr') ? { ok: false, status: 404, text: async () => '' } : inner(url, init));
+    await assert.rejects(loadWork('cc-2021-734', { fetch: broken, DOMParser }), (e) => e.code === 'download' && e.errors.length === 1 && e.errors[0].url.includes('20230901/fr'));
+  });
 
-test('checkUpdates und updateWork ohne neue Fassung ändern nichts', { skip: !RAW_OK && RAW_SKIP }, async () => {
-  const { bundle } = await buildFromRaw('cc-2021-734');
-  const fetch = rawFetch('cc-2021-734');
-  const chk = await checkUpdates(bundle, { fetch });
-  assert.deepEqual(chk.newVersions, []);
-  assert.deepEqual(chk.changedFiles, []);
-  const up = await updateWork(bundle, { fetch, DOMParser });
-  assert.deepEqual(up.added, []);
-  assert.deepEqual(up.replaced, []);
-  // eine fehlende Fassung wird erkannt
-  const older = { ...bundle, timeline: bundle.timeline.slice(0, -1), stages: bundle.stages.slice(0, -1) };
-  const chk2 = await checkUpdates(older, { fetch });
-  assert.deepEqual(chk2.newVersions.map((v) => v.date), [bundle.timeline[bundle.timeline.length - 1].date]);
+  test(`checkUpdates und updateWork ohne neue Fassung ändern nichts (EESV, ${name})`, async () => {
+    const { bundle } = await buildFromRaw('cc-2021-734', { root });
+    const fetch = rawFetch('cc-2021-734', { root });
+    const chk = await checkUpdates(bundle, { fetch });
+    assert.deepEqual(chk.newVersions, []);
+    assert.deepEqual(chk.changedFiles, []);
+    const up = await updateWork(bundle, { fetch, DOMParser });
+    assert.deepEqual(up.added, []);
+    assert.deepEqual(up.replaced, []);
+    // eine fehlende Fassung wird erkannt
+    const older = { ...bundle, timeline: bundle.timeline.slice(0, -1), stages: bundle.stages.slice(0, -1) };
+    const chk2 = await checkUpdates(older, { fetch });
+    assert.deepEqual(chk2.newVersions.map((v) => v.date), [bundle.timeline[bundle.timeline.length - 1].date]);
+  });
+}
+
+test('Wortlaut: jede Fassung der EESV Wort für Wort wie in der Datei von Fedlex (Testdaten, DE, FR, IT)', async () => {
+  const { bundle } = await buildFromRaw('cc-2021-734', { root: FIXTURES });
+  for (const { id } of bundle.stages) for (const lang of bundle.langs) {
+    assert.deepEqual(wortfolge(bundle, id, lang), tokenize(sourceText(rohtext('cc-2021-734', `${id}_${lang}`)).text), `${id} ${lang}`);
+  }
 });
 
 test('Echter Abruf gegen Fedlex: Suche und loadWork (GebV-AIG, SR 142.209)', { skip: !NET && 'SR_NO_NET=1', timeout: 120000 }, async () => {
@@ -100,14 +117,7 @@ test('Echter Abruf gegen Fedlex: Suche und loadWork (GebV-AIG, SR 142.209)', { s
   assert.ok(b.stages.length >= 1);
   const st = b.stages[b.stages.length - 1];
   const xml = await (await fetch(st.source.url.de)).text();
-  const src = tokenize(sourceText(xml).text);
-  const seq = [];
-  for (const e of tocAt(b, st.id, 'de')) {
-    if (!e.unit) { seq.push(e.label, e.text, e.sub || ''); continue; }
-    const v = getVersion(b, e.id, 'de', st.id);
-    seq.push(v.label, v.title, ...v.blocks.flatMap((x) => [x.l, x.t]));
-  }
-  assert.deepEqual(tokenize(seq.map(stripHtml).join(' ')), src, 'Wortlaut des echt geladenen Stands');
+  assert.deepEqual(wortfolge(b, st.id, 'de'), tokenize(sourceText(xml).text), 'Wortlaut des echt geladenen Stands');
   const amb = await searchWorks('142.204', { fetch });
   assert.equal(amb[0].status, 'inForce');
   assert.ok(amb.some((h) => h.status === 'repealed'));

@@ -1,5 +1,6 @@
 // fetch-Ersatz, der aus raw/ antwortet (für Build und Tests). SPARQL-Antworten liegen in raw/<id>/fedlex/<hash>.json
 // (erzeugt von scripts/fetch-meta.mjs), Volltexte in raw/<id>/<JJJJMMTT>_<lang>.xml. raw/ ist nur Daten.
+// Option root: anderer Ordner mit demselben Aufbau (Testdaten in test/fixtures/fedlex/).
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,8 +18,8 @@ function response(status, text, type) {
 }
 
 // Antworten aus raw/; stats zählt Zugriffe; missing sammelt fehlende Antworten
-export function rawFetch(workId, { stats = { sparql: 0, files: 0 }, missing = [] } = {}) {
-  const dir = join(RAW, workId);
+export function rawFetch(workId, { stats = { sparql: 0, files: 0 }, missing = [], root = RAW } = {}) {
+  const dir = join(root, workId);
   return async (url, init) => {
     if (url === ENDPOINT) {
       stats.sparql++;
@@ -40,8 +41,8 @@ export function rawFetch(workId, { stats = { sparql: 0, files: 0 }, missing = []
 }
 
 // Echter fetch, der jede SPARQL-Antwort nach raw/<id>/fedlex/ schreibt
-export function recordingFetch(workId, realFetch = globalThis.fetch) {
-  const dir = join(RAW, workId, 'fedlex');
+export function recordingFetch(workId, { root = RAW, fetch: realFetch = globalThis.fetch } = {}) {
+  const dir = join(root, workId, 'fedlex');
   mkdirSync(dir, { recursive: true });
   return async (url, init) => {
     const r = await realFetch(url, init);

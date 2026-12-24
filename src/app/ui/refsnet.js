@@ -226,7 +226,6 @@ export function RefsPanel({ data, unitId, k, lang, stageId }) {
     <p class="rn-stage">${t('refs.stageNote', { date: fmtDate(data.stageDate(stageId)) })}</p>
     <div ref=${boxRef} class="rn-box">
       ${st.status === 'loading' ? html`<p class="muted rn-loading" role="status">${t('refs.loading')}</p>`
-        : st.status === 'none' ? html`<${Notice} kind="info">${t('refs.noIndex')}</${Notice}>`
         : st.status === 'error' ? html`<${Notice} kind="error">${t('refs.error')}</${Notice}>`
         : html`
           ${graph.stats.refs === 0 ? html`<p class="muted rn-empty">${t('refs.none')}</p>`

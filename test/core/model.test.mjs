@@ -5,10 +5,7 @@ import { DOMParser } from 'linkedom';
 import { buildBundle, getVersion, blockHistory, changesOfStage, stageAt, unitActs, unitEvents, tocAt } from '../../src/core/model.js';
 import { buildFromRaw } from '../../scripts/build-data.mjs';
 import { AKN, FN, META, versionsOf } from './helpers.mjs';
-import { existsSync as existsSyncRaw } from 'node:fs';
-// Tests mit Rohdaten laufen nur, wenn der Ordner raw/ vorliegt (node scripts/fetch-raw.mjs, node scripts/fetch-meta.mjs).
-const RAW_OK = existsSyncRaw(new URL('../../raw/cc-2021-734/fedlex/', import.meta.url));
-const RAW_SKIP = 'Ordner raw/ fehlt';
+import { SOURCES, RAW_OK, RAW_SKIP } from './rohdaten.mjs';
 
 const build = (files, impacts = []) => buildBundle({
   meta: META, versions: versionsOf(Object.keys(files)), impacts, pending: [], actsMeta: {},
@@ -102,12 +99,12 @@ test('Sammelartikel («Art. 111g und 111h») verschwindet: Version missing mit s
   assert.deepEqual(tocAt(ds, '20220101', 'de').filter((e) => e.unit).map((e) => e.id), ['preamble', 'art_1', 'art_5_g_5_h']);
 });
 
-test('EESV aus raw/: Abfragen auf dem echten Bundle', { skip: !RAW_OK && RAW_SKIP }, async () => {
-  const { bundle: ds } = await buildFromRaw('cc-2021-734');
+for (const { name, root } of SOURCES) test(`EESV: Abfragen auf dem echten Bundle (${name})`, async () => {
+  const { bundle: ds } = await buildFromRaw('cc-2021-734', { root });
   assert.equal(ds.schema, 2);
   assert.equal(ds.work.sr, '142.206');
   assert.equal(ds.work.base, 'oc/2021/734');
-  // Spätere Fassungen in raw/ kommen hinzu; die ersten sechs Stände bleiben.
+  // Spätere Fassungen kommen hinzu; die ersten sechs Stände bleiben.
   assert.ok(ds.timeline.length >= 6);
   assert.deepEqual(ds.stages.map((s) => s.id).slice(0, 6), ['20220501', '20230901', '20230913', '20240101', '20260612', '20261001']);
   assert.equal(stageAt(ds, '2026-09-30'), '20260612');

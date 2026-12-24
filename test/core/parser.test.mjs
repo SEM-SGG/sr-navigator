@@ -1,16 +1,11 @@
 // Tests für src/core/parser.js (node --test test/core/)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { DOMParser } from 'linkedom';
 import { parseFedlex, segKey, parseInForce, idFromNum, tidy } from '../../src/core/parser.js';
 import { AKN, FN } from './helpers.mjs';
-import { existsSync as existsSyncRaw } from 'node:fs';
-// Tests mit Rohdaten laufen nur, wenn der Ordner raw/ vorliegt (node scripts/fetch-raw.mjs, node scripts/fetch-meta.mjs).
-const RAW_OK = existsSyncRaw(new URL('../../raw/cc-2021-734/fedlex/', import.meta.url));
-const RAW_SKIP = 'Ordner raw/ fehlt';
+import { rohtext } from './rohdaten.mjs';
 
-const RAW = new URL('../../raw/', import.meta.url);
 const parse = (x) => parseFedlex(x, { DOMParser });
 
 test('Schlüssel aus eId-Segmenten (SPEC §5.1)', () => {
@@ -98,8 +93,8 @@ test('Doppelter eId wird eindeutig gemacht und gemeldet, Text bleibt', () => {
   assert.ok(r.notes.some((n) => n.code === 'dup-key'));
 });
 
-test('EESV 20261001: Einheiten, Anhänge, Präambel, Fussnoten', { skip: !RAW_OK && RAW_SKIP }, () => {
-  const r = parse(readFileSync(new URL('cc-2021-734/20261001_de.xml', RAW), 'utf8'));
+test('EESV 20261001: Einheiten, Anhänge, Präambel, Fussnoten', () => {
+  const r = parse(rohtext('cc-2021-734', '20261001_de'));
   assert.equal(r.sr, '142.206');
   assert.equal(r.date, '2026-10-01');
   assert.equal(r.lang, 'de');
@@ -115,8 +110,8 @@ test('EESV 20261001: Einheiten, Anhänge, Präambel, Fussnoten', { skip: !RAW_OK
   assert.ok(!/<(?!\/?(i|b|sup|sub)>|br>)/.test(allT), 'nur erlaubte Tags');
 });
 
-test('AsylG IT 2021: als Anhang ausgezeichnete Kapitelköpfe werden als Gliederung gelesen, Artikel bleiben', { skip: !RAW_OK && RAW_SKIP }, () => {
-  const r = parse(readFileSync(new URL('cc-1999-358/20210101_it.xml', RAW), 'utf8'));
+test('AsylG IT 2021: als Anhang ausgezeichnete Kapitelköpfe werden als Gliederung gelesen, Artikel bleiben', () => {
+  const r = parse(rohtext('cc-1999-358', '20210101_it'));
   assert.ok(r.notes.some((n) => n.code === 'pseudo-annex'));
   assert.ok(r.units.some((u) => u.id === 'art_102_e_bis'));
   assert.ok(r.units.some((u) => u.id === 'art_123'));

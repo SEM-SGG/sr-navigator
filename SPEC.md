@@ -280,10 +280,9 @@ Kopfzeile ohne Bundeslogo und Amtsname, Verbindlichkeitshinweis).
     (bereinigen oder Tags entfernen; Test über alle Einheiten); schnell bei 250 Einheiten mal 25 Ständen mal 3 Sprachen
     (Diff lazy, Listen virtualisieren oder einklappen, wo nötig).
 
-Daten in der Oberfläche: Solange `data/library.json` fehlt, baut `build.mjs` mit Fixtures im Schema §5 unter
-`test/app/fixtures/` (aus `raw/` mit einem kleinen eigenen Skript abgeleitet oder von Hand; klein halten). Zugriff nur
-über eine Adapter-Schicht (`src/app/data.js`), die `src/core` nutzt, sobald dort die Funktionen aus §6 existieren
-(`data/STATUS.md` lesen). CSP im Build: `connect-src https://fedlex.data.admin.ch`.
+Daten in der Oberfläche: Zugriff nur über eine Adapter-Schicht (`src/app/data.js`), die `src/core` direkt einbindet.
+Fehlt `data/library.json` oder eine Funktion aus §6, bricht `build.mjs` ab (§19).
+CSP im Build: `connect-src https://fedlex.data.admin.ch`.
 
 ## 8 Prüfungen (Pflicht, mit Zahlen)
 
@@ -686,3 +685,25 @@ Abschnitt ersetzt §13 bis §17, wo sie die Version in `package.json` nennen.
   die Version nachzusetzen. Der automatische Einbau ändert `package.json`, `package-lock.json` und die Dokumentation nicht mehr.
 - **Tests:** `test/release/version.test.mjs`, `dokumentation.test.mjs`, `dokumentation-daten.test.mjs`,
   `apply-fassungen.test.mjs` (Schritt «Version und Changelog» mit Attrappen für Abruf und Bau).
+
+## 19 Etappe 9: Ein Kern ohne Ersatz, feste Testdaten, Sicherheitsmeldungen (Auftrag vom 24. Dezember 2026)
+
+Ziel: Ein Fehler im Kern fällt im Pull Request auf und nicht erst am Montag im Workflow «Fassungen».
+
+- **Kein Ersatzcode:** Während des Aufbaus konnte die Oberfläche ohne `src/core` laufen. `build.mjs` las dazu den Text von
+  `data/STATUS.md` und wechselte bei den Worten «noch nicht lauffähig» oder bei einem Fehler im Kern still auf
+  Ersatzfunktionen. `src/app/fedlex-fallback.js`, `fallback-model.js`, `core-missing.js`, die Optionen `--core`, `--no-core`
+  und `--fixtures` und die Zeile «Kernbibliothek» in der Ansicht Info sind entfallen. `src/app/data.js` bindet die Funktionen
+  einzeln beim Namen ein. Fehlt eine, endet der Bau mit Fehler (`test/release/build.test.mjs`). `data/STATUS.md` ist nur noch
+  Dokumentation.
+- **Testdaten:** `test/fixtures/fedlex/` enthält alle Fassungen der EESV, die Antworten auf die Abfragen des Kerns und eine
+  italienische Fassung des AsylG, unverändert von Fedlex und im Aufbau von `raw/`. `test/fixtures/make-fedlex.mjs` lädt sie.
+  Kern- und Browsertests nutzen dieselben Dateien; die frühere Aufzeichnung `fedlex-recorded.json` ist entfallen. Ein Test
+  vergleicht den Wortlaut aller 18 Dateien der EESV Wort für Wort mit der Quelle; den Quelltext liest er unabhängig vom
+  Parser (`scripts/lib/wordcheck.mjs`). Die Daten
+  sind eingefroren, damit eine neue Fassung auf Fedlex keinen Test bricht. Liegt `raw/` vor, laufen die Kerntests zur EESV
+  zusätzlich mit dem neuesten Stand. Ohne `raw/` und ohne Netz bleiben zwei Kerntests und ein Browsertest übersprungen (vorher
+  acht und sechs). Dieser Punkt ersetzt die Angaben in §8, §14 und §16.2.
+- **Workflows:** Alle Actions laufen mit Node.js 24, in denselben Hauptversionen wie im SGK-Navigator.
+- **Sicherheitsmeldungen:** GitHub meldet Lücken über «Dependabot alerts» (Einstellung des Repositorys). Pull Requests von
+  Dependabot gibt es nicht. Ablauf in `AGENTS.md` und `MAINTAINING.md`.

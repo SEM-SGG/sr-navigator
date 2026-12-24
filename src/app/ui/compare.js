@@ -5,7 +5,7 @@ import { OriginChip } from './common.js';
 import { diffText, markAll } from '../lib/diff.js';
 import { safeInline, titleInline } from '../lib/sanitize.js';
 import { t, uiLang } from '../lib/i18n.js';
-import { blockSig } from '../fallback-model.js';
+import { blockSig } from '../data.js';
 import { LANG_CODES } from '../lib/format.js';
 import { cite } from '../lib/cite.js';
 

@@ -86,7 +86,6 @@ p { margin: 0; }
 .head-tools .btn-basket:hover { background: var(--canvas-hover); color: var(--ink); border-color: var(--ink); }
 .app-head .ico { width: 20px; height: 20px; vertical-align: -5px; }
 .badge { display: inline-flex; min-width: 20px; height: 20px; padding: 0 var(--space-xxs); margin-left: var(--space-xxs); align-items: center; justify-content: center; border-radius: var(--radius-xs); background: var(--inverse-canvas); color: var(--inverse-ink); font-size: 12px; letter-spacing: 0.32px; font-weight: 600; }
-.fixture-bar { background: var(--beige-1); color: var(--beige-text); border-bottom: 1px solid var(--beige-2); padding: var(--space-xxs) var(--page-margin); font-size: 12px; letter-spacing: 0.32px; flex: none; }
 
 /* ------------------------------------------------------------------ Schaltflächen (Carbon Button) */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: var(--size-control-md); padding: 0 var(--space-md); border-radius: var(--radius-none); border: 1px solid transparent; cursor: pointer; font-weight: 400; font-size: 14px; letter-spacing: 0.16px; line-height: 1.29; white-space: nowrap; text-decoration: none; transition: background-color var(--ease), border-color var(--ease), color var(--ease); }
@@ -1196,7 +1195,7 @@ h2.nsec-h .nsec-n:first-child { display: inline-flex; align-items: center; justi
 @media print {
   @page { size: A4; margin: 14mm; }
   body { font-size: 11pt; }
-  .app-head, .toc, .reader-tools, .panel, .toasts, .drawer, .drawer-scrim, .unit-actions, .hint, .unit-nav, .view-tools, .fixture-bar, .btn, .seg, .help-link, .blk-go, .modbar { display: none !important; }
+  .app-head, .toc, .reader-tools, .panel, .toasts, .drawer, .drawer-scrim, .unit-actions, .hint, .unit-nav, .view-tools, .btn, .seg, .help-link, .blk-go, .modbar { display: none !important; }
   .app { height: auto; display: block; }
   .view, .reader { overflow: visible !important; height: auto; display: block !important; }
   .view-read { display: block !important; }

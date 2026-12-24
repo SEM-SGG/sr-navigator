@@ -1,4 +1,4 @@
-// Baut die App und die Testvariante ohne EESV (für «Erlass hinzufügen» mit gemockten Antworten aus raw/).
+// Baut die App und die Testvariante ohne EESV (für «Erlass hinzufügen» mit gemockten Antworten aus test/fixtures/fedlex/).
 import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

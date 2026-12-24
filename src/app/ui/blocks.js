@@ -5,7 +5,7 @@ import { diffText, markAll } from '../lib/diff.js';
 import { cite } from '../lib/cite.js';
 import { t, uiLang } from '../lib/i18n.js';
 import { plain } from '../lib/format.js';
-import { blockSig } from '../fallback-model.js';
+import { blockSig } from '../data.js';
 
 /** Inhalt eines Blocks (ohne Rand und Gliederungszeichen). textHtml überschreibt den Text (Diff). */
 export function BlockBody({ b, textHtml, compareTo }) {

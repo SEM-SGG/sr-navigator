@@ -1,0 +1,2621 @@
+<?xml version="1.0" encoding="UTF-8"?><akomaNtoso xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0" xmlns:fedlex="http://fedlex.admin.ch/"><act name="publicLaw"><meta><identification source="#ch.bk"><FRBRWork><FRBRthis value="https://fedlex.data.admin.ch/eli/cc/2021/734/20261001/main-text"/><FRBRuri value="https://fedlex.data.admin.ch/eli/cc/2021/734/20261001"/><FRBRdate date="2022-05-01" name="jolux:dateEntryInForce"/><FRBRdate date="2021-11-10" name="jolux:dateDocument"/><FRBRdate date="2026-10-01" name="jolux:dateApplicability"/><FRBRauthor href="#ch.bk" as="#publisher"/><FRBRauthor href="#ch.bk" as="#rightsHolder"/><FRBRcountry value="CH"/><FRBRnumber value=""/><FRBRname xml:lang="fr" value="Ordonnance du 10 novembre 2021 sur le système d’entrée et de sortie (OEES)" shortForm="OEES"/><FRBRname xml:lang="it" value="Ordinanza del 10 novembre 2021 sul sistema di ingressi/uscite (OEES)" shortForm="OEES"/><FRBRname xml:lang="en" value="Ordinance of 10 November 2021 on the Entry/Exit System (EESO)" shortForm="EESO"/><FRBRname xml:lang="de" value="Verordnung vom 10. November 2021 über das Einreise- und Ausreisesystem (EESV)" shortForm="EESV"/><FRBRauthoritative value="true"/></FRBRWork><FRBRExpression><FRBRthis value="https://fedlex.data.admin.ch/eli/cc/2021/734/20261001/fr/main-text"/><FRBRuri value="https://fedlex.data.admin.ch/eli/cc/2021/734/20261001/fr"/><FRBRdate date="2022-05-01" name="jolux:dateEntryInForce"/><FRBRdate date="2021-11-10" name="jolux:dateDocument"/><FRBRdate date="2026-10-01" name="jolux:dateApplicability"/><FRBRauthor href="#ch.bk" as="#publisher"/><FRBRauthor href="#ch.bk" as="#rightsHolder"/><FRBRlanguage language="fr"/></FRBRExpression><FRBRManifestation><FRBRthis value="https://fedlex.data.admin.ch/eli/cc/2021/734/20261001/fr/xml/main-text"/><FRBRuri value="https://fedlex.data.admin.ch/eli/cc/2021/734/20261001/fr/xml"/><FRBRdate date="2022-05-01" name="jolux:dateEntryInForce"/><FRBRdate date="2021-11-10" name="jolux:dateDocument"/><FRBRdate date="2026-10-01" name="jolux:dateApplicability"/><FRBRauthor href="#ch.bk" as="#publisher"/><FRBRauthor href="#ch.bk" as="#rightsHolder"/><FRBRformat value="xml" fedlex:generator="2026-q3-rel-1.9.0"/></FRBRManifestation></identification><references source="#ch.bk"><TLCOrganization eId="ch.bk" href="https://fedlex.data.admin.ch/vocabulary/legal-institution/2" showAs="Chancellerie fédérale"/><TLCRole eId="publisher" href="http://data.legilux.public.lu/resource/ontology/jolux#publisher" showAs="Editeur"/><TLCRole eId="rightsHolder" href="http://data.legilux.public.lu/resource/ontology/jolux#rightsHolder" showAs="Détenteur des droits"/><TLCReference name="language" href="http://publications.europa.eu/resource/authority/language/FRA" showAs="fr"/><TLCReference name="format" href="https://fedlex.data.admin.ch/vocabulary/user-format/xml" showAs="xml"/></references></meta><preface><p><docNumber>142.206 </docNumber></p><p><docTitle>Ordonnance<br/>sur le système d’entrée et de sortie</docTitle></p><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">(OEES)</p><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">du 10 novembre 2021 (État le 1<sup>er</sup> octobre 2026)</p></preface><preamble><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Le Conseil fédéral suisse,</p><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">vu l’art. 103<i>f</i> de la loi fédérale du 16 décembre 2005 sur les étrangers et l’intégration (LEI)<sup><authorialNote>
+		<p> <ref fedlex:rs-uri="https://fedlex.data.admin.ch/eli/cc/2007/758" fedlex:rs="142.20" href="https://fedlex.data.admin.ch/vocabulary/legal-taxonomy/4851">RS <b>142.20</b></ref></p>
+	</authorialNote></sup>,</p><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">arrête:</p></preamble><body><section eId="sec_1"><num>Section 1 </num><heading>Objet et définitions</heading><article eId="art_1"><num><b>Art. 1</b></num><heading>Objet</heading><paragraph eId="art_1/para"><content><blockList><listIntroduction eId="art_1/para/listintro" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">La présente ordonnance:</listIntroduction><item eId="art_1/para/lbl_a"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">a.<authorialNote>
+		<p> Nouvelle teneur selon l’annexe 3 ch. 3 de l’O du 26 août 2026 sur les systèmes européen et national d’information et d’autorisation concernant les voyages, en vigueur depuis le 1<sup xmlns:tmp="urn:com:c-moria:legi4ch:xslt:temp">er</sup> oct. 2026 (<ref href="https://fedlex.data.admin.ch/eli/oc/2026/474">RO <b>2026</b> 474</ref>).</p>
+	</authorialNote> </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">établit le catalogue des données saisies dans le système d’entrée et de sortie (EES), désigne les services habilités à y avoir accès (services habilités) et définit l’étendue des autorisations d’accès au sens du règlement (UE) 2017/2226<inline name="man-color-454545"><authorialNote>
+		<p>  Règlement (UE) 2017/2226 du Parlement européen et du Conseil du 30 novembre 2017 portant création d’un système d’entrée/de sortie (EES) pour enregistrer les données relatives aux entrées, aux sorties et aux refus d’entrée concernant les ressortissants de pays tiers qui franchissent les frontières extérieures des États membres et portant détermination des conditions d’accès à l’EES à des fins répressives, et modifiant la convention d’application de l’accord de Schengen et les règlements (CE) n° 767/2008 et (UE) n<sup xmlns:tmp="urn:com:c-moria:legi4ch:xslt:temp">o</sup> 1077/2011, JO L 327 du 9.12.2017, p. 20, modifié en dernier lieu par le règlement (UE) 2021/1152, JO L 249 du 14.7.2021, p. 15.</p>
+	</authorialNote></inline>;</p></item><item eId="art_1/para/lbl_b"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">b. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">règle la procédure de consultation de l’EES et la procédure d’accès aux données de l’EES;</p></item><item eId="art_1/para/lbl_c"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">c. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">règle l’accès des autorités répressives aux données de l’EES par le point d’accès central;</p></item><item eId="art_1/para/lbl_d"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">d. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">réglemente la rectification, l’ajout ou l’effacement de données;</p></item><item eId="art_1/para/lbl_e"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">e. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">règle les droits des personnes concernées, la protection des données, la sécurité des données et la surveillance du traitement des données.</p></item></blockList></content></paragraph></article><article eId="art_2"><num><b>Art. 2</b></num><heading>Définitions</heading><paragraph eId="art_2/para_1"><num>1</num><content><blockList><listIntroduction eId="art_2/para_1/listintro" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Au sens de la présente ordonnance, on entend par:</listIntroduction><item eId="art_2/para_1/lbl_a"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">a. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"><i>État Schengen:</i> un État lié par l’un des accords d’association à Schengen;</p></item><item eId="art_2/para_1/lbl_b"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">b. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"><i>frontières extérieures de l’espace Schengen:</i> les frontières qui ont été fixées conformément à l’art. 29, al. 1, de l’ordonnance du 15 août 2018 sur l’entrée et l’octroi de visas (OEV)<sup><authorialNote>
+		<p> <ref fedlex:rs-uri="https://fedlex.data.admin.ch/eli/cc/2018/493" fedlex:rs="142.204" href="https://fedlex.data.admin.ch/vocabulary/legal-taxonomy/4856">RS <b>142.204</b></ref></p>
+	</authorialNote></sup>;</p></item><item eId="art_2/para_1/lbl_c"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">c. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">r<i>essortissant d’un État tiers:</i> un citoyen d’un État qui n’est membre ni de l’Union européenne (UE) ni de l’Association européenne de libre-échange;</p></item><item eId="art_2/para_1/lbl_d"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">d.<authorialNote>
+		<p> Nouvelle teneur selon le ch. III 1 de l’O du 26 août 2026, en vigueur depuis le 1<sup xmlns:tmp="urn:com:c-moria:legi4ch:xslt:temp">er</sup> oct. 2026 (<ref href="https://fedlex.data.admin.ch/eli/oc/2026/444">RO <b>2026</b> 444</ref>).</p>
+	</authorialNote> </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"><i>infractions terroristes et autres infractions pénales graves:</i> les infractions mentionnées à l’annexe 3 de la loi du 21 mars 2025 sur l’échange d’informations Schengen<authorialNote>
+		<p>  <ref fedlex:rs-uri="https://fedlex.data.admin.ch/eli/cc/2025/460" fedlex:rs="362.2" href="https://fedlex.data.admin.ch/vocabulary/legal-taxonomy/6316">RS <b>362.2</b></ref></p>
+	</authorialNote>;</p></item><item eId="art_2/para_1/lbl_e"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">e.<authorialNote>
+		<p> Abrogée par le ch. III 1 de l’O du 26 août 2026, avec effet au 1<sup xmlns:tmp="urn:com:c-moria:legi4ch:xslt:temp">er</sup> oct. 2026 (<ref href="https://fedlex.data.admin.ch/eli/oc/2026/444">RO <b>2026</b> 444</ref>).</p>
+	</authorialNote> </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"><i>…</i></p></item></blockList></content></paragraph><paragraph eId="art_2/para_2"><num>2</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Les accords d’association à Schengen sont mentionnés à l’annexe 1.</p></content></paragraph></article></section><section eId="sec_2"><num>Section 2 </num><heading>Catalogue des données de l’EES et autorisations d’accès</heading><subheading fedlex:role="reference" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> (Art. 103<i>c</i>, al. 1, 2 et 5, et 103<i>f</i>, let. a et c, LEI)</subheading><article eId="art_3"><num><b>Art. 3</b></num><paragraph eId="art_3/para"><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Le catalogue des données de l’EES, les services habilités et l’étendue des autorisations d’accès sont définis à l’annexe 2.</p></content></paragraph></article></section><section eId="sec_3"><num>Section 3</num><heading>Procédure de consultation et d’accès relative aux données de l’EES</heading><article eId="art_4"><num><b>Art. 4</b></num><heading>Consultation aux fins de l’examen des demandes de visa et des décisions y relatives</heading><paragraph eId="art_4/para_1"><num>1</num><content><blockList><listIntroduction eId="art_4/para_1/listintro" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> La consultation de l’EES aux fins de l’examen des demandes de visas et des décisions y relatives ou des décisions concernant la révocation, l’annulation ou la prolongation d’un visa s’effectue directement par la voie du système national d’information sur les visas (ORBIS) à l’aide de l’une ou de plusieurs des données suivantes:</listIntroduction><item eId="art_4/para_1/lbl_a"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">a. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">nom, prénom, date de naissance, sexe, nationalité (données relatives à la personne);</p></item><item eId="art_4/para_1/lbl_b"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">b. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">type et numéro du document de voyage, code de l’État de délivrance, date d’expiration de la validité dudit document (données relatives au document de voyage);</p></item><item eId="art_4/para_1/lbl_c"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">c. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">numéro de la vignette visa, code de l’État de délivrance (données relatives au visa);</p></item><item eId="art_4/para_1/lbl_d"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">d. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">empreintes digitales, image faciale (données biométriques).</p></item></blockList></content></paragraph><paragraph eId="art_4/para_2"><num>2</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Si le résultat de la recherche est positif, le service habilité peut consulter les données des catégories I à VI mentionnées à l’annexe 2.</p></content></paragraph></article><article eId="art_5"><num><b>Art. 5</b></num><heading>Consultation lors de contrôles aux frontières extérieures de l’espace Schengen ou sur le territoire suisse</heading><paragraph eId="art_5/para_1"><num>1</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> La consultation de l’EES lors du contrôle d’un ressortissant d’un État tiers aux frontières extérieures de l’espace Schengen ou lors de la vérification de la légalité du séjour d’une telle personne sur le territoire suisse s’effectue à l’aide d’une ou de plusieurs données relatives à la personne ou au document de voyage. </p></content></paragraph><paragraph eId="art_5/para_2"><num>2</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Si le résultat de la recherche est positif, les données biométriques de la personne concernée saisies sur place sont comparées avec celles enregistrées à son sujet.</p></content></paragraph><paragraph eId="art_5/para_3"><num>3</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Si le résultat de la comparaison est positif, le service habilité peut consulter les données des catégories I à VI mentionnées à l’annexe 2.</p></content></paragraph><paragraph eId="art_5/para_4"><num>4</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Si le résultat de la recherche est négatif ou que le service a des doutes quant à l’identité de l’intéressé, ledit service procède à une consultation aux fins d’identification. </p></content></paragraph></article><article eId="art_6"><num><b>Art. 6</b></num><heading>Saisie et mise à jour des données</heading><paragraph eId="art_6/para_1"><num>1</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> S’il ressort de la consultation de l’EES aux fins de vérification de l’identité d’un ressortissant d’un État tiers visée à l’art. 5 qu’aucun dossier individuel EES n’a encore été créé, le service qui consulte le système peut en créer un.</p></content></paragraph><paragraph eId="art_6/para_2"><num>2</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> S’il ressort de la consultation que la date d’entrée dans l’espace Schengen, la date de sortie de cet espace ou le refus d’entrée n’ont pas été saisis dans l’EES, le service qui consulte le système peut les y saisir.<authorialNote>
+		<p> Erratum du 13 sept. 2023, ne concerne que le texte italien (<ref href="https://fedlex.data.admin.ch/eli/oc/2023/508">RO <b>2023</b> 508</ref>).</p>
+	</authorialNote></p></content></paragraph><paragraph eId="art_6/para_3"><num>3</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> S’il ressort de la consultation que des données relatives à l’intéressé ont déjà été saisies dans l’EES, le service qui consulte le système peut les mettre à jour.</p></content></paragraph></article><article eId="art_7"><num><b>Art. 7</b></num><heading>Consultation aux fins d’identification</heading><paragraph eId="art_7/para_1"><num>1</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> La consultation de l’EES aux fins d’identification d’un ressortissant d’un État tiers susceptible d’avoir été enregistré précédemment dans l’EES sous une identité différente ou qui ne remplit pas ou ne remplit plus les conditions d’entrée ou de séjour dans l’espace Schengen s’effectue à l’aide des données biométriques saisies sur place.</p></content></paragraph><paragraph eId="art_7/para_2"><num>2</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Si le résultat de la recherche est positif, le service habilité peut consulter les données des catégories I à VI mentionnées à l’annexe 2.</p></content></paragraph></article><article eId="art_8"><num><b>Art. 8</b></num><heading>Consultation de la calculatrice automatique</heading><subheading fedlex:role="reference" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> (art. 103<i>c,</i> al. 3, LEI)</subheading><paragraph eId="art_8/para_1"><num>1</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Les services habilités peuvent consulter en ligne la calculatrice automatique afin d’établir si le ressortissant d’un État tiers a dépassé la durée maximale du séjour autorisé dans l’espace Schengen.</p></content></paragraph><paragraph eId="art_8/para_2"><num>2</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> La calculatrice fournit les données de la catégorie VI mentionnée à l’annexe 2.</p></content></paragraph></article><article eId="art_9"><num><b>Art. 9</b></num><heading>Accès à la liste générée par le mécanisme d’information</heading><subheading fedlex:role="reference" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> (art. 103<i>f</i>, let. j, LEI)</subheading><paragraph eId="art_9/para_1"><num>1</num><content><blockList><listIntroduction eId="art_9/para_1/listintro" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Les services suivants du SEM peuvent accéder à la liste générée par le mécanisme d’information visé à l’art. 12 du règlement (UE) 2017/2226<sup><authorialNote>
+		<p> Cf. note de bas de page relative à l’art. 1, let. a.</p>
+	</authorialNote></sup> et contenant les données des ressortissants d’États tiers identifiés comme ayant dépassé la durée maximale du séjour autorisé dans l’espace Schengen:</listIntroduction><item eId="art_9/para_1/lbl_a"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">a. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">le Domaine de direction Planification et ressources, pour établir des statistiques;</p></item><item eId="art_9/para_1/lbl_b"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">b. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">le Domaine de direction Immigration et intégration, pour accomplir ses tâches dans les domaines des visas, des documents de voyage et de l’identification;</p></item><item eId="art_9/para_1/lbl_c"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">c.<authorialNote>
+		<p> Introduite par l’annexe 3 ch. 3 de l’O du 26 août 2026 sur les systèmes européen et national d’information et d’autorisation concernant les voyages, en vigueur depuis le 1<sup xmlns:tmp="urn:com:c-moria:legi4ch:xslt:temp">er</sup> oct. 2026 (<ref href="https://fedlex.data.admin.ch/eli/oc/2026/474">RO <b>2026</b> 474</ref>).</p>
+	</authorialNote> </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">l’unité nationale ETIAS, pour accomplir les tâches qui lui sont dévolues en vertu de l’art. 108<i>c</i>, al. 1, LEI.</p></item></blockList></content></paragraph><paragraph eId="art_9/para_2"><num>2</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> La liste contient les données des catégories I, II, V et VI mentionnées à l’annexe 2.</p></content></paragraph></article></section><section eId="sec_4"><num>Section 4</num><heading>Accès des autorités répressives aux données de l’EES par le point d’accès central </heading><article eId="art_10"><num><b>Art. 10</b></num><heading>Services habilités</heading><subheading fedlex:role="reference" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> (art. 103<i>c</i>, al. 4, LEI)</subheading><paragraph eId="art_10/para_1"><num>1</num><content><blockList><listIntroduction eId="art_10/para_1/listintro" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Dans le cadre de leurs tâches légales, les services suivants des autorités fédérales visées à l’art. 103<i>c</i>, al. 4, let. a à c et e, LEI peuvent demander des données de l’EES à la Centrale d’engagement et d’alarme de fedpol (CEA fedpol) pour prévenir et détecter les infractions terroristes ou d’autres infractions pénales graves, et enquêter en la matière:<authorialNote>
+		<p> Nouvelle teneur selon l’annexe 3 ch. 3 de l’O du 26 août 2026 sur les systèmes européen et national d’information et d’autorisation concernant les voyages, en vigueur depuis le 1<sup xmlns:tmp="urn:com:c-moria:legi4ch:xslt:temp">er</sup> oct. 2026 (<ref href="https://fedlex.data.admin.ch/eli/oc/2026/474">RO <b>2026</b> 474</ref>).</p>
+	</authorialNote></listIntroduction><item eId="art_10/para_1/lbl_a"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">a. </num><blockList><listIntroduction eId="art_10/para_1/lbl_a/listintro" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">auprès de fedpol:</listIntroduction><item eId="art_10/para_1/lbl_a/lbl_1"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">1. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">le Domaine de direction Police judiciaire fédérale,</p></item><item eId="art_10/para_1/lbl_a/lbl_2"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">2. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">le Domaine de direction Coopération policière internationale;</p></item></blockList></item><item eId="art_10/para_1/lbl_b"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">b. </num><blockList><listIntroduction eId="art_10/para_1/lbl_b/listintro" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">auprès du Service de renseignement de la Confédération:</listIntroduction><item eId="art_10/para_1/lbl_b/lbl_1"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">1. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">la division Acquisition,</p></item><item eId="art_10/para_1/lbl_b/lbl_2"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">2. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">la division Analyse,</p></item><item eId="art_10/para_1/lbl_b/lbl_3"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">3. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">la coordination Lutte contre le terrorisme,</p></item><item eId="art_10/para_1/lbl_b/lbl_4"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">4. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">la coordination Service de renseignement prohibé,</p></item><item eId="art_10/para_1/lbl_b/lbl_5"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">5. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">la coordination Lutte contre l’extrémisme,</p></item><item eId="art_10/para_1/lbl_b/lbl_6"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">6. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">la coordination Non-prolifération,</p></item><item eId="art_10/para_1/lbl_b/lbl_7"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">7. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">le domaine Service des étrangers;</p></item></blockList></item><item eId="art_10/para_1/lbl_c"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">c. </num><blockList><listIntroduction eId="art_10/para_1/lbl_c/listintro" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">auprès du Ministère public de la Confédération:</listIntroduction><item eId="art_10/para_1/lbl_c/lbl_1"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">1.<authorialNote>
+		<p> Nouvelle teneur selon l’annexe 3 ch. 3 de l’O du 26 août 2026 sur les systèmes européen et national d’information et d’autorisation concernant les voyages, en vigueur depuis le 1<sup xmlns:tmp="urn:com:c-moria:legi4ch:xslt:temp">er</sup> oct. 2026 (<ref href="https://fedlex.data.admin.ch/eli/oc/2026/474">RO <b>2026</b> 474</ref>).</p>
+	</authorialNote> </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">le domaine Exécution des jugements: pour exécuter les décisions des autorités pénales de la Confédération, dans la mesure où elle ne relève pas des cantons, notamment en application de l’art. 82, al. 1, de l’ordonnance du 24 octobre 2007 relative à l’admission, au séjour et à l’exercice d’une activité lucrative<authorialNote>
+		<p>  <ref fedlex:rs-uri="https://fedlex.data.admin.ch/eli/cc/2007/759" fedlex:rs="142.201" href="https://fedlex.data.admin.ch/vocabulary/legal-taxonomy/4852">RS <b>142.201</b></ref></p>
+	</authorialNote>,</p></item><item eId="art_10/para_1/lbl_c/lbl_2"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">2. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">les divisions Protection de l’État et organisations criminelles, Criminalité économique, Entraide judiciaire, Terrorisme, Droit pénal international et Cybercriminalité établies à Berne et dans les succursales de Lausanne, de Lugano et de Zurich qui sont chargées de conduire les procédures: pour mener les investigations et dresser les actes d’accusation concernant les infractions qui relèvent de la juridiction fédérale en vertu des art. 23 et 24 du code de procédure pénale<sup><authorialNote>
+		<p>  <ref fedlex:rs-uri="https://fedlex.data.admin.ch/eli/cc/2010/267" fedlex:rs="312.0" href="https://fedlex.data.admin.ch/vocabulary/legal-taxonomy/6214">RS <b>312.0</b></ref></p>
+	</authorialNote></sup> ou de lois fédérales spéciales;</p></item></blockList></item><item eId="art_10/para_1/lbl_d"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">d.<authorialNote>
+		<p> Introduite par l’annexe 3 ch. 3 de l’O du 26 août 2026 sur les systèmes européen et national d’information et d’autorisation concernant les voyages, en vigueur depuis le 1<sup xmlns:tmp="urn:com:c-moria:legi4ch:xslt:temp">er</sup> oct. 2026 (<ref href="https://fedlex.data.admin.ch/eli/oc/2026/474">RO <b>2026</b> 474</ref>).</p>
+	</authorialNote> </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">auprès de l’Office fédéral de la douane et de la sécurité des frontières: les collaborateurs chargés de la poursuite pénale.</p></item></blockList></content></paragraph><paragraph eId="art_10/para_2"><num>2</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Dans le cadre de leurs tâches légales, les autorités cantonales de police et de poursuite pénale visées à l’art. 103<i>c</i>, al. 4, let. d, LEI peuvent demander des données de l’EES à la CEA fedpol pour prévenir et détecter les infractions terroristes ou d’autres infractions pénales graves, et enquêter en la matière.</p></content></paragraph></article><article eId="art_11"><num><b>Art. 11</b></num><heading>Procédure d’obtention des données</heading><subheading fedlex:role="reference" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> (art. 103<i>f, </i>let. b, LEI)</subheading><paragraph eId="art_11/para"><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Pour obtenir des données de l’EES, les services habilités déposent une demande motivée auprès de la CEA fedpol.</p></content></paragraph></article><article eId="art_12"><num><b>Art. 12</b></num><heading>Conditions d’obtention des données</heading><subheading fedlex:role="reference" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> (art. 103<i>f</i>, let. b et h, LEI)</subheading><paragraph eId="art_12/para_1"><num>1</num><content><blockList><listIntroduction eId="art_12/para_1/listintro" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Les données demandées s’obtiennent à condition:</listIntroduction><item eId="art_12/para_1/lbl_a"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">a. </num><blockList><listIntroduction eId="art_12/para_1/lbl_a/listintro" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">qu’elles servent:</listIntroduction><item eId="art_12/para_1/lbl_a/lbl_1"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">1. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">à établir si une personne connue soupçonnée d’avoir commis une infraction terroriste ou une autre infraction pénale grave, un auteur connu d’une telle infraction ou une personne connue présumée victime d’une telle infraction a déjà voyagé ou séjourné sur le territoire d’un État Schengen, ou</p></item><item eId="art_12/para_1/lbl_a/lbl_2"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">2. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">à identifier une personne inconnue soupçonnée d’avoir commis une infraction terroriste ou une autre infraction grave, un auteur inconnu d’une telle infraction ou une personne inconnue présumée victime d’une telle infraction;</p></item></blockList></item><item eId="art_12/para_1/lbl_b"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">b. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">que la communication des données soit proportionnée au but visé, et</p></item><item eId="art_12/para_1/lbl_c"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">c. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">que des preuves ou des motifs raisonnables permettent de considérer que la communication de données permettra d’atteindre le but visé.</p></item></blockList></content></paragraph><paragraph eId="art_12/para_2"><num>2</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> La CEA fedpol vérifie si les conditions requises sont remplies avant de communiquer les données.</p></content></paragraph><paragraph eId="art_12/para_3"><num>3</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> L’obtention de données aux fins d’identification d’une personne inconnue visée à l’al. 1, let. a, ch. 2, présuppose en outre que les services habilités aient consulté au préalable le système automatique d’identification des empreintes digitales (AFIS) conformément à l’ordonnance du 6 décembre 2013 sur le traitement des données signalétiques biométriques<sup><authorialNote>
+		<p>  <ref fedlex:rs-uri="https://fedlex.data.admin.ch/eli/cc/2014/23" fedlex:rs="361.3" href="https://fedlex.data.admin.ch/vocabulary/legal-taxonomy/6311">RS <b>361.3</b></ref></p>
+	</authorialNote></sup>.</p></content></paragraph><paragraph eId="art_12/para_4"><num>4</num><content><blockList><listIntroduction eId="art_12/para_4/listintro" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Une consultation préalable de l’AFIS n’est pas nécessaire:</listIntroduction><item eId="art_12/para_4/lbl_a"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">a. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">si celle-ci paraît d’emblée vouée à l’échec, ou</p></item><item eId="art_12/para_4/lbl_b"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">b. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">si un danger imminent pour la vie d’une personne lié à une infraction terroriste ou à une autre infraction pénale grave doit être écarté.</p></item></blockList></content></paragraph></article><article eId="art_13"><num><b>Art. 13</b></num><heading>Procédure en cas d’urgence</heading><paragraph eId="art_13/para"><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Dans les cas urgents où un danger imminent pour la vie d’une personne lié à une infraction terroriste ou à une autre infraction pénale grave doit être écarté, la CEA fedpol traite immédiatement la demande et vérifie ultérieurement si les conditions visées à l’art. 12 étaient remplies et s’il s’agissait effectivement d’un cas urgent.</p></content></paragraph></article><article eId="art_14"><num><b>Art. 14</b></num><heading>Consultation et transmission des données</heading><subheading fedlex:role="reference" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> (art. 103<i>f</i>, let. b, LEI)</subheading><paragraph eId="art_14/para_1"><num>1</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Lorsque les conditions d’obtention des données sont remplies, la CEA fedpol consulte les données de l’EES.</p></content></paragraph><paragraph eId="art_14/para_2"><num>2</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Pour le but visé à l’art. 12, al. 1, let. a, ch. 1, l’EES est consulté à l’aide des données relatives à la personne, des données relatives au document de voyage, des données relatives au visa ou des données biométriques. Si la recherche donne un ou plusieurs résultats positifs, la CEA fedpol peut communiquer les données des catégories I à VI mentionnées à l’annexe 2 au service requérant.</p></content></paragraph><paragraph eId="art_14/para_3"><num>3</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Pour le but visé à l’art. 12, al. 1, let. a, ch. 2, l’EES est consulté à l’aide des données biométriques. Si la recherche donne un résultat positif, la CEA fedpol peut communiquer les données de la catégorie I mentionnées à l’annexe 2 au service requérant.</p></content></paragraph></article><article eId="art_15"><num><b>Art. 15</b></num><heading>Échange d’informations avec les États membres de l’UE qui n’appliquent pas le règlement UE 2017/2226</heading><subheading fedlex:role="reference" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> (art. 103<i>c</i>, al. 4, 103<i>e</i> et 103<i>f</i>, let. i, LEI)</subheading><paragraph eId="art_15/para_1"><num>1</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Les États membres de l’UE au sens de l’art. 103<i>e</i> LEI peuvent adresser leurs demandes d’obtention de données aux services habilités visés à l’art. 10.</p></content></paragraph><paragraph eId="art_15/para_2"><num>2</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Les art. 11 à 14 s’appliquent par analogie à la procédure, aux conditions d’obtention des données et aux modalités de consultation et de transmission des données.</p></content></paragraph></article></section><section eId="sec_5"><num>Section 5 </num><heading>Rectification, ajout ou effacement de données</heading><article eId="art_16"><num><b>Art. 16</b></num><heading>Effacement des données des ressortissants d’États tiers qui ne relèvent plus de l’EES </heading><subheading fedlex:role="reference" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> (art. 103<i>f</i>, let. d, LEI)</subheading><paragraph eId="art_16/para"><content><blockList><listIntroduction eId="art_16/para/listintro" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Le SEM efface les données des catégories I à VI mentionnées à l’annexe 2 d’un ressortissant d’un État tiers qui ne relève plus de l’EES lorsque ledit ressortissant:</listIntroduction><item eId="art_16/para/lbl_a"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">a. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">a déposé une demande d’asile en Suisse;</p></item><item eId="art_16/para/lbl_b"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">b. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">a acquis un visa de long séjour en Suisse;</p></item><item eId="art_16/para/lbl_c"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">c. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">possède une autorisation de séjour en Suisse, ou</p></item><item eId="art_16/para/lbl_d"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">d. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">a acquis la nationalité suisse.</p></item></blockList></content></paragraph></article><article eId="art_17"><num><b>Art. 17</b></num><heading>Rectification, ajout ou effacement de données du mécanisme d’information</heading><subheading fedlex:role="reference" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> (art. 103<i>f</i>, let. d, LEI)</subheading><paragraph eId="art_17/para"><content><blockList><listIntroduction eId="art_17/para/listintro" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Le SEM rectifie, complète ou efface, sur demande, les données des ressortissants d’États tiers qui sont affichées par le mécanisme d’information lorsque le requérant apporte la preuve:</listIntroduction><item eId="art_17/para/lbl_a"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">a. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">que des événements graves et imprévisibles l’ont contraint à dépasser la durée du séjour autorisé dans l’espace Schengen;</p></item><item eId="art_17/para/lbl_b"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">b. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">qu’il a obtenu un droit de séjour régulier dans l’espace Schengen.</p></item></blockList></content></paragraph></article></section><section eId="sec_6"><num>Section 6</num><heading>Droits des personnes concernées, protection des données, sécurité des données et surveillance du traitement des données</heading><article eId="art_18"><num><b>Art. 18</b></num><heading>Droit de la personne à accéder aux données qui la concernent</heading><paragraph eId="art_18/para_1"><num>1</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Le droit d’accès est soumis aux dispositions de la loi fédérale du 25 septembre 2020 sur la protection des données<authorialNote>
+		<p>  <ref fedlex:rs-uri="https://fedlex.data.admin.ch/eli/cc/2022/491" fedlex:rs="235.1" href="https://fedlex.data.admin.ch/vocabulary/legal-taxonomy/5993">RS <b>235.1</b></ref></p>
+	</authorialNote>.<authorialNote>
+		<p> Nouvelle teneur selon l’annexe 2 ch. II 5 de l’O du 31 août 2022 sur la protection des données, en vigueur depuis le 1<sup xmlns:tmp="urn:com:c-moria:legi4ch:xslt:temp">er</sup> sept. 2023 (<ref href="https://fedlex.data.admin.ch/eli/oc/2022/568">RO <b>2022</b> 568</ref>).</p>
+	</authorialNote></p></content></paragraph><paragraph eId="art_18/para_2"><num>2</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Le SEM traite les demandes d’accès.</p></content></paragraph></article><article eId="art_19"><num><b>Art. 19</b></num><heading>Droit de la personne à faire rectifier, compléter ou effacer les données qui la concernent</heading><subheading fedlex:role="reference" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> (art. 103<i>f</i>, let. d, LEI)</subheading><paragraph eId="art_19/para_1"><num>1</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> La procédure relative à l’exercice du droit à faire rectifier, compléter ou effacer les données de l’EES est régie par l’art. 52 du règlement (UE) 2017/2226<sup><authorialNote>
+		<p> Cf. note de bas de page relative à l’art. 1, let. a.</p>
+	</authorialNote></sup>.</p></content></paragraph><paragraph eId="art_19/para_2"><num>2</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Le SEM traite les demandes visant à faire rectifier, compléter ou effacer les données.</p></content></paragraph></article><article eId="art_20"><num><b>Art. 20</b></num><heading>Sécurité des données</heading><subheading fedlex:role="reference" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> (art. 103<i>f</i>, let. e, LEI)</subheading><paragraph eId="art_20/para_1"><num>1</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> S’agissant des services habilités, la sécurité des données est régie par l’art. 43 du règlement (UE) 2017/2226<sup><authorialNote>
+		<p> Cf. note de bas de page relative à l’art. 1, let. a.</p>
+	</authorialNote></sup>. Ils prennent les mesures requises pour assurer la sécurité des données.</p></content></paragraph><paragraph eId="art_20/para_2"><num>2</num><content><blockList><listIntroduction eId="art_20/para_2/listintro" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> S’agissant des autorités fédérales, la sécurité des données est régie en outre par:</listIntroduction><item eId="art_20/para_2/lbl_a"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">a.<authorialNote>
+		<p> Nouvelle teneur selon l’annexe 2 ch. II 5 de l’O du 31 août 2022 sur la protection des données, en vigueur depuis le 1<sup xmlns:tmp="urn:com:c-moria:legi4ch:xslt:temp">er</sup> sept. 2023 (<ref href="https://fedlex.data.admin.ch/eli/oc/2022/568">RO <b>2022</b> 568</ref>).</p>
+	</authorialNote> </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">l’ordonnance du 31 août 2022 sur la protection des données<authorialNote>
+		<p>  <ref fedlex:rs-uri="https://fedlex.data.admin.ch/eli/cc/2022/568" fedlex:rs="235.11" href="https://fedlex.data.admin.ch/vocabulary/legal-taxonomy/5994">RS <b>235.11</b></ref></p>
+	</authorialNote>;</p></item><item eId="art_20/para_2/lbl_b"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">b.<authorialNote>
+		<p> Nouvelle teneur selon l’annexe 2 ch. II 3 de l’O du 8 nov. 2023 sur la sécurité de l’information, en vigueur depuis le 1<sup xmlns:tmp="urn:com:c-moria:legi4ch:xslt:temp">er</sup> janv. 2024 (<ref href="https://fedlex.data.admin.ch/eli/oc/2023/735">RO <b>2023</b> 735</ref>).</p>
+	</authorialNote> </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">l’ordonnance du 8 novembre 2023 sur la sécurité de l’information<authorialNote>
+		<p> <ref fedlex:rs-uri="https://fedlex.data.admin.ch/eli/cc/2023/735" fedlex:rs="128.1" href="https://fedlex.data.admin.ch/vocabulary/legal-taxonomy/40166">RS <b>128.1</b></ref></p>
+	</authorialNote>.</p></item></blockList></content></paragraph></article><article eId="art_21"><num><b>Art. 21</b></num><heading>Statistiques</heading><paragraph eId="art_21/para_1"><num>1</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Le SEM peut élaborer des statistiques concernant l’EES en collaboration avec l’Office fédéral de la statistique.</p></content></paragraph><paragraph eId="art_21/para_2"><num>2</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Les accès à cette fin sont réglés à l’annexe 2.</p></content></paragraph><paragraph eId="art_21/para_3"><num>3</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Les statistiques ne peuvent en aucun cas servir à reconstituer des données personnelles par recoupement.</p></content></paragraph></article><article eId="art_22"><num><b>Art. 22</b></num><heading>Responsabilité du traitement des données</heading><subheading fedlex:role="reference" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> (art. 103<i>f,</i> let. g, LEI)</subheading><paragraph eId="art_22/para"><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Le SEM est l’autorité nationale au sens de l’art. 39, par. 1, du règlement (UE) 2017/2226<sup><authorialNote>
+		<p> Cf. note de bas de page relative à l’art. 1, let. a.</p>
+	</authorialNote></sup>. Il est chargé de remplir les tâches définies dans ce paragraphe.</p></content></paragraph></article><article eId="art_23"><num><b>Art. 23</b></num><heading>Surveillance du traitement des données</heading><subheading fedlex:role="reference" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> (art. 103<i>f</i>, let. f, LEI)</subheading><paragraph eId="art_23/para_1"><num>1</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Les autorités cantonales de protection des données et le Préposé fédéral à la protection des données et à la transparence (PFPDT) collaborent dans le cadre de leurs compétences respectives et coordonnent la surveillance du traitement des données personnelles.</p></content></paragraph><paragraph eId="art_23/para_2"><num>2</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Dans l’exercice de ses tâches, le PFPDT collabore avec le Contrôleur européen de la protection des données; il est le point de contact national de ce dernier.</p></content></paragraph><paragraph eId="art_23/para_3"><num>3</num><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"> Le PFPDT est l’autorité de contrôle nationale au sens de l’art. 55, par. 2, du règlement (UE) 2017/2226<sup><authorialNote>
+		<p> Cf. note de bas de page relative à l’art. 1, let. a.</p>
+	</authorialNote></sup>. Il est chargé de remplir les tâches définies dans ce paragraphe.</p></content></paragraph></article></section><section eId="sec_7"><num>Section 7 </num><heading>Entrée en vigueur</heading><article eId="art_24"><num><b>Art. 24</b></num><paragraph eId="art_24/para"><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">La présente ordonnance entre en vigueur le 1<sup>er</sup> mai 2022.</p></content></paragraph></article></section></body><components><component><doc name="annex"><meta><identification source="#ch.bk"><FRBRWork><FRBRthis value="https://fedlex.data.admin.ch/eli/cc/2021/734/20261001/main-text"/><FRBRuri value="https://fedlex.data.admin.ch/eli/cc/2021/734/20261001"/><FRBRdate date="2022-05-01" name="jolux:dateEntryInForce"/><FRBRdate date="2021-11-10" name="jolux:dateDocument"/><FRBRdate date="2026-10-01" name="jolux:dateApplicability"/><FRBRauthor href="#ch.bk" as="#publisher"/><FRBRauthor href="#ch.bk" as="#rightsHolder"/><FRBRcountry value="CH"/><FRBRnumber value=""/><FRBRname xml:lang="fr" value="Ordonnance du 10 novembre 2021 sur le système d’entrée et de sortie (OEES)" shortForm="OEES"/><FRBRname xml:lang="it" value="Ordinanza del 10 novembre 2021 sul sistema di ingressi/uscite (OEES)" shortForm="OEES"/><FRBRname xml:lang="en" value="Ordinance of 10 November 2021 on the Entry/Exit System (EESO)" shortForm="EESO"/><FRBRname xml:lang="de" value="Verordnung vom 10. November 2021 über das Einreise- und Ausreisesystem (EESV)" shortForm="EESV"/><FRBRauthoritative value="true"/></FRBRWork><FRBRExpression><FRBRthis value="https://fedlex.data.admin.ch/eli/cc/2021/734/20261001/fr/main-text"/><FRBRuri value="https://fedlex.data.admin.ch/eli/cc/2021/734/20261001/fr"/><FRBRdate date="2022-05-01" name="jolux:dateEntryInForce"/><FRBRdate date="2021-11-10" name="jolux:dateDocument"/><FRBRdate date="2026-10-01" name="jolux:dateApplicability"/><FRBRauthor href="#ch.bk" as="#publisher"/><FRBRauthor href="#ch.bk" as="#rightsHolder"/><FRBRlanguage language="fr"/></FRBRExpression><FRBRManifestation><FRBRthis value="https://fedlex.data.admin.ch/eli/cc/2021/734/20261001/fr/xml/main-text"/><FRBRuri value="https://fedlex.data.admin.ch/eli/cc/2021/734/20261001/fr/xml"/><FRBRdate date="2022-05-01" name="jolux:dateEntryInForce"/><FRBRdate date="2021-11-10" name="jolux:dateDocument"/><FRBRdate date="2026-10-01" name="jolux:dateApplicability"/><FRBRauthor href="#ch.bk" as="#publisher"/><FRBRauthor href="#ch.bk" as="#rightsHolder"/><FRBRformat value="xml"/></FRBRManifestation></identification></meta><preface><container name="headerOfAnnex"><block name="num">Annexe 1</block></container></preface><mainBody><p>(art. 2, al. 2)</p><level eId="annex_1/lvl_u1"><heading>Accords d’association à Schengen</heading><content><blockList><listIntroduction eId="annex_1/lvl_u1/listintro" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Les accords d’association à Schengen comprennent les accords suivants:</listIntroduction><item eId="annex_1/lvl_u1/lbl_a"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">a. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Accord du 26 octobre 2004 entre la Confédération suisse, l’Union européenne et la Communauté européenne sur l’association de la Confédération suisse à la mise en œuvre, à l’application et au développement de l’acquis de Schengen<sup><authorialNote>
+		<p> <ref fedlex:rs-uri="https://fedlex.data.admin.ch/eli/cc/2008/113" fedlex:rs="0.362.31" href="https://fedlex.data.admin.ch/vocabulary/legal-taxonomy/1513">RS <b>0.362.31</b></ref></p>
+	</authorialNote></sup>;</p></item><item eId="annex_1/lvl_u1/lbl_b"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">b. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Accord du 26 octobre 2004 sous forme d’échange de lettres entre le Conseil de l’Union européenne et la Confédération suisse concernant les Comités qui assistent la Commission européenne dans l’exercice de ses pouvoirs exécutifs<sup><authorialNote>
+		<p> <ref fedlex:rs-uri="https://fedlex.data.admin.ch/eli/cc/2008/117" fedlex:rs="0.362.1" href="https://fedlex.data.admin.ch/vocabulary/legal-taxonomy/1508">RS <b>0.362.1</b></ref></p>
+	</authorialNote></sup>;</p></item><item eId="annex_1/lvl_u1/lbl_c"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">c. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Arrangement du 22 septembre 2011 entre l’Union Européenne et la République d’Islande, la Principauté de Liechtenstein, le Royaume de Norvège et la Confédération suisse sur la participation de ces États aux travaux des comités qui assistent la Commission Européenne dans l’exercice de ses pouvoirs exécutifs dans le domaine de la mise en œuvre, de l’application et du développement de l’acquis de Schengen<sup><authorialNote>
+		<p> <ref fedlex:rs-uri="https://fedlex.data.admin.ch/eli/cc/2012/283" fedlex:rs="0.362.11" href="https://fedlex.data.admin.ch/vocabulary/legal-taxonomy/1509">RS <b>0.362.11</b></ref></p>
+	</authorialNote></sup>;</p></item><item eId="annex_1/lvl_u1/lbl_d"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">d. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Accord du 17 décembre 2004 entre la Confédération suisse, la République d’Islande et le Royaume de Norvège sur la mise en œuvre, l’application et le développement de l’acquis de Schengen et sur les critères et les mécanismes permettant de déterminer l’État responsable de l’examen d’une demande d’asile introduite en Suisse, en Islande ou en Norvège<sup><authorialNote>
+		<p> <ref fedlex:rs-uri="https://fedlex.data.admin.ch/eli/cc/2008/116" fedlex:rs="0.362.32" href="https://fedlex.data.admin.ch/vocabulary/legal-taxonomy/1519">RS <b>0.362.32</b></ref></p>
+	</authorialNote></sup>;</p></item><item eId="annex_1/lvl_u1/lbl_e"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">e. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Accord du 28 avril 2005 entre la Confédération suisse et le Royaume de Danemark sur la mise en œuvre, l’application et le développement des parties de l’acquis de Schengen basées sur les dispositions du Titre IV du Traité instituant la Communauté européenne<sup><authorialNote>
+		<p> <ref fedlex:rs-uri="https://fedlex.data.admin.ch/eli/cc/2008/114" fedlex:rs="0.362.33" href="https://fedlex.data.admin.ch/vocabulary/legal-taxonomy/1520">RS <b>0.362.33</b></ref></p>
+	</authorialNote></sup>;</p></item><item eId="annex_1/lvl_u1/lbl_f"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">f. </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Protocole du 28 février 2008 entre la Confédération suisse, l’Union européenne, la Communauté européenne et la Principauté de Liechtenstein sur l’adhésion de la Principauté de Liechtenstein à l’accord entre la Confédération suisse, l’Union européenne et la Communauté européenne sur l’association de la Confédération suisse à la mise en œuvre, à l’application et au développement de l’acquis de Schengen<sup><authorialNote>
+		<p> <ref fedlex:rs-uri="https://fedlex.data.admin.ch/eli/cc/2011/205" fedlex:rs="0.362.311" href="https://fedlex.data.admin.ch/vocabulary/legal-taxonomy/1514">RS <b>0.362.311</b></ref></p>
+	</authorialNote></sup>.</p></item></blockList></content></level></mainBody></doc></component><component><doc name="annex"><meta><identification source="#ch.bk"><FRBRWork><FRBRthis value="https://fedlex.data.admin.ch/eli/cc/2021/734/20261001/main-text"/><FRBRuri value="https://fedlex.data.admin.ch/eli/cc/2021/734/20261001"/><FRBRdate date="2022-05-01" name="jolux:dateEntryInForce"/><FRBRdate date="2021-11-10" name="jolux:dateDocument"/><FRBRdate date="2026-10-01" name="jolux:dateApplicability"/><FRBRauthor href="#ch.bk" as="#publisher"/><FRBRauthor href="#ch.bk" as="#rightsHolder"/><FRBRcountry value="CH"/><FRBRnumber value=""/><FRBRname xml:lang="fr" value="Ordonnance du 10 novembre 2021 sur le système d’entrée et de sortie (OEES)" shortForm="OEES"/><FRBRname xml:lang="it" value="Ordinanza del 10 novembre 2021 sul sistema di ingressi/uscite (OEES)" shortForm="OEES"/><FRBRname xml:lang="en" value="Ordinance of 10 November 2021 on the Entry/Exit System (EESO)" shortForm="EESO"/><FRBRname xml:lang="de" value="Verordnung vom 10. November 2021 über das Einreise- und Ausreisesystem (EESV)" shortForm="EESV"/><FRBRauthoritative value="true"/></FRBRWork><FRBRExpression><FRBRthis value="https://fedlex.data.admin.ch/eli/cc/2021/734/20261001/fr/main-text"/><FRBRuri value="https://fedlex.data.admin.ch/eli/cc/2021/734/20261001/fr"/><FRBRdate date="2022-05-01" name="jolux:dateEntryInForce"/><FRBRdate date="2021-11-10" name="jolux:dateDocument"/><FRBRdate date="2026-10-01" name="jolux:dateApplicability"/><FRBRauthor href="#ch.bk" as="#publisher"/><FRBRauthor href="#ch.bk" as="#rightsHolder"/><FRBRlanguage language="fr"/></FRBRExpression><FRBRManifestation><FRBRthis value="https://fedlex.data.admin.ch/eli/cc/2021/734/20261001/fr/xml/main-text"/><FRBRuri value="https://fedlex.data.admin.ch/eli/cc/2021/734/20261001/fr/xml"/><FRBRdate date="2022-05-01" name="jolux:dateEntryInForce"/><FRBRdate date="2021-11-10" name="jolux:dateDocument"/><FRBRdate date="2026-10-01" name="jolux:dateApplicability"/><FRBRauthor href="#ch.bk" as="#publisher"/><FRBRauthor href="#ch.bk" as="#rightsHolder"/><FRBRformat value="xml"/></FRBRManifestation></identification></meta><preface><container name="headerOfAnnex"><block name="num">Annexe 2<inline name="man-font-style-normal"><authorialNote>
+		<p> Nouvelle teneur selon le ch. II de l’O du 20 mai 2026, en vigueur depuis le 12 juin 2026 (<ref href="https://fedlex.data.admin.ch/eli/oc/2026/262">RO <b>2026</b> 262</ref>).</p>
+	</authorialNote></inline></block></container></preface><mainBody><p>(art. 3, 4, al. 2, 5, al. 3, 7, al. 2, 8, al. 2, 9, al. 2, 14, al. 2 et 3, 16 et 21, al. 2)</p><level eId="annex_2/lvl_u1"><heading>Catalogue des données, services habilités et étendue des autorisations d’accès à l’EES</heading><level eId="annex_2/lvl_u1/lvl_u1"><heading>Légende</heading><content><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Étendue des autorisations d’accès</p><blockList eId="annex_2/lvl_u1/lvl_u1/list_u1"><item eId="annex_2/lvl_u1/lvl_u1/list_u1/lbl_A"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Consultation en ligne</p></item><item eId="annex_2/lvl_u1/lvl_u1/list_u1/lbl_B"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Saisie et traitement en ligne</p></item><item eId="annex_2/lvl_u1/lvl_u1/list_u1/bull_u3"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Vide </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Pas d’accès</p></item><item eId="annex_2/lvl_u1/lvl_u1/list_u1/lbl_1"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration"><sup>1</sup> </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Accès direct par ORBIS</p></item></blockList><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Services habilités</p><blockList eId="annex_2/lvl_u1/lvl_u1/list_u2"><item eId="annex_2/lvl_u1/lvl_u1/list_u2/bull_u1"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">SEM </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Secrétariat d’État aux migrations</p></item><item eId="annex_2/lvl_u1/lvl_u1/list_u2/bull_u2"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">– </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">I </p><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Domaine de direction Planification et ressources</p></item><item eId="annex_2/lvl_u1/lvl_u1/list_u2/bull_u3"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">– </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">II </p><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Domaine de direction Immigration et intégration</p></item><item eId="annex_2/lvl_u1/lvl_u1/list_u2/bull_u4"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">– </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">III </p><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Domaine de direction Affaires internationales</p></item><item eId="annex_2/lvl_u1/lvl_u1/list_u2/bull_u5"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">– </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">IV </p><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Domaine de direction Centres fédéraux pour requérants d’asile </p></item><item eId="annex_2/lvl_u1/lvl_u1/list_u2/bull_u6"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">CEA fedpol </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Centrale d’engagement et d’alarme de fedpol</p></item><item eId="annex_2/lvl_u1/lvl_u1/list_u2/bull_u7"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">RSE </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Représentations suisses à l’étranger et missions</p></item><item eId="annex_2/lvl_u1/lvl_u1/list_u2/bull_u8"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">DFAE </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Département fédéral des affaires étrangères: Secrétariat d’État et Direction consulaire</p></item><item eId="annex_2/lvl_u1/lvl_u1/list_u2/bull_u9"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">OFDF  </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Office fédéral de la douane et de la sécurité des frontières: collaborateurs chargés d’effectuer des tâches de contrôle de personnes</p></item><item eId="annex_2/lvl_u1/lvl_u1/list_u2/bull_u10"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">POCA  </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Autorités de police cantonales ou communales opérant sur le territoire suisse dans le cadre de tâches relevant du droit des étrangers</p></item><item eId="annex_2/lvl_u1/lvl_u1/list_u2/bull_u11"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">PCfr  </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Autorités de police cantonales chargées des contrôles aux frontières extérieures de l’espace Schengen</p></item><item eId="annex_2/lvl_u1/lvl_u1/list_u2/bull_u12"><num xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">MIGRA </num><p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">Autorités migratoires cantonales ou autorités communales auxquelles les cantons ont délégué ces compétences</p></item></blockList></content></level><level eId="annex_2/lvl_u1/lvl_u2"><heading>Catalogue des données de l’EES</heading><content><table border="1">
+			
+			
+			<tr>
+				
+				
+				<th xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">
+					
+					<p>Dénomination des champs de données de l’EES</p>
+				</th>
+				<th colspan="4" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">
+					
+					<p>SEM</p>
+				</th>
+				<th colspan="7" xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">
+					
+					
+				</th>
+			</tr>
+			<tr>
+				
+				
+				<th xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">
+					
+					
+				</th>
+				<th xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">
+					
+					<p>I</p>
+				</th>
+				<th xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">
+					
+					<p>II</p>
+				</th>
+				<th xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">
+					
+					<p>III</p>
+				</th>
+				<th xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">
+					
+					<p>IV</p>
+				</th>
+				<th xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">
+					
+					<p>CEA fedpol</p>
+				</th>
+				<th xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">
+					
+					<p>RSE</p>
+				</th>
+				<th xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">
+					
+					<p>DFAE</p>
+				</th>
+				<th xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">
+					
+					<p>OFDF</p>
+				</th>
+				<th xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">
+					
+					<p>POCA</p>
+				</th>
+				<th xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">
+					
+					<p>PCfr</p>
+				</th>
+				<th xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">
+					
+					<p>MIGRA</p>
+				</th>
+			</tr>
+			<tr>
+				
+				<td colspan="12">
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">I. Dossier individuel EES</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td colspan="12">
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">1. Données relatives à la personne</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Nom</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Prénom</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Date de naissance</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Sexe</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Nationalité</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td colspan="12">
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">2. Données biométriques</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Image faciale</p>
+				</td>
+				<td>
+					
+					
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Empreintes digitales</p>
+				</td>
+				<td>
+					
+					
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Motifs de l’absence d’empreintes digitales ou d’image faciale</p>
+				</td>
+				<td>
+					
+					
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td colspan="12">
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">3. Données relatives au document de voyage</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Type et numéro du document de voyage</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Code de l’État de délivrance du document de voyage</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Date d’expiration du document de voyage</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td colspan="12">
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">II. Données relatives à l’entrée ou à la sortie</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td colspan="12">
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">1. Données relatives à l’entrée</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Date et heure d’entrée</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Point de passage frontalier lors de l’entrée</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Autorité compétente</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Membres de la famille d’un ressortissant d’États tiers au sens de l’art. 2, par. 3, let. b, du règlement (UE) 2017/2226<authorialNote>
+		<p>  Cf. note de bas de page relative à l’art. 1, let. a.</p>
+	</authorialNote> (oui/non)</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Numéro de la vignette visa</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Code de l’État de délivrance de la vignette visa</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Durée de validité du visa: dates de début et d’expiration</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Date de fin de la durée maximale du séjour autorisé</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Nombre d’entrées autorisées durant la durée de validité</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Informations sur la validité territoriale du visa</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td colspan="12">
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">2. Données relatives à la sortie</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Date et heure de la sortie</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Point de passage frontalier lors de la sortie</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td colspan="12">
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">III. Données en cas d’annulation ou de révocation d’un visa ou de non-prolongation ou de révocation d’une autorisation de séjour</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>État de la procédure: annulation, révocation</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Lieu et date de la décision</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Nom et localisation de l’autorité</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Motifs d’annulation ou de révocation</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td colspan="12">
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">IV. Données en cas de prolongation du visa ou du séjour</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>État de la procédure: prolongation</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Lieu et date de la décision</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Nom et localisation de l’autorité</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Dates de début et d’expiration de la période prolongée</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Numéro de la vignette visa du visa prolongé</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Durée de prolongation du séjour autorisé</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Motifs de la prolongation</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Code de l’État de délivrance</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td colspan="12">
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">V. Données relatives aux refus d’entrée</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Date et heure de la décision</p>
+				</td>
+				<td>
+					
+					
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Point de passage frontalier auquel l’entrée a été refusée</p>
+				</td>
+				<td>
+					
+					
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Autorité compétente</p>
+				</td>
+				<td>
+					
+					
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Motifs du refus d’entrée</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Numéro de la vignette visa</p>
+				</td>
+				<td>
+					
+					
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">B</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td colspan="12">
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">VI. Calculatrice automatique</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Durée maximale restante du séjour autorisé sur la base des dates d’entrée prévues</p>
+				</td>
+				<td>
+					
+					
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A<sup xmlns:tmp="urn:com:c-moria:legi4ch:xslt:temp">1</sup></p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A<sup xmlns:tmp="urn:com:c-moria:legi4ch:xslt:temp">1</sup></p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Nombre d’entrées encore autorisées pour les visas délivrés pour une seule ou deux entrées</p>
+				</td>
+				<td>
+					
+					
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					
+				</td>
+				<td>
+					
+					
+				</td>
+				<td>
+					
+					
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Durée du dépassement de la durée du séjour</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					
+				</td>
+				<td>
+					
+					
+				</td>
+				<td>
+					
+					
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Durée maximale du séjour autorisé à l’entrée</p>
+				</td>
+				<td>
+					
+					
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A<sup xmlns:tmp="urn:com:c-moria:legi4ch:xslt:temp">1</sup></p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A<sup xmlns:tmp="urn:com:c-moria:legi4ch:xslt:temp">1</sup></p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td colspan="12">
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">VII. Informations sur les programmes nationaux d’allègement des formalités (<i>national facilitation programmes</i>, NFP)</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>État membre qui gère un NFP</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Désignation du NFP</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+			</tr>
+			<tr>
+				
+				<td>
+					
+					<p>Validité du statut NFP octroyé</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+				<td>
+					
+					<p xmlns:mig="urn:com:c-moria:legi4ch:xslt:migration">A</p>
+				</td>
+			</tr>
+		</table></content></level></level></mainBody></doc></component></components></act></akomaNtoso>

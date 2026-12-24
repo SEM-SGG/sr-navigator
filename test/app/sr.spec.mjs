@@ -1,12 +1,12 @@
 // UI-Tests SR-Navigator gegen dist/sr-navigator.html über file:// (SPEC §8): Start ohne Fehler und ohne Netz, jeder Arbeitsablauf
-// aus SPEC §7, Exporte mit gültigen Dateien, Abruf von Fedlex gemockt (raw/) und einmal echt, Abnahme (Übergabe §12).
+// aus SPEC §7, Exporte mit gültigen Dateien, Abruf von Fedlex gemockt (test/fixtures/fedlex/) und einmal echt, Abnahme (Übergabe §12).
 // Aufruf: npx playwright test -c test/app/playwright.config.mjs test/app/sr.spec.mjs
 import { test, expect, MANIFEST_URL, manifestRoute, currentManifest, updateSettled } from './pw.mjs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
-import { layoutCheck, buttonCheck, mockFedlex } from './helpers.mjs';
+import { layoutCheck, buttonCheck, mockFedlex, eesvFiles } from './helpers.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const APP = 'file://' + join(ROOT, 'dist/sr-navigator.html');
@@ -127,7 +127,7 @@ test('Abnahme b und c: zwei Fassungen vergleichen, Vergleich als PNG und PDF mit
   expect(log.errors).toEqual([]);
 });
 
-test('Abnahme d: weiteren Erlass über die SR-Nummer hinzufügen (gemockt, Antworten aus raw/)', async ({ page }) => {
+test('Abnahme d: weiteren Erlass über die SR-Nummer hinzufügen (gemockt, Antworten aus test/fixtures/fedlex/)', async ({ page }) => {
   const mock = await mockFedlex(page);
   const log = await open(page, '#/bibliothek', APP_NO_EESV);
   await expect(page.locator('.lib-item[data-work="cc-2021-734"]')).toHaveCount(0);
@@ -141,7 +141,7 @@ test('Abnahme d: weiteren Erlass über die SR-Nummer hinzufügen (gemockt, Antwo
   await expect(page.locator('.job')).toContainText(/Datei \d+ von \d+|Metadaten|verarbeitet|erstellt/);
   await expect(page.locator('.lib-item[data-work="cc-2021-734"]')).toBeVisible({ timeout: 120000 });
   await expect(page.locator('.lib-item[data-work="cc-2021-734"]')).toContainText('lokal gespeichert');
-  expect(mock.files).toBe(18);
+  expect(mock.files).toBe(eesvFiles());
   expect(mock.missing).toEqual([]);
   await page.locator('.lib-item[data-work="cc-2021-734"] .btn-open').click();
   await expect(page.locator('.ov-head h1')).toContainText('EESV');

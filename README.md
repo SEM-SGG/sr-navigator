@@ -106,8 +106,11 @@ Voraussetzung ist Node.js. Geprüft ist der Build mit Node.js 22.
 | Oberfläche testen | `npm run test:app` | Unit-Tests und Browsertests in Chrome, Firefox und Edge |
 | Fedlex auf neue Fassungen prüfen | `npm run check:fassungen` | Befund als Tabelle, ohne Issue |
 | Neue Fassungen einbauen | `npm run apply:fassungen` | Rohdaten, Bibliothek, Prüfberichte, Version und `CHANGELOG.md` |
+| Testdaten neu laden | `npm run fixtures` | `test/fixtures/fedlex/`. Nur nötig, wenn sich eine Abfrage in `src/core/fedlex.js` ändert |
 
-Der volle Testlauf braucht den Ordner `raw/` mit den Rohdaten von Fedlex (rund 110 MB). Der Ordner liegt nicht im Repository. Fehlt er, überspringt der Kern sieben Tests und die Oberfläche fünf Browsertests. So lädst du die Rohdaten:
+Die Tests lesen echte Dateien von Fedlex aus `test/fixtures/fedlex/`: alle Fassungen der EESV und eine Fassung des AsylG. Diese Testdaten sind eingefroren und brauchen kein Netz.
+
+Zwei Kerntests laufen damit nicht: Einer braucht den Ordner `raw/` mit den Rohdaten von Fedlex (rund 110 MB, nicht im Repository), der andere ruft Fedlex auf. Dazu kommt ein Browsertest mit echtem Abruf. Mit `SR_NO_NET=1` und `NO_NET=1` überspringen die Tests jeden Abruf. So lädst du die Rohdaten:
 
 ```
 node scripts/fetch-raw.mjs cc/2007/758 cc/2007/759 cc/2018/493 cc/1999/358 cc/2021/734
@@ -127,7 +130,7 @@ node scripts/fetch-meta.mjs cc-2007-758 cc-2007-759 cc-2018-493 cc-1999-358 cc-2
 | `site/` | Vorlage der Projektseite |
 | `docs/` | Produktdokumentation (DE, FR, IT): Text in `sr-navigator-dokumentation.html`, Bilder in `dokumentation/`, auf der Projektseite zusammengesetzt unter `dokumentation.html`; Abfragen an Fedlex |
 | `data/` | Bibliothek der eingebetteten Erlasse und Prüfberichte |
-| `test/` | Tests für Kern, Veröffentlichung und Oberfläche, Prüfbericht `test/app/REPORT.md` |
+| `test/` | Tests für Kern, Veröffentlichung und Oberfläche, Testdaten von Fedlex in `fixtures/fedlex/`, Prüfbericht `test/app/REPORT.md` |
 | `check/` | unabhängige Prüfskripte für Wortlaut, Änderungen und Verweise |
 | `scripts/` | Skripte für Rohdaten, Bibliothek, Prüfberichte, Projektseite und Veröffentlichung |
 | `.github/workflows/` | Prüfung (`ci.yml`), Veröffentlichung (`release.yml`), Fassungsprüfung (`fassungen.yml`) |

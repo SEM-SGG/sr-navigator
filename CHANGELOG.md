@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.5.4 (24. Dezember 2026)
+
+- Die Datei ist etwas kleiner: Ersatzcode aus der Aufbauzeit, den der Navigator nie verwendet hat, ist entfernt. Funktionen und eingebettete Erlasse sind unverändert.
+- Ansicht «Info», Abschnitt «Datenstand je Erlass»: Die technische Zeile «Kernbibliothek» entfällt.
+
 ## 1.5.3 (24. Dezember 2026)
 
 - Der Navigator und die eingebetteten Erlasse sind unverändert. Neu ist nur, wie die Version und die Produktdokumentation im Repository gepflegt werden. Wer Version 1.5.2 hat, muss die Datei nicht ersetzen.
