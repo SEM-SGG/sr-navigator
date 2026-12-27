@@ -7,7 +7,7 @@ import { Data, summarize, setRefLibrary, refLibraryState } from './data.js';
 export const libraryStore = createStore([]); // [{ id, summary, source: 'embedded'|'local'|'updated', order }]
 export const basketStore = createStore([]);
 export const toastStore = createStore([]);
-export const settingsStore = createStore({ origin: true });
+export const settingsStore = createStore({ origin: true, stagebar: true, originList: false });
 export const panelStore = createStore({ basket: false });
 export const jobStore = createStore(null); // laufender Abruf: { kind, id, done, total, label, error, controller }
 export const metaStore = createStore({});
@@ -47,7 +47,7 @@ export function initLibrary(emb) {
 
 export async function loadPersisted() {
   basketStore.set((await kvGet('basket', [])) || []);
-  settingsStore.set({ origin: true, ...((await kvGet('settings', {})) || {}) });
+  settingsStore.set({ ...settingsStore.get(), ...((await kvGet('settings', {})) || {}) });
   const list = (await kvGet('works', [])) || [];
   localOrder = list.map((x) => x.id);
   for (const x of list) { localIds.add(x.id); localSummaries.set(x.id, x.summary); }

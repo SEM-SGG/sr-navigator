@@ -20,11 +20,13 @@ Die Adresse im Browser führt direkt zur gewählten Bestimmung und Fassung. Kopi
 2. Speichere die Datei `sr-navigator.html` in einem Ordner deiner Wahl.
 3. Öffne die Datei mit einem Doppelklick.
 
-Die Datei und der Navigator im Browser speichern ihre Daten getrennt. Mit der Projektdatei (Ansicht **Bibliothek**) nimmst du deinen Stand von einem zum anderen mit. Bei der heruntergeladenen Datei nennt die Adresse im Browser den Ordner auf deinem Rechner. Gibst du sie weiter, öffnet sich dieselbe Stelle nur, wenn die Datei bei der empfangenden Person am selben Ort liegt.
+Die Datei und der Navigator im Browser speichern ihre Daten getrennt. Mit der Projektdatei (Ansicht **Bibliothek**) nimmst du deinen Stand von einem zum anderen mit. Bei der heruntergeladenen Datei nennt die Adresse im Browser den Ordner auf deinem Rechner. Gibst du sie weiter, öffnet sich dieselbe Stelle nur, wenn die Datei bei der empfangenden Person am selben Ort liegt. Nutze deshalb in der Ansicht **Lesen** den Eintrag **Kopieren** → **Link zu dieser Stelle**: Dieser Link führt immer zum Navigator auf der Projektseite.
 
 ## Funktionen
 
 - **Lesen:** jede Bestimmung in jeder Fassung, mit Fussnoten und Chronologie der Änderungen.
+- **Suchen:** nach Fundstellen («Art. 5 Abs. 1 Bst. a AIG») und Stichwörtern, in einem Erlass oder in der ganzen Bibliothek.
+- **Kopieren:** Zitat, Wortlaut mit Quelle oder Link zu einer Bestimmung.
 - **Vergleichen:** zwei Fassungen nebeneinander, Unterschiede auf Wortebene.
 - **Verweise:** Netz der Verweise einer Bestimmung und Verweisstruktur des ganzen Erlasses.
 - **Exportieren:** Ausschnitte als PNG oder PDF, im Hochformat A4 oder im Querformat 16:9, mit Zitat und Quelle.

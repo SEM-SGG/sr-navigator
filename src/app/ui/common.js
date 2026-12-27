@@ -73,13 +73,13 @@ export function Menu({ label, icon, items, align = 'left', className = '', varia
     const k = (e) => { if (e.key === 'Escape') { setOpen(false); const b = ref.current && ref.current.querySelector('button'); if (b) b.focus(); } };
     document.addEventListener('mousedown', f);
     document.addEventListener('keydown', k);
-    const first = ref.current && ref.current.querySelector('[role="menuitem"]');
+    const first = ref.current && ref.current.querySelector('[role="menuitem"]:not(:disabled)');
     if (first) first.focus();
     return () => { document.removeEventListener('mousedown', f); document.removeEventListener('keydown', k); };
   }, [open]);
   const onKey = (e) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    const list = [...ref.current.querySelectorAll('[role="menuitem"]')];
+    const list = [...ref.current.querySelectorAll('[role="menuitem"]:not(:disabled)')];
     const i = list.indexOf(document.activeElement);
     const n = list[(i + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length];
     if (n) { e.preventDefault(); n.focus(); }
@@ -89,7 +89,7 @@ export function Menu({ label, icon, items, align = 'left', className = '', varia
       ${icon ? html`<${Icon} name=${icon} />` : null}${label}<${Icon} name="chevron-down" />
     </button>
     ${open && html`<div class=${'menu-pop menu-' + align} role="menu">
-      ${items.map((it) => it.sep ? html`<div class="menu-sep" role="separator">${it.label || ''}</div>` : html`<button type="button" role="menuitem" class="menu-item" onClick=${() => { setOpen(false); it.onClick(); }}>${it.label}${it.hint ? html`<span class="menu-hint">${it.hint}</span>` : null}</button>`)}
+      ${items.map((it) => it.sep ? html`<div class="menu-sep" role="separator">${it.label || ''}</div>` : html`<button type="button" role="menuitem" class="menu-item" disabled=${it.disabled} onClick=${() => { setOpen(false); it.onClick(); }}>${it.label}${it.hint ? html`<span class="menu-hint">${it.hint}</span>` : null}</button>`)}
     </div>`}
   </div>`;
 }

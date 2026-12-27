@@ -43,6 +43,7 @@ function views(ctx) {
     ['lesen-vor-xml', `#/lesen?w=${AIG}&u=art_5&m=datum&d=2015-01-01`],
     ['lesen-redline', `#/lesen?w=${AIG}&u=${ctx.u}&red=1&s=${ctx.s}`],
     ['lesen-suche', `#/lesen?w=${AIG}&u=art_5&q=Einreise`],
+    ['lesen-suche-bibliothek', `#/lesen?w=${AIG}&u=art_5&q=Visum&qa=1`],
     ['lesen-filter-erlass', `#/lesen?w=${AIG}&u=${ctx.u}&act=${encodeURIComponent(ctx.act)}`],
     ['chronik', `#/chronik?w=${AIG}&u=${ctx.u}&k=${ctx.k}`],
     ['chronik-einheit', `#/chronik?w=${AIG}&u=${ctx.u}&k=*`],

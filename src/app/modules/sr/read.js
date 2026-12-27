@@ -7,12 +7,13 @@ import { OriginChip, Icon, Notice, Seg, StageStatusTag, Empty, HelpLink, LegalLa
 import { BlockList } from '../../ui/blocks.js';
 import { BlockChronology, UnitChronology, EventList } from '../../ui/chronology.js';
 import { ExportMenu } from '../../ui/exportmenu.js';
+import { CopyMenu } from '../../ui/copymenu.js';
 import { cite } from '../../lib/cite.js';
 import { safeInline } from '../../lib/sanitize.js';
-import { search } from '../../lib/search.js';
+import { search, splitWork } from '../../lib/search.js';
 import { fmtDate } from '../../lib/format.js';
 import { t, uiLang } from '../../lib/i18n.js';
-import { settingsStore, persistSettings } from '../../app.js';
+import { settingsStore, persistSettings, libraryStore, openWork, cachedWork, toast } from '../../app.js';
 import { RefsPanel } from '../../ui/refsnet.js';
 import { refsPanelStore } from '../../ui/refs-ui.js';
 
@@ -87,6 +88,42 @@ export function actsForFilter(data, lang) {
   return [...set].sort((x, y) => key(y).localeCompare(key(x)));
 }
 
+// Rollposition der Trefferliste: bleibt erhalten, wenn ein Treffer einen anderen Erlass öffnet und die Ansicht neu entsteht.
+const searchScroll = { key: null, top: 0 };
+
+/**
+ * Suche im gelesenen Erlass, in der ganzen Bibliothek oder im Erlass, den die Fundstelle nennt («Art. 5 VEV»).
+ * Andere Erlasse in der Fassung, die am selben Tag in Kraft ist (wie bei den Verweisen). run(q) setzt geöffnete Erlasse voraus.
+ */
+function useSearch({ data, route, lang, sid }) {
+  const lib = libraryStore.use();
+  const [, setTick] = useState(0);
+  const works = useMemo(() => lib.map((e) => ({ id: e.id, sr: e.summary && e.summary.sr, abbr: e.summary && e.summary.abbr })), [lib]);
+  const date = route.m === 'datum' ? route.d || data.today : sid === data.current.id ? data.today : data.stageDate(sid);
+  const plan = (q) => {
+    const { work, rest } = splitWork(q, works);
+    return { text: rest, targets: work ? [work] : route.qa === '1' ? lib.map((e) => e.id) : [data.id] };
+  };
+  const dataOf = (id) => (id === data.id ? data : cachedWork(id));
+  const open = (targets) => Promise.all(targets.filter((id) => !dataOf(id)).map(openWork));
+  const run = ({ text, targets }) => targets.map((id) => {
+    const d = dataOf(id);
+    if (!d) return { id, loading: true };
+    const stage = id === data.id ? sid : d.stageAt(date);
+    if (!stage || !d.langs.includes(lang)) return { id, d, none: true };
+    return { id, d, stage, res: search(d, text, lang, stage, targets.length > 1 ? 50 : 150) };
+  });
+  const cur = route.q ? plan(route.q) : null;
+  const missing = cur ? cur.targets.filter((id) => !dataOf(id)).join('|') : '';
+  useEffect(() => {
+    let alive = true;
+    if (missing) open(missing.split('|')).then(() => { if (alive) setTick((x) => x + 1); }).catch((e) => { console.error(e); if (alive) toast(t('app.openFailed', { msg: e.message }), 'error'); });
+    return () => { alive = false; };
+  }, [missing]);
+  const groups = useMemo(() => (cur ? run(cur) : null), [data, route.q, route.qa, lang, sid, date, lib, missing]);
+  return { groups, date, plan, open, run };
+}
+
 function Toc({ data, route, stageId, lang, activeUnit }) {
   const kids = useMemo(() => buildTree(data), [data]);
   const [q, setQ] = useState(route.q || '');
@@ -103,7 +140,7 @@ function Toc({ data, route, stageId, lang, activeUnit }) {
     return r;
   };
   const sid = stageId || data.current.id;
-  const res = useMemo(() => (route.q ? search(data, route.q, lang, sid) : null), [data, route.q, lang, sid]);
+  const { groups, date, plan, open, run } = useSearch({ data, route, lang, sid });
   const roots = kids.get(null) || [];
   const scrollRef = useRef();
   useEffect(() => {
@@ -111,18 +148,42 @@ function Toc({ data, route, stageId, lang, activeUnit }) {
     if (!el) return;
     const box = scrollRef.current.getBoundingClientRect(), r = el.getBoundingClientRect();
     if (r.top < box.top || r.bottom > box.bottom) scrollRef.current.scrollTop += r.top - box.top - box.height / 3;
-  }, [activeUnit, !!res]);
-  const acts = useMemo(() => actsForFilter(data, lang), [data, lang]);
-  const submit = (e) => {
-    e.preventDefault();
-    const r = search(data, q, lang, sid);
-    if (r.refs.length === 1 && !r.hits.length) go({ view: 'lesen', u: r.refs[0].unit, k: r.refs[0].key, q: null });
-    else go({ q: q || null });
+  }, [activeUnit, !!groups]);
+  const searchKey = `${route.q}|${route.qa}|${lang}`;
+  const loaded = !!groups && !groups.some((g) => g.loading);
+  useLayoutEffect(() => {
+    if (loaded && scrollRef.current) scrollRef.current.scrollTop = searchScroll.key === searchKey ? searchScroll.top : 0;
+  }, [loaded, searchKey]);
+  /** Fundstelle oder Treffer öffnen, auch in einem anderen Erlass; die Trefferliste bleibt stehen (keep). */
+  const openHit = (g, unit, key, keep = true) => {
+    if (keep && scrollRef.current) Object.assign(searchScroll, { key: searchKey, top: scrollRef.current.scrollTop });
+    const q = keep ? {} : { q: null };
+    if (g.id === data.id) go({ view: 'lesen', u: unit, k: key, ...q });
+    else go({ view: 'lesen', w: g.id, u: unit, k: key, s: route.m === 'datum' || g.stage === g.d.current.id ? null : g.stage, a: null, b: null, act: null, ...q });
   };
-  const summary = res ? [
+  const acts = useMemo(() => actsForFilter(data, lang), [data, lang]);
+  const submit = async (e) => {
+    e.preventDefault();
+    const p = plan(q);
+    if (q.trim()) {
+      try { await open(p.targets); } catch (err) { console.error(err); }
+      const found = run(p);
+      const refs = found.flatMap((g) => (g.res ? g.res.refs.map((r) => ({ g, r })) : []));
+      if (refs.length === 1 && !found.some((g) => g.res && g.res.hits.length)) {
+        const { g, r } = refs[0];
+        if (r.partial) toast(t('read.search.partial', { cite: q.trim() }), 'warning');
+        openHit(g, r.unit, r.key, false);
+        return;
+      }
+    }
+    go({ q: q.trim() || null });
+  };
+  const sumOf = (res) => [
     res.refs.length ? t('read.search.units', { n: res.refs.length }) : '',
     res.total ? t('read.search.hits', { n: res.total }) : '',
-  ].filter(Boolean).join(', ') + (res.total > res.hits.length ? ' ' + t('read.search.first', { n: res.hits.length }) : '') : '';
+  ].filter(Boolean).join(', ') + (res.total > res.hits.length ? ' ' + t('read.search.first', { n: res.hits.length }) : '');
+  const many = !!groups && (groups.length > 1 || groups[0].id !== data.id);
+  const shown = groups ? groups.filter((g) => g.loading || g.none || g.res.refs.length || g.res.total) : [];
   stageId = sid; // vor der ersten Fassung mit Wortlaut: Gliederung der geltenden Fassung
   return html`<aside class="toc" aria-label=${t('read.toc.label')}>
     <div class="toc-head">
@@ -130,24 +191,31 @@ function Toc({ data, route, stageId, lang, activeUnit }) {
         <label class="sr" for="toc-q">${t('read.search.label')}</label>
         <${Icon} name="search" />
         <input id="toc-q" type="search" placeholder=${t('read.search.placeholder')} title=${t('read.search.placeholder')} value=${q} onInput=${(e) => setQ(e.target.value)} />
-        ${route.q ? html`<button type="button" class="btn-icon is-bare" aria-label=${t('read.search.reset')} title=${t('read.search.reset')} onClick=${() => { setQ(''); go({ q: null }); }}><${Icon} name="close" /></button>` : null}
+        ${route.q ? html`<button type="button" class="btn-icon is-bare" aria-label=${t('read.search.reset')} title=${t('read.search.reset')} onClick=${() => { setQ(''); go({ q: null, qa: '0' }); }}><${Icon} name="close" /></button>` : null}
       </form>
-      <div class="toc-filters">
+      ${groups ? html`<div class="toc-scope"><${Seg} size="sm" label=${t('read.search.scope')} value=${route.qa === '1' ? '1' : '0'} onChange=${(v) => go({ qa: v }, { replace: true })} options=${[
+        { value: '0', label: data.abbr(uiLang()) }, { value: '1', label: t('read.search.scopeAll') },
+      ]} /></div>` : html`<div class="toc-filters">
         <label class="check"><input type="checkbox" checked=${onlyChanged} onChange=${(e) => go({ ch: e.target.checked ? '1' : '0' }, { replace: true })} />${t('read.toc.onlyChanged', { date: fmtDate(data.first.date) })}</label>
         <label class="field field-row"><span class="field-label">${t('read.toc.actFilter')}</span>
           <select id="toc-act" value=${actF || ''} onChange=${(e) => go({ act: e.target.value || null }, { replace: true })}>
             <option value="">${t('read.toc.allActs')}</option>
             ${acts.map((c) => html`<option value=${c} title=${data.actName(c)}>${data.actCode(c)}${data.actInForce(c)[0] ? ' (' + data.actInForce(c)[0].slice(0, 4) + ')' : ''}</option>`)}
           </select></label>
-      </div>
+      </div>`}
     </div>
     <div class="toc-scroll" ref=${scrollRef}>
-      ${res ? html`<div class="search-res" aria-live="polite">
-          <p class="search-sum">${summary || t('read.search.none')}</p>
-          <ul>
-            ${res.refs.map((r) => { const ti = data.unitTitle(r.unit, lang, sid); return html`<li><a href="#" class="sr-unit" onClick=${(e) => { e.preventDefault(); go({ view: 'lesen', u: r.unit, k: r.key }); }}><b>${capFirst(uiCite(data, r.unit, r.key, false))}</b> <${TitleText} ti=${ti} lang=${lang} /></a></li>`; })}
-            ${res.hits.map((h) => html`<li><a href="#" onClick=${(e) => { e.preventDefault(); go({ view: 'lesen', u: h.unit, k: h.key }); }}><b>${capFirst(uiCite(data, h.unit, h.key, false))}</b><span class="sr-snip" lang=${lang} dangerouslySetInnerHTML=${{ __html: h.html }}></span></a></li>`)}
-          </ul>
+      ${groups ? html`<div class="search-res" aria-live="polite">
+          ${loaded && !groups.some((g) => g.res && (g.res.refs.length || g.res.total)) ? html`<p class="search-sum">${t('read.search.none')}</p>` : null}
+          ${shown.map((g) => html`<section class="search-group" key=${g.id}>
+            ${many && g.d ? html`<h3 class="search-work">${g.d.abbr(uiLang())}</h3>` : null}
+            ${g.loading ? html`<p class="search-sum">${t('common.loading')}</p>` : g.none ? html`<p class="search-sum">${t('read.search.noStage', { date: fmtDate(date) })}</p>` : html`
+            <p class="search-sum">${sumOf(g.res)}</p>
+            <ul>
+              ${g.res.refs.map((r) => html`<li><a href="#" class="sr-unit" onClick=${(e) => { e.preventDefault(); openHit(g, r.unit, r.key); }}><b>${capFirst(uiCite(g.d, r.unit, r.key, false))}</b> <${TitleText} ti=${g.d.unitTitle(r.unit, lang, g.stage)} lang=${lang} /></a></li>`)}
+              ${g.res.hits.map((h) => html`<li><a href="#" onClick=${(e) => { e.preventDefault(); openHit(g, h.unit, h.key); }}><b>${capFirst(uiCite(g.d, h.unit, h.key, false))}</b><span class="sr-snip" lang=${lang} dangerouslySetInnerHTML=${{ __html: h.html }}></span></a></li>`)}
+            </ul>`}
+          </section>`)}
         </div>`
       : html`<nav aria-label=${t('read.toc.outline')}><ul class="toc-tree">${roots.filter(filter).map((e) => (UNIT_TYPES.has(e.type)
           ? html`<${TocUnit} data=${data} entry=${e} route=${route} stageId=${stageId} lang=${lang} activeUnit=${activeUnit} />`
@@ -195,7 +263,7 @@ export function StageBar({ data, unitId, lang, value, onPick }) {
   </div>`;
 }
 
-function StagePicker({ data, unitId, lang, stageId }) {
+function StagePicker({ data, unitId, lang, stageId, bar }) {
   const prev = data.prevStage(stageId), next = data.nextStage(stageId);
   const pick = (s) => go({ s, m: 'stand' }, { replace: true });
   return html`<div class="stage-picker">
@@ -206,7 +274,7 @@ function StagePicker({ data, unitId, lang, stageId }) {
       <button type="button" class="btn-icon" aria-label=${t('read.stageNext')} title=${t('read.stageNext')} disabled=${!next} onClick=${() => next && pick(next.id)}><${Icon} name="chevron-right" /></button>
       <button type="button" class="btn btn-quiet btn-sm" disabled=${stageId === data.current.id} onClick=${() => pick(data.current.id)}><${Icon} name="calendar" />${t('read.stageToday')}</button>
     </div>
-    <${StageBar} data=${data} unitId=${unitId} lang=${lang} value=${stageId} onPick=${pick} />
+    ${bar ? html`<${StageBar} data=${data} unitId=${unitId} lang=${lang} value=${stageId} onPick=${pick} />` : null}
   </div>`;
 }
 
@@ -241,7 +309,10 @@ function ChronPanel({ data, unitId, k, lang, stageId, onClose, onPick }) {
         <p class="panel-kicker">${refs ? t('refs.title') : t('chron.title')}</p>
         <h2 class="panel-title">${uiCite(data, unitId, unitLevel ? null : k)}</h2>
       </div>
-      <button type="button" class="btn-icon is-bare" aria-label=${t('chron.close')} title=${t('chron.close')} onClick=${onClose}><${Icon} name="close" /></button>
+      <div class="panel-actions">
+        <${CopyMenu} data=${data} unitId=${unitId} k=${k} lang=${lang} stageId=${stageId} small />
+        <button type="button" class="btn-icon is-bare" aria-label=${t('chron.close')} title=${t('chron.close')} onClick=${onClose}><${Icon} name="close" /></button>
+      </div>
     </div>
     <div class="panel-tools">
       <${Seg} size="sm" label=${t('chron.display')} value=${mode} onChange=${setMode} options=${modeOpts} />
@@ -258,6 +329,8 @@ function ChronPanel({ data, unitId, k, lang, stageId, onClose, onPick }) {
 }
 
 // ------------------------------------------------------------ Bestimmung
+const setSetting = (patch) => { settingsStore.set({ ...settingsStore.get(), ...patch }); persistSettings(); };
+
 function UnitHeader({ data, unitId, version, lang, stageId }) {
   const meta = data.unitMeta(unitId, lang);
   const ti = version && !version.repealed ? data.unitTitle(unitId, lang, stageId) : { html: '', text: '' };
@@ -274,7 +347,7 @@ function UnitHeader({ data, unitId, version, lang, stageId }) {
   </header>`;
 }
 
-function OriginLegend({ data, version, route }) {
+function OriginLegend({ data, version, route, names }) {
   if (!version || !version.blocks) return null;
   const acts = [...new Set(version.blocks.map((b) => b.o).filter((o) => o && !data.isBase(o)))];
   if (!acts.length) return html`<div class="act-legend"><h2 class="act-legend-title">${t('read.originBy')}</h2><p class="muted">${t('read.originBase')}</p></div>`;
@@ -284,10 +357,12 @@ function OriginLegend({ data, version, route }) {
     const fut = ds.filter((d) => d > data.today), past = ds.filter((d) => d <= data.today);
     return [past.length ? t('blocks.inForceSince', { date: past.map((d) => fmtDate(d)).join(', ') }) : '', fut.length ? t('blocks.inForceFrom', { date: fut.map((d) => fmtDate(d)).join(', ') }) : ''].filter(Boolean).join('; ');
   };
-  return html`<div class="act-legend">
+  // Eingeklappt stehen die Fundstellen in einer Zeile; die Bezeichnungen bleiben im Dokument, damit der Ausdruck sie zeigt.
+  return html`<div class=${'act-legend' + (names ? '' : ' is-short')}>
     <h2 class="act-legend-title">${t('read.originBy')}</h2>
     <ul class="act-legend-list">
-      ${acts.map((c) => { const nm = data.actName(c) !== data.actCode(c) ? data.actName(c) : ''; const w = when(c); return html`<li class="act-legend-item"><${OriginChip} data=${data} act=${c} selected=${route.act === c} active=${route.act === c} onClick=${() => go({ act: route.act === c ? null : c }, { replace: true })} title=${t('read.originToggle', { name: data.actName(c) })} /><span class="small">${[nm, w].filter(Boolean).join(', ')}</span></li>`; })}
+      ${acts.map((c) => { const nm = data.actName(c) !== data.actCode(c) ? data.actName(c) : ''; const w = when(c); return html`<li class="act-legend-item"><${OriginChip} data=${data} act=${c} selected=${route.act === c} active=${route.act === c} onClick=${() => go({ act: route.act === c ? null : c }, { replace: true })} title=${t('read.originToggle', { name: data.actName(c) })} /><span class="small act-name">${[nm, w].filter(Boolean).join(', ')}</span></li>`; })}
+      <li class="act-legend-more"><button type="button" class="link small" aria-expanded=${names ? 'true' : 'false'} onClick=${() => setSetting({ originList: !names })}>${t(names ? 'read.originNamesHide' : 'read.originNames')}</button></li>
     </ul>
   </div>`;
 }
@@ -340,10 +415,11 @@ export function Read({ data, route }) {
           <span class="spacer"></span>
           <div class="tool-cluster"><${LegalLangSwitch} data=${data} route=${route} /><${HelpLink} sec="lesen" /></div>
         </div>
-        ${mode === 'stand' ? html`<${StagePicker} data=${data} unitId=${unitId} lang=${lang} stageId=${stageId} />` : null}
+        ${mode === 'stand' ? html`<${StagePicker} data=${data} unitId=${unitId} lang=${lang} stageId=${stageId} bar=${settings.stagebar} />` : null}
         <div class="toolbar toolbar-checks">
           <label class="check"><input type="checkbox" checked=${redline} onChange=${(e) => go({ red: e.target.checked ? '1' : '0' }, { replace: true })} />${t('read.redline')}</label>
-          <label class="check"><input type="checkbox" checked=${settings.origin} onChange=${(e) => { settingsStore.set({ ...settings, origin: e.target.checked }); persistSettings(); }} />${t('read.originMarks')}</label>
+          <label class="check"><input type="checkbox" checked=${settings.origin} onChange=${(e) => setSetting({ origin: e.target.checked })} />${t('read.originMarks')}</label>
+          ${mode === 'stand' ? html`<label class="check"><input type="checkbox" checked=${settings.stagebar} onChange=${(e) => setSetting({ stagebar: e.target.checked })} />${t('read.stagebarToggle')}</label>` : null}
         </div>
       </div>
 
@@ -368,10 +444,11 @@ export function Read({ data, route }) {
           : version.repealed ? html`<${Empty} title=${t('read.empty.repealed')}>${t('read.empty.repealedText', { stage: data.stageLabel(version.stage) })}</${Empty}>`
           : html`
             <div class="unit-bar">
-              <${OriginLegend} data=${data} version=${version} route=${route} />
+              <${OriginLegend} data=${data} version=${version} route=${route} names=${settings.originList} />
               <div class="unit-actions">
                 <button type="button" class="btn btn-secondary" onClick=${() => go({ k: '*' })}><${Icon} name="clock" />${t('read.unitChron')}</button>
                 <button type="button" class="btn btn-tertiary" onClick=${() => go({ view: 'vergleich', u: unitId, k: null, cm: 'stand', a: prevStage ? (lastChange && lastChange.stage === stageId ? prevStage.id : (data.prevStage(lastChange ? lastChange.stage : stageId) || data.first).id) : data.first.id, b: stageId })}><${Icon} name="columns" />${t('read.compare')}</button>
+                <${CopyMenu} data=${data} unitId=${unitId} k=${null} lang=${lang} stageId=${stageId} />
               </div>
             </div>
             <p class="hint"><${Icon} name="clock" />${t('read.hint')}</p>

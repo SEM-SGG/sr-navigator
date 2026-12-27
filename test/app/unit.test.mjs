@@ -17,6 +17,7 @@ import fr from '../../src/app/i18n/fr.js';
 import it from '../../src/app/i18n/it.js';
 import './refs-model.test.mjs'; // Verweisnetz und Verweisstruktur (SPEC §12.3)
 import './release.test.mjs'; // Version und Hinweis auf eine neuere Version
+import './copy-search.test.mjs'; // Suche nach Fundstellen und mehreren Wörtern, Kopieren (SPEC §21)
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const art = (num) => ({ type: 'article', num });

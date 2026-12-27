@@ -22,6 +22,7 @@ export const DEFAULTS = {
   act: null,    // Filter bzw. Hervorhebung eines ändernden Erlasses (oc/…)
   ch: '0',      // Filter nur geänderte
   q: null,      // Suchbegriff
+  qa: '0',      // Suche in der ganzen Bibliothek
   sec: null,    // Anleitung: Abschnitt
   ui: null,     // Oberflächensprache (de | fr | it); wird immer in den Hash geschrieben
 };

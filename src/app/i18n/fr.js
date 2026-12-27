@@ -44,9 +44,11 @@ export default {
       onlyChanged: 'unités modifiées depuis le {date}', actFilter: 'Acte', allActs: 'tous les actes', noMatch: 'Aucune unité ne correspond au filtre.',
     },
     search: {
-      label: 'Recherche', placeholder: 'art. 5, annexe 1 ou mot-clé', reset: 'Réinitialiser la recherche',
+      label: 'Recherche', placeholder: 'art. 5, al. 1 ou mots-clés', reset: 'Réinitialiser la recherche',
       units: { one: '{n} unité', other: '{n} unités' }, hits: { one: '{n} passage', other: '{n} passages' },
       first: '({n} premiers)', none: 'Aucun résultat dans la version choisie.',
+      scope: 'Domaine de recherche', scopeAll: 'toute la bibliothèque', noStage: 'Au {date}, aucune version avec texte dans cette langue.',
+      partial: '{cite}: cette subdivision n’existe pas dans la version choisie. Le niveau supérieur est affiché.',
     },
     stagebar: {
       label: 'Versions par année', changesUnit: 'modifie cette unité', absent: 'unité absente de cette version',
@@ -57,6 +59,7 @@ export default {
     onFedlex: 'Version sur Fedlex',
     originBy: 'Texte issu de', originBase: 'Texte de l’acte de base, sans note de modification.',
     originToggle: 'Mettre en évidence {name}',
+    originNames: 'Afficher les titres', originNamesHide: 'Masquer les titres', stagebarToggle: 'Barre des versions',
     mode: { label: 'Vue', stand: 'Choisir une version', datum: 'En vigueur le …' },
     date: 'Date', redline: 'Modifications par rapport à la version précédente', originMarks: 'Origine en marge',
     notice: {
@@ -114,6 +117,11 @@ export default {
     missingLang: 'manque dans une langue', repealedOld: 'Abrogée dans l’ancienne version.', repealedNew: 'Abrogée dans la nouvelle version.',
     new: 'nouveau', notInOld: 'L’unité n’existe pas encore dans l’ancienne version.',
     noBlocks: 'Aucun bloc.', noDiff: 'Aucune différence entre les versions choisies.', openInText: 'Afficher dans le texte et ouvrir la chronologie',
+  },
+  copy: {
+    menu: 'Copier', cite: 'Référence', text: 'Texte avec source', link: 'Lien vers ce passage', noText: 'absent de cette version',
+    doneCite: 'Référence copiée: {cite}', doneText: 'Texte avec source copié: {cite}', doneLink: 'Lien copié: {cite}, {stage}. Il ouvre le Navigator sur la page du projet.',
+    linkLocal: 'Le destinataire doit d’abord ajouter l’acte dans la bibliothèque.', failed: 'Le navigateur a refusé la copie. Sélectionner le texte et le copier avec Ctrl+C.',
   },
   export: {
     label: 'Exporter la fiche', short: 'Exporter', busy: 'Export en cours …', done: '{kind} créé.', failed: 'Échec de l’export: {msg}',
@@ -346,9 +354,10 @@ export default {
         'Choisir les langues du texte juridique et, pour le résultat voulu, [[lib.add]]. La progression indique chaque fichier; [[lib.job.cancel]] arrête.',
       ], after: 'Les actes ajoutés restent enregistrés dans le navigateur. Pour un autre ordinateur, sauvegarder le [[lib.project.title]].' },
       lesen: { title: 'Trouver et lire une disposition', steps: [
-        'Dans [[nav.lesen]], choisir une unité dans la table des matières ou chercher en haut, p. ex. «art. 5» ou un mot-clé.',
-        'Choisir la version par la liste, les flèches ou la barre par année; [[read.stageToday]] revient à la version en vigueur.',
-        'La marge indique l’origine de chaque passage par sa référence RO. Sous le texte figurent les notes de la source avec des liens vers Fedlex.',
+        'Dans [[nav.lesen]], choisir une unité dans la table des matières ou chercher en haut, p. ex. «art. 5, al. 1, let. a», «art. 3 LAsi» ou des mots-clés.',
+        'Plusieurs mots-clés trouvent d’abord les dispositions, puis les unités entières qui les contiennent tous. Une suite de mots entre guillemets trouve exactement cette suite. [[read.search.scopeAll]] cherche dans tous les actes de la bibliothèque, chacun dans sa version du même jour.',
+        'Choisir la version par la liste, les flèches ou la barre par année; [[read.stageToday]] revient à la version en vigueur. Pour gagner de la place, désactiver la [[read.stagebarToggle]].',
+        'La marge indique l’origine de chaque passage par sa référence RO. [[read.originNames]] indique les titres des actes modificateurs. Sous le texte figurent les notes de la source avec des liens vers Fedlex.',
         '[[read.redline]] montre ce que la version choisie modifie par rapport à la précédente.',
       ] },
       inkraft: { title: 'Voir le texte en vigueur à une date', steps: [
@@ -368,6 +377,12 @@ export default {
         'Dans [[nav.vergleich]], choisir le type [[compare.byLang]].',
         'Choisir la version ainsi que les langues de gauche et de droite. Les trois versions linguistiques font également foi.',
       ] },
+      kopieren: { title: 'Copier une référence, un texte ou un lien', steps: [
+        'Dans le texte, cliquer sur une disposition et ouvrir [[copy.menu]] dans le volet de droite. Pour l’unité entière, [[copy.menu]] se trouve au-dessus du texte.',
+        '[[copy.cite]] copie la référence dans la langue de l’interface, p. ex. «art. 5, al. 1, let. a, LEI».',
+        '[[copy.text]] copie la référence, le texte et la source dans la langue du texte juridique, sans les notes. Un alinéa comprend ses lettres et ses chiffres.',
+        '[[copy.link]] copie une adresse vers le Navigator sur la page du projet, avec la version choisie.',
+      ] },
       export: { title: 'Exporter en PNG ou PDF', steps: [
         'Dans la chronologie ou la comparaison, ouvrir [[export.label]].',
         'Choisir PNG ou PDF en portrait A4 ou en paysage 16:9. Le titre contient la citation, le pied de page la source et la force obligatoire.',
@@ -383,9 +398,9 @@ export default {
         'L’outil ouvert par le lien et le fichier téléchargé enregistrent leurs données séparément. Le fichier de projet permet de reprendre son travail de l’un à l’autre.',
       ] },
       links: { title: 'Transmettre un passage', steps: [
-        'L’adresse dans le navigateur contient l’acte, l’unité, la disposition, la version et la langue. La copier et la transmettre.',
-        'Ouvert par le lien de la page du projet: l’adresse copiée ouvre le même passage pour tous les destinataires.',
-        'Ouvert comme fichier téléchargé: l’adresse indique le dossier sur son propre ordinateur. Elle n’ouvre le même passage que si le fichier se trouve au même endroit chez le destinataire.',
+        'Dans [[nav.lesen]], sous [[copy.menu]], choisir [[copy.link]] et transmettre le lien. Il ouvre pour tous les destinataires le même passage dans la même version, même si vous travaillez avec le fichier téléchargé.',
+        'Pour les autres vues, copier l’adresse dans le navigateur. Elle contient l’acte, l’unité, la disposition, la version et la langue.',
+        'Avec le fichier téléchargé, l’adresse dans le navigateur indique le dossier sur son propre ordinateur. Elle n’ouvre le même passage que si le fichier se trouve au même endroit chez le destinataire.',
       ], after: 'Les actes ajoutés soi-même doivent d’abord être ajoutés aussi par le destinataire dans la [[nav.bibliothek]].' },
       uebersicht: { title: 'Aperçu d’un acte', steps: [
         'L’[[nav.uebersicht]] présente les chiffres clés, la [[ov.tl.title]], les [[ov.acts.title]], la [[ov.mx.title]] et les [[ov.pend.title]].',

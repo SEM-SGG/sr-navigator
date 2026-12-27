@@ -45,9 +45,11 @@ export default {
       onlyChanged: 'seit {date} geänderte Einheiten', actFilter: 'Erlass', allActs: 'alle Erlasse', noMatch: 'Keine Einheit entspricht dem Filter.',
     },
     search: {
-      label: 'Suche', placeholder: 'Art. 5, Anhang 1 oder Stichwort', reset: 'Suche zurücksetzen',
+      label: 'Suche', placeholder: 'Art. 5 Abs. 1 oder Stichwörter', reset: 'Suche zurücksetzen',
       units: { one: '{n} Einheit', other: '{n} Einheiten' }, hits: { one: '{n} Textstelle', other: '{n} Textstellen' },
       first: '(erste {n})', none: 'Keine Treffer in der gewählten Fassung.',
+      scope: 'Suchbereich', scopeAll: 'ganze Bibliothek', noStage: 'Am {date} keine Fassung mit Wortlaut in dieser Sprache.',
+      partial: '{cite}: Diese Unterteilung gibt es in der gewählten Fassung nicht. Angezeigt wird die nächsthöhere Ebene.',
     },
     stagebar: {
       label: 'Fassungen nach Jahr', changesUnit: 'ändert diese Einheit', absent: 'Einheit in dieser Fassung nicht vorhanden',
@@ -58,6 +60,7 @@ export default {
     onFedlex: 'Fassung auf Fedlex',
     originBy: 'Wortlaut geprägt durch', originBase: 'Wortlaut des Grunderlasses, ohne Änderungshinweis.',
     originToggle: '{name} hervorheben',
+    originNames: 'Bezeichnungen zeigen', originNamesHide: 'Bezeichnungen ausblenden', stagebarToggle: 'Leiste der Fassungen',
     mode: { label: 'Sicht', stand: 'Fassung wählen', datum: 'In Kraft am …' },
     date: 'Datum', redline: 'Änderungen gegenüber Vorfassung', originMarks: 'Herkunft am Rand',
     notice: {
@@ -115,6 +118,11 @@ export default {
     missingLang: 'fehlt in einer Sprache', repealedOld: 'In der alten Fassung aufgehoben.', repealedNew: 'In der neuen Fassung aufgehoben.',
     new: 'neu', notInOld: 'Die Einheit besteht in der alten Fassung noch nicht.',
     noBlocks: 'Keine Blöcke.', noDiff: 'Keine Unterschiede zwischen den gewählten Fassungen.', openInText: 'Im Text zeigen und Chronologie öffnen',
+  },
+  copy: {
+    menu: 'Kopieren', cite: 'Zitat', text: 'Wortlaut mit Quelle', link: 'Link zu dieser Stelle', noText: 'in dieser Fassung nicht vorhanden',
+    doneCite: 'Zitat kopiert: {cite}', doneText: 'Wortlaut mit Quelle kopiert: {cite}', doneLink: 'Link kopiert: {cite}, {stage}. Er öffnet den Navigator auf der Projektseite.',
+    linkLocal: 'Der Empfänger muss den Erlass zuerst in der Bibliothek hinzufügen.', failed: 'Der Browser hat das Kopieren verweigert. Den Text markieren und mit Ctrl+C kopieren.',
   },
   export: {
     label: 'Karte exportieren', short: 'Exportieren', busy: 'Export läuft …', done: '{kind} erstellt.', failed: 'Export fehlgeschlagen: {msg}',
@@ -347,9 +355,10 @@ export default {
         'Sprachen des Rechtstexts wählen und beim Treffer [[lib.add]] wählen. Der Fortschritt zeigt jede Datei; [[lib.job.cancel]] bricht ab.',
       ], after: 'Hinzugefügte Erlasse bleiben im Browser gespeichert. Für einen anderen Rechner die [[lib.project.title]] sichern.' },
       lesen: { title: 'Bestimmung finden und lesen', steps: [
-        'In [[nav.lesen]] links im Inhaltsverzeichnis eine Einheit wählen oder oben suchen, z. B. «Art. 5» oder ein Stichwort.',
-        'Die Fassung über die Auswahlliste, die Pfeile oder die Leiste nach Jahren wählen; [[read.stageToday]] springt zur geltenden Fassung.',
-        'Am Rand steht die Herkunft jeder Textstelle als AS-Fundstelle. Unter dem Text stehen die Fussnoten der Quelle mit Links zu Fedlex.',
+        'In [[nav.lesen]] links im Inhaltsverzeichnis eine Einheit wählen oder oben suchen, z. B. «Art. 5 Abs. 1 Bst. a», «Art. 3 AsylG» oder Stichwörter.',
+        'Mehrere Stichwörter finden zuerst Bestimmungen, danach ganze Einheiten, in denen alle vorkommen. Eine Wortfolge in Anführungszeichen («Dublin-Verfahren einleiten») findet genau diese. [[read.search.scopeAll]] sucht in allen Erlassen der Bibliothek, je in der Fassung vom selben Tag.',
+        'Die Fassung über die Auswahlliste, die Pfeile oder die Leiste nach Jahren wählen; [[read.stageToday]] springt zur geltenden Fassung. Für mehr Platz die [[read.stagebarToggle]] ausschalten.',
+        'Am Rand steht die Herkunft jeder Textstelle als AS-Fundstelle. [[read.originNames]] nennt die Titel der ändernden Erlasse. Unter dem Text stehen die Fussnoten der Quelle mit Links zu Fedlex.',
         '[[read.redline]] zeigt, was die gewählte Fassung gegenüber der Vorfassung ändert.',
       ] },
       inkraft: { title: 'Geltenden Wortlaut an einem Datum sehen', steps: [
@@ -369,6 +378,12 @@ export default {
         'In [[nav.vergleich]] die Vergleichsart [[compare.byLang]] wählen.',
         'Fassung sowie linke und rechte Sprache wählen. Die drei Sprachfassungen sind gleichermassen verbindlich.',
       ] },
+      kopieren: { title: 'Zitat, Wortlaut oder Link kopieren', steps: [
+        'Im Text eine Bestimmung anklicken und in der Leiste rechts [[copy.menu]] öffnen. Für die ganze Einheit steht [[copy.menu]] über dem Text.',
+        '[[copy.cite]] kopiert das Zitat in der Sprache der Oberfläche, z. B. «Art. 5 Abs. 1 Bst. a AIG».',
+        '[[copy.text]] kopiert Zitat, Text und Quelle in der Sprache des Rechtstexts, ohne Fussnoten. Zu einem Absatz gehören seine Buchstaben und Ziffern.',
+        '[[copy.link]] kopiert eine Adresse zum Navigator auf der Projektseite, mit der gewählten Fassung.',
+      ] },
       export: { title: 'Als PNG oder PDF exportieren', steps: [
         'In Chronologie oder Vergleich [[export.label]] öffnen.',
         'PNG oder PDF im Hochformat A4 oder im Querformat 16:9 wählen. Der Titel enthält das Zitat, die Fusszeile Quelle und Verbindlichkeit.',
@@ -384,9 +399,9 @@ export default {
         'Der Navigator über den Link und die heruntergeladene Datei speichern getrennt. Mit der Projektdatei nehmen Sie den Stand vom einen zum anderen mit.',
       ] },
       links: { title: 'Stellen weitergeben', steps: [
-        'Die Adresse im Browser enthält Erlass, Einheit, Bestimmung, Fassung und Sprache. Kopieren und weitergeben.',
-        'Über den Link der Projektseite geöffnet: Die kopierte Adresse öffnet bei allen Empfängern dieselbe Stelle.',
-        'Als heruntergeladene Datei geöffnet: Die Adresse nennt den Ordner auf dem eigenen Rechner. Sie öffnet dieselbe Stelle allein dann, wenn die Datei beim Empfänger am selben Ort liegt.',
+        'In [[nav.lesen]] unter [[copy.menu]] den Eintrag [[copy.link]] wählen und den Link weitergeben. Er öffnet bei allen Empfängern dieselbe Stelle in derselben Fassung, auch wenn Sie mit der heruntergeladenen Datei arbeiten.',
+        'Für andere Ansichten die Adresse im Browser kopieren. Sie enthält Erlass, Einheit, Bestimmung, Fassung und Sprache.',
+        'Bei der heruntergeladenen Datei nennt die Adresse im Browser den Ordner auf dem eigenen Rechner. Sie öffnet dieselbe Stelle allein dann, wenn die Datei beim Empfänger am selben Ort liegt.',
       ], after: 'Selbst hinzugefügte Erlasse muss der Empfänger zuerst ebenfalls in der [[nav.bibliothek]] hinzufügen.' },
       uebersicht: { title: 'Übersicht eines Erlasses', steps: [
         'Die [[nav.uebersicht]] zeigt Kennzahlen, den [[ov.tl.title]], die [[ov.acts.title]], die [[ov.mx.title]] und die [[ov.pend.title]].',

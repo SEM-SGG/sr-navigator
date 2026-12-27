@@ -16,6 +16,15 @@ const num = (v, fallback) => (Number.isFinite(v) && v > 0 ? v : fallback);
 const isHosted = (href, siteUrl) => !!siteUrl && typeof href === 'string' && href.startsWith('https:') && href.startsWith(siteUrl);
 
 /**
+ * Grundadresse für weitergegebene Links: der gehostete Navigator, auch wenn die Datei lokal geöffnet ist. Eine Adresse
+ * file:///… wäre für andere wertlos. Ohne Projektseite in der Konfiguration bleibt die Adresse der Seite.
+ */
+export function shareBase(info, href) {
+  if (info && info.siteUrl && !info.hosted) return info.siteUrl + 'app/';
+  return String(href || '').replace(/#.*$/, '');
+}
+
+/**
  * Angaben zur Veröffentlichung aus den eingebetteten Metadaten. Fehlt die Konfiguration, gibt es weder Prüfung noch Hinweis.
  * href ist die Adresse der Seite (location.href); hosted ist true, wenn sie unter siteUrl liegt.
  */

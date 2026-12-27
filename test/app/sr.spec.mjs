@@ -247,6 +247,85 @@ test('Lesen: Fassungswahl über Liste, Pfeile und Leiste, Sicht «In Kraft am»,
   expect(log.errors).toEqual([]);
 });
 
+test('Suche: Fundstelle mit Buchstabe, anderer Erlass, ganze Bibliothek; die Trefferliste bleibt beim Wechsel des Erlasses', async ({ page }) => {
+  const log = await open(page, `#/lesen?w=${AIG}&u=art_1`);
+  const find = async (q) => { await page.fill('#toc-q', q); await page.press('#toc-q', 'Enter'); };
+  await find('Art. 5 Abs. 1 Bst. a');
+  await expect(page).toHaveURL(/u=art_5&k=p1\.a&/);
+  await expect(page.locator('aside.panel .panel-title')).toHaveText('Art. 5 Abs. 1 Bst. a AIG');
+  await find('Art. 5 Abs. 99');
+  await expect(page.locator('.toast-warning')).toContainText('Diese Unterteilung gibt es in der gewählten Fassung nicht');
+  await find('Art. 3 AsylG');
+  await expect(page).toHaveURL(/w=cc-1999-358&u=art_3&/);
+  await expect(page.locator('.unit-meta')).toContainText('Art. 3 AsylG');
+  await nav(page, `#/lesen?w=${AIG}`);
+  await find('Visum');
+  await expect(page.locator('.search-work')).toHaveCount(0);
+  await page.getByRole('button', { name: 'ganze Bibliothek' }).click();
+  await expect(page).toHaveURL(/qa=1/);
+  await expect(page.locator('.search-work', { hasText: 'VEV' })).toBeVisible();
+  const works = await page.locator('.search-work').allTextContents();
+  const hit = page.locator('.search-group', { has: page.locator('.search-work', { hasText: 'VEV' }) }).locator('li a').nth(3);
+  await hit.click();
+  await expect(page).toHaveURL(/w=cc-2018-493/);
+  await expect(page.locator('.unit-meta')).toContainText('VEV');
+  await expect(page.locator('.search-work')).toHaveText(works);
+  await expect.poll(() => page.locator('.toc-scroll').evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
+  expect(log.errors).toEqual([]);
+  expect(log.requests).toEqual([]);
+});
+
+test('Kopieren: Zitat, Wortlaut mit Quelle und Link; der Link öffnet dieselbe Stelle und Fassung', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const log = await open(page, `#/lesen?w=${AIG}&u=art_5&k=p1`);
+  const cur = await page.evaluate(() => { const d = window.__sr.data(); return { id: d.current.id, label: d.stageName(d.current.id) }; });
+  const copy = async (box, item) => {
+    await page.locator(`${box} .copy-menu > button`).click();
+    await page.getByRole('menuitem', { name: item }).click();
+    await expect(page.locator('.toast-success').last()).toContainText('kopiert');
+    return page.evaluate(() => navigator.clipboard.readText());
+  };
+  expect(await copy('.panel', 'Zitat')).toBe('Art. 5 Abs. 1 AIG');
+  const text = (await copy('.panel', 'Wortlaut mit Quelle')).split('\n');
+  expect(text[0]).toBe('Art. 5 Abs. 1 AIG');
+  expect(text.some((l) => l.startsWith('a. '))).toBe(true);
+  expect(text.join(' ')).not.toMatch(/<\/?\w+>/);
+  expect(text.at(-1)).toBe(`Quelle: Fedlex, SR 142.20, Stand ${cur.label}.`);
+  const url = await copy('.panel', 'Link zu dieser Stelle');
+  expect(url).toBe(`https://sem-sgg.github.io/sr-navigator/app/#/lesen?w=${AIG}&u=art_5&k=p1&s=${cur.id}&ui=de`);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('aside.panel')).toHaveCount(0);
+  expect(await copy('.unit-actions', 'Zitat')).toBe('Art. 5 AIG');
+  await nav(page, new URL(url).hash);
+  await expect(page.locator('.panel-title')).toHaveText('Art. 5 Abs. 1 AIG');
+  // Bestimmung, die es in der gewählten Fassung nicht gibt: Der Wortlaut lässt sich nicht kopieren
+  await nav(page, `#/lesen?w=${AIG}&u=art_5&k=p99`);
+  await page.locator('.panel .copy-menu > button').click();
+  await expect(page.getByRole('menuitem', { name: 'Wortlaut mit Quelle' })).toBeDisabled();
+  expect(log.errors).toEqual([]);
+  expect(log.requests).toEqual([]);
+});
+
+test('Platz für den Rechtstext: Herkunft eingeklappt, Leiste der Fassungen abschaltbar, Wahl bleibt gespeichert', async ({ page }) => {
+  const log = await open(page, `#/lesen?w=${AIG}&u=art_5`);
+  const top = () => page.locator('.legal-read').evaluate((e) => Math.round(e.getBoundingClientRect().top));
+  const before = await top();
+  expect(before).toBeLessThan(750); // Fenster 900 px hoch: Der Wortlaut beginnt sichtbar
+  await expect(page.locator('.act-name').first()).toBeHidden();
+  await page.getByLabel('Leiste der Fassungen').uncheck();
+  await expect(page.locator('.sbar')).toHaveCount(0);
+  await expect(page.locator('#read-stage')).toBeVisible();
+  expect(await top()).toBeLessThan(before);
+  await page.getByRole('button', { name: 'Bezeichnungen zeigen' }).click();
+  await expect(page.locator('.act-name').first()).toBeVisible();
+  await page.waitForTimeout(200);
+  await page.reload();
+  await page.waitForFunction(() => window.__sr && window.__sr.ready);
+  await expect(page.locator('.sbar')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Bezeichnungen ausblenden' })).toBeVisible();
+  expect(log.errors).toEqual([]);
+});
+
 test('Künftige Fassung: «beschlossen, noch nicht in Kraft», schraffiert und beschriftet', async ({ page }) => {
   await open(page, `#/lesen?w=${AIG}`);
   const fut = await page.evaluate(() => { const d = window.__sr.data(); const s = d.stages.find((x) => d.isFuture(x.id)); if (!s) return null; const u = d.unitOrder.find((id) => d.versions(id, 'de').some((v) => v.stage === s.id)); return { s: s.id, u }; });
