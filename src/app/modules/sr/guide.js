@@ -28,7 +28,7 @@ export function rich(str) {
 }
 const list = (key) => { const v = tx(key); return Array.isArray(v) ? v : []; };
 
-export const TASKS = ['bibliothek', 'lesen', 'inkraft', 'chronologie', 'verweisnetz', 'vergleich', 'sprachvergleich', 'export', 'aktualisieren', 'projekt', 'links', 'uebersicht', 'verweisstruktur'];
+export const TASKS = ['bibliothek', 'lesen', 'inkraft', 'chronologie', 'verweisnetz', 'vergleich', 'sprachvergleich', 'kopieren', 'export', 'aktualisieren', 'projekt', 'links', 'uebersicht', 'verweisstruktur'];
 export const SECTIONS = ['zweck', 'grundbegriffe', 'aufgaben', 'legende', 'zitierweise', 'tastatur', 'grenzen'];
 
 function Steps({ id }) {

@@ -1,5 +1,14 @@
 # Änderungen
 
+## 1.6.0 (28. Dezember 2026)
+
+- Kopieren: Das neue Menü «Kopieren» in der Ansicht «Lesen» legt das Zitat, den Wortlaut mit Quelle oder einen Link zur Stelle in die Zwischenablage, für eine Bestimmung oder den ganzen Artikel.
+- Der kopierte Link führt immer zum Navigator auf der Projektseite und hält die Fassung fest. Er lässt sich auch aus der heruntergeladenen Datei weitergeben.
+- Suche nach Fundstellen: «Art. 5 Abs. 1 Bst. a», «Art. 3 AsylG» oder «art. 5, al. 1, LEI» öffnen direkt die Bestimmung, auch in einem anderen Erlass der Bibliothek.
+- Suche nach Stichwörtern: Mehrere Wörter müssen nicht mehr unmittelbar aufeinander folgen. Eine Wortfolge in Anführungszeichen findet genau diese.
+- Suche in allen Erlassen: «ganze Bibliothek» unter dem Suchfeld zeigt die Treffer aller Erlasse, je in der Fassung vom selben Tag.
+- Mehr Platz für den Rechtstext: Die ändernden Erlasse stehen über dem Text in einer Zeile. «Bezeichnungen zeigen» blendet die Titel ein. Die Leiste der Fassungen lässt sich ausschalten. Der Navigator merkt sich beides.
+
 ## 1.5.4 (24. Dezember 2026)
 
 - Die Datei ist etwas kleiner: Ersatzcode aus der Aufbauzeit, den der Navigator nie verwendet hat, ist entfernt. Funktionen und eingebettete Erlasse sind unverändert.

@@ -51,6 +51,7 @@
 <symbol id="merge" viewBox="0 0 24 24"><path d="M7 4v5a3 3 0 003 3h4a3 3 0 013 3v5M17 4v5a3 3 0 01-3 3"></path></symbol>
 <symbol id="split" viewBox="0 0 24 24"><path d="M12 3v6M12 9l-6 6v5M12 9l6 6v5"></path></symbol>
 <symbol id="save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v12a1 1 0 01-1 1H6a1 1 0 01-1-1V4z"></path><path d="M8 4v5h7V4M8 20v-6h8v6"></path></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><path d="M9 8h10a1 1 0 011 1v11a1 1 0 01-1 1H9a1 1 0 01-1-1V9a1 1 0 011-1z"></path><path d="M16 8V4a1 1 0 00-1-1H5a1 1 0 00-1 1v11a1 1 0 001 1h3"></path></symbol>
 <symbol id="layers" viewBox="0 0 24 24"><path d="M12 4l9 5-9 5-9-5 9-5z"></path><path d="M3 14l9 5 9-5"></path></symbol>
 <symbol id="message" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"></path></symbol>
 <symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2 4 2 4H5"></path></symbol>

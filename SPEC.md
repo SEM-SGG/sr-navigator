@@ -717,3 +717,21 @@ Ziel: Ein Fehler im Kern fällt im Pull Request auf und nicht erst am Montag im 
   aktualisiert weiterhin ein Agent auf Auftrag, mit allen Tests. «Dependabot security updates» bleibt ausgeschaltet.
 - **Prüfung nach dem Zusammenführen:** «CI» verwendet nur drei der acht Actions, und ein Update löst «Release» nicht aus. Die
   Fachperson startet «Release» deshalb einmal von Hand. Der Lauf stellt nur die Projektseite neu bereit.
+
+## 21 Suche, Kopieren und Platz für den Rechtstext (Auftrag vom 28. Dezember 2026)
+
+- **Fundstellen:** `parseRef` liest Artikel oder Anhang mit Absatz, Buchstabe und Ziffer in den Schreibweisen DE, FR und IT.
+  `splitWork` erkennt davor oder danach das Kürzel (jede Sprache) oder die SR-Nummer eines Erlasses der Bibliothek, aber nur
+  zusammen mit einer Fundstelle; sonst bleibt das Kürzel ein Suchwort. Fehlt die Unterteilung in der gewählten Fassung, öffnet
+  sich die nächsthöhere Ebene, und eine Meldung sagt das.
+- **Stichwörter:** Reihenfolge der Treffer: genaue Wortfolge, alle Wörter in derselben Bestimmung, alle Wörter in derselben
+  Einheit. Anführungszeichen verlangen die genaue Wortfolge.
+- **Ganze Bibliothek:** Zustand `qa=1` im Hash. Andere Erlasse erscheinen in der Fassung, die am selben Tag in Kraft ist. Alles
+  läuft lokal, ohne Abruf.
+- **Kopieren:** Reiner Text, damit Word die Formatierung des Zieldokuments übernimmt. Das Zitat folgt der Sprache der
+  Oberfläche, der Wortlaut mit Zitat und Quelle der Sprache des Rechtstexts. Fussnoten entfallen. Zu einer Bestimmung gehören
+  ihre Unterteilungen. Künftige Fassungen tragen den Zusatz «Beschlossen, noch nicht in Kraft».
+- **Link:** `shareBase` nimmt die Projektseite, auch bei der lokal geöffneten Datei, weil eine Adresse `file:///…` für andere
+  wertlos ist. Der Link nennt immer die Fassung (`s`).
+- **Platz:** Die Einstellungen `originList` (Bezeichnungen der ändernden Erlasse, Standard aus) und `stagebar` (Leiste der
+  Fassungen, Standard ein) liegen bei den übrigen Einstellungen. Der Ausdruck zeigt die Bezeichnungen immer.

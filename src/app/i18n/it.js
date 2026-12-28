@@ -44,9 +44,11 @@ export default {
       onlyChanged: 'unità modificate dal {date}', actFilter: 'Atto', allActs: 'tutti gli atti', noMatch: 'Nessuna unità corrisponde al filtro.',
     },
     search: {
-      label: 'Ricerca', placeholder: 'art. 5, allegato 1 o parola chiave', reset: 'Reimpostare la ricerca',
+      label: 'Ricerca', placeholder: 'art. 5 cpv. 1 o parole chiave', reset: 'Reimpostare la ricerca',
       units: { one: '{n} unità', other: '{n} unità' }, hits: { one: '{n} passo', other: '{n} passi' },
       first: '(primi {n})', none: 'Nessun risultato nella versione scelta.',
+      scope: 'Ambito della ricerca', scopeAll: 'tutta la biblioteca', noStage: 'Al {date} nessuna versione con testo in questa lingua.',
+      partial: '{cite}: questa suddivisione non esiste nella versione scelta. È visualizzato il livello superiore.',
     },
     stagebar: {
       label: 'Versioni per anno', changesUnit: 'modifica questa unità', absent: 'unità assente in questa versione',
@@ -57,6 +59,7 @@ export default {
     onFedlex: 'Versione su Fedlex',
     originBy: 'Testo derivante da', originBase: 'Testo dell’atto di base, senza nota di modifica.',
     originToggle: 'Evidenziare {name}',
+    originNames: 'Mostrare i titoli', originNamesHide: 'Nascondere i titoli', stagebarToggle: 'Barra delle versioni',
     mode: { label: 'Vista', stand: 'Scegliere una versione', datum: 'In vigore il …' },
     date: 'Data', redline: 'Modifiche rispetto alla versione precedente', originMarks: 'Origine a margine',
     notice: {
@@ -114,6 +117,11 @@ export default {
     missingLang: 'manca in una lingua', repealedOld: 'Abrogata nella versione precedente.', repealedNew: 'Abrogata nella versione nuova.',
     new: 'nuovo', notInOld: 'L’unità non esiste ancora nella versione precedente.',
     noBlocks: 'Nessun blocco.', noDiff: 'Nessuna differenza tra le versioni scelte.', openInText: 'Mostrare nel testo e aprire la cronologia',
+  },
+  copy: {
+    menu: 'Copiare', cite: 'Citazione', text: 'Testo con fonte', link: 'Link a questo passo', noText: 'assente in questa versione',
+    doneCite: 'Citazione copiata: {cite}', doneText: 'Testo con fonte copiato: {cite}', doneLink: 'Link copiato: {cite}, {stage}. Apre il Navigator sulla pagina del progetto.',
+    linkLocal: 'Il destinatario deve prima aggiungere l’atto nella biblioteca.', failed: 'Il browser ha rifiutato la copia. Selezionare il testo e copiarlo con Ctrl+C.',
   },
   export: {
     label: 'Esportare la scheda', short: 'Esportare', busy: 'Esportazione in corso …', done: '{kind} creato.', failed: 'Esportazione non riuscita: {msg}',
@@ -346,9 +354,10 @@ export default {
         'Scegliere le lingue del testo normativo e, per il risultato voluto, [[lib.add]]. L’avanzamento indica ogni file; [[lib.job.cancel]] interrompe.',
       ], after: 'Gli atti aggiunti restano salvati nel browser. Per un altro computer salvare il [[lib.project.title]].' },
       lesen: { title: 'Trovare e leggere una disposizione', steps: [
-        'In [[nav.lesen]] scegliere un’unità nell’indice o cercare in alto, p. es. «art. 5» o una parola chiave.',
-        'Scegliere la versione con l’elenco, le frecce o la barra per anno; [[read.stageToday]] torna alla versione in vigore.',
-        'Il margine indica l’origine di ogni passo con il riferimento RU. Sotto il testo figurano le note della fonte con collegamenti a Fedlex.',
+        'In [[nav.lesen]] scegliere un’unità nell’indice o cercare in alto, p. es. «art. 5 cpv. 1 lett. a», «art. 3 LAsi» o parole chiave.',
+        'Più parole chiave trovano prima le disposizioni, poi le intere unità che le contengono tutte. Una sequenza di parole tra virgolette trova esattamente quella. [[read.search.scopeAll]] cerca in tutti gli atti della biblioteca, ciascuno nella versione dello stesso giorno.',
+        'Scegliere la versione con l’elenco, le frecce o la barra per anno; [[read.stageToday]] torna alla versione in vigore. Per avere più spazio, disattivare la [[read.stagebarToggle]].',
+        'Il margine indica l’origine di ogni passo con il riferimento RU. [[read.originNames]] indica i titoli degli atti modificatori. Sotto il testo figurano le note della fonte con collegamenti a Fedlex.',
         '[[read.redline]] mostra che cosa modifica la versione scelta rispetto a quella precedente.',
       ] },
       inkraft: { title: 'Vedere il testo in vigore a una data', steps: [
@@ -368,6 +377,12 @@ export default {
         'In [[nav.vergleich]] scegliere il tipo [[compare.byLang]].',
         'Scegliere la versione e le lingue a sinistra e a destra. Le tre versioni linguistiche fanno ugualmente fede.',
       ] },
+      kopieren: { title: 'Copiare una citazione, un testo o un link', steps: [
+        'Nel testo cliccare una disposizione e aprire [[copy.menu]] nel pannello a destra. Per l’intera unità, [[copy.menu]] si trova sopra il testo.',
+        '[[copy.cite]] copia la citazione nella lingua dell’interfaccia, p. es. «art. 5 cpv. 1 lett. a LStrI».',
+        '[[copy.text]] copia citazione, testo e fonte nella lingua del testo normativo, senza note. Un capoverso comprende le sue lettere e i suoi numeri.',
+        '[[copy.link]] copia un indirizzo che apre il Navigator sulla pagina del progetto, con la versione scelta.',
+      ] },
       export: { title: 'Esportare in PNG o PDF', steps: [
         'Nella cronologia o nel confronto aprire [[export.label]].',
         'Scegliere PNG o PDF in verticale A4 o in orizzontale 16:9. Il titolo contiene la citazione, il piè di pagina la fonte e il carattere vincolante.',
@@ -383,9 +398,9 @@ export default {
         'Lo strumento aperto tramite il link e il file scaricato salvano i dati separatamente. Con il file di progetto si porta il proprio lavoro dall’uno all’altro.',
       ] },
       links: { title: 'Trasmettere un passo', steps: [
-        'L’indirizzo nel browser contiene atto, unità, disposizione, versione e lingua. Copiarlo e trasmetterlo.',
-        'Aperto tramite il link della pagina del progetto: l’indirizzo copiato apre lo stesso passo per tutti i destinatari.',
-        'Aperto come file scaricato: l’indirizzo indica la cartella sul proprio computer. Apre lo stesso passo solo se il file si trova nello stesso posto presso il destinatario.',
+        'In [[nav.lesen]], sotto [[copy.menu]], scegliere [[copy.link]] e trasmettere il link. Apre per tutti i destinatari lo stesso passo nella stessa versione, anche se si lavora con il file scaricato.',
+        'Per le altre viste copiare l’indirizzo nel browser. Contiene atto, unità, disposizione, versione e lingua.',
+        'Con il file scaricato, l’indirizzo nel browser indica la cartella sul proprio computer. Apre lo stesso passo solo se il file si trova nello stesso posto presso il destinatario.',
       ], after: 'Gli atti aggiunti personalmente vanno prima aggiunti anche dal destinatario nella [[nav.bibliothek]].' },
       uebersicht: { title: 'Panoramica di un atto', steps: [
         'La [[nav.uebersicht]] presenta le cifre chiave, l’[[ov.tl.title]], gli [[ov.acts.title]], la [[ov.mx.title]] e i [[ov.pend.title]].',

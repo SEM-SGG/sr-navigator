@@ -433,3 +433,21 @@ a.ext .ico { width: 12px; height: 12px; flex: none; align-self: center; }
 .info-sec .hint-text { max-width: 96ch; font-size: 12px; line-height: 1.33; letter-spacing: 0.32px; color: var(--ink-muted); margin-top: var(--space-xs); }
 .vs-check { margin-top: var(--space-sm); }
 .vs-links { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); margin: var(--space-lg) 0 var(--space-xs); }
+
+/* ================================================================ Suche in der Bibliothek, Kopieren, Platz für den Rechtstext (SPEC §21) */
+.toc-scope { margin-top: var(--space-sm); }
+.toc-scope .seg { display: flex; }
+.toc-scope .seg button { flex: 1 1 auto; padding: 0 var(--space-xs); }
+.search-group + .search-group { margin-top: var(--space-md); }
+.search-work { font-size: 14px; font-weight: 600; margin: 0; padding: var(--space-xs); border-bottom: 1px solid var(--hairline-strong); }
+.panel-actions { display: flex; align-items: center; gap: var(--space-xs); flex: none; }
+.menu-item:disabled { color: var(--ink-disabled); cursor: not-allowed; }
+.menu-item:disabled:hover { background: none; }
+.copy-menu .menu-item { white-space: nowrap; }
+/* Herkunft eingeklappt: Fundstellen in einer Zeile, Bezeichnungen ausgeblendet (gedruckt erscheinen sie) */
+.act-legend.is-short .act-legend-list { display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center; }
+.act-legend-more { display: inline-flex; align-items: center; min-height: var(--size-control-sm); }
+@media screen { .act-legend.is-short .act-name { display: none; } }
+@media print { .act-legend-more { display: none !important; } }
+/* Drei Schalter auf einer Zeile, auch auf Französisch mit offener Chronologie */
+.reader-tools .toolbar-checks { column-gap: var(--space-md); }
