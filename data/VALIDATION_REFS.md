@@ -206,7 +206,7 @@ Sprachgleichheit (Blöcke, heutiger Stand) ohne → mit Brückenregel: AIG 482/4
 
 **EESV** (1 EU-Rechtsakte): 32017R2226: «Verordnung (EU) 2017/2226» ×6
 
-**Laufzeit** AIG, alle 23 Stände × 3 Sprachen (69 Läufe, Node v22.24.0): erster (kalter) Lauf 93 ms, Median 39 ms, Maximum 93 ms (Vorgabe < 300 ms). Die ms-Spalten in den Abschnitten unten sind im selben Prozess nach vielen weiteren Läufen gemessen und enthalten Speicherbereinigung.
+**Laufzeit** AIG, alle 23 Stände × 3 Sprachen (69 Läufe, Node v22.24.0): erster (kalter) Lauf 111 ms, Median 35 ms, Maximum 111 ms (Vorgabe < 300 ms). Die ms-Spalten in den Abschnitten unten sind im selben Prozess nach vielen weiteren Läufen gemessen und enthalten Speicherbereinigung.
 
 Lesehilfe: «Art» der Ursache: **Quelle** = die Sprachfassungen sagen Verschiedenes; **Datensatz** = Blockschlüssel bzw. Gliederung der Sprachfassungen weichen ab; **Index** = Grenze der Erkennung (meist unsicher statt aufgelöst). «geprüft: ja» = am Wortlaut nachgelesen; «nein (automatisch)» = Einordnung nach Regel, nicht einzeln nachgelesen.
 
@@ -218,9 +218,9 @@ Heute geltender Stand: 20261101; früher Stand: 20200401.
 
 | Sprache | Refs | Fundstellen | intern | SR (davon Bibliothek) | EU | unsicher | fehlt am Stand | Blöcke | ms |
 |---|---|---|---|---|---|---|---|---|---|
-| DE | 1021 | 636 | 672 | 254 (96) | 91 | 4 | 2 | 1437 | 49 |
-| FR | 1021 | 636 | 674 | 250 (93) | 91 | 6 | 2 | 1129 | 46 |
-| IT | 1038 | 643 | 671 | 272 (94) | 91 | 4 | 2 | 1142 | 42 |
+| DE | 1021 | 636 | 672 | 254 (96) | 91 | 4 | 2 | 1437 | 40 |
+| FR | 1021 | 636 | 674 | 250 (93) | 91 | 6 | 2 | 1129 | 38 |
+| IT | 1038 | 643 | 671 | 272 (94) | 91 | 4 | 2 | 1142 | 37 |
 
 **Prüfung 1 – Sprachgleichheit:** 482 von 494 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (97.6 %); nur Zitate (ohne Nennungen ganzer Erlasse): 430 von 440 (97.7 %); je Einheit: 179 von 185 (96.8 %). Abweichungen: 12.
 
@@ -362,9 +362,9 @@ Arten der Fedlex-Zitate (DE, Ziel nach ELI-Typ): SR (citationToRs) 125, fga 595,
 
 | Sprache | Refs | Fundstellen | intern | SR (davon Bibliothek) | EU | unsicher | fehlt am Stand | Blöcke | ms |
 |---|---|---|---|---|---|---|---|---|---|
-| DE | 703 | 429 | 498 | 180 (62) | 21 | 4 | 0 | 1041 | 37 |
-| FR | 703 | 430 | 501 | 178 (61) | 21 | 3 | 0 | 797 | 32 |
-| IT | 711 | 431 | 496 | 190 (60) | 21 | 4 | 1 | 809 | 32 |
+| DE | 703 | 429 | 498 | 180 (62) | 21 | 4 | 0 | 1041 | 33 |
+| FR | 703 | 430 | 501 | 178 (61) | 21 | 3 | 0 | 797 | 29 |
+| IT | 711 | 431 | 496 | 190 (60) | 21 | 4 | 1 | 809 | 27 |
 
 **Prüfung 1 – Sprachgleichheit:** 322 von 336 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (95.8 %); nur Zitate (ohne Nennungen ganzer Erlasse): 292 von 303 (96.4 %); je Einheit: 124 von 131 (94.7 %). Abweichungen: 14.
 
@@ -408,9 +408,9 @@ Heute geltender Stand: 20261001; früher Stand: 20210101.
 
 | Sprache | Refs | Fundstellen | intern | SR (davon Bibliothek) | EU | unsicher | fehlt am Stand | Blöcke | ms |
 |---|---|---|---|---|---|---|---|---|---|
-| DE | 464 | 355 | 198 | 247 (161) | 13 | 6 | 0 | 657 | 28 |
-| FR | 461 | 356 | 190 | 248 (162) | 13 | 10 | 0 | 541 | 27 |
-| IT | 460 | 355 | 190 | 246 (160) | 13 | 11 | 0 | 551 | 24 |
+| DE | 464 | 355 | 198 | 247 (161) | 13 | 6 | 0 | 657 | 23 |
+| FR | 461 | 356 | 190 | 248 (162) | 13 | 10 | 0 | 541 | 24 |
+| IT | 460 | 355 | 190 | 246 (160) | 13 | 11 | 0 | 551 | 21 |
 
 **Prüfung 1 – Sprachgleichheit:** 292 von 302 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (96.7 %); nur Zitate (ohne Nennungen ganzer Erlasse): 261 von 270 (96.7 %); je Einheit: 108 von 116 (93.1 %). Abweichungen: 10.
 
@@ -544,9 +544,9 @@ Arten der Fedlex-Zitate (DE, Ziel nach ELI-Typ): SR (citationToRs) 66, fga 1, oc
 
 | Sprache | Refs | Fundstellen | intern | SR (davon Bibliothek) | EU | unsicher | fehlt am Stand | Blöcke | ms |
 |---|---|---|---|---|---|---|---|---|---|
-| DE | 477 | 364 | 202 | 252 (168) | 15 | 8 | 0 | 638 | 39 |
-| FR | 474 | 367 | 194 | 253 (169) | 15 | 12 | 0 | 533 | 25 |
-| IT | 473 | 366 | 194 | 251 (167) | 15 | 13 | 0 | 539 | 24 |
+| DE | 477 | 364 | 202 | 252 (168) | 15 | 8 | 0 | 638 | 23 |
+| FR | 474 | 367 | 194 | 253 (169) | 15 | 12 | 0 | 533 | 24 |
+| IT | 473 | 366 | 194 | 251 (167) | 15 | 13 | 0 | 539 | 21 |
 
 **Prüfung 1 – Sprachgleichheit:** 298 von 309 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (96.4 %); nur Zitate (ohne Nennungen ganzer Erlasse): 268 von 278 (96.4 %); je Einheit: 107 von 116 (92.2 %). Abweichungen: 11.
 
@@ -583,9 +583,9 @@ Heute geltender Stand: 20261001; früher Stand: 20210101.
 
 | Sprache | Refs | Fundstellen | intern | SR (davon Bibliothek) | EU | unsicher | fehlt am Stand | Blöcke | ms |
 |---|---|---|---|---|---|---|---|---|---|
-| DE | 423 | 363 | 97 | 85 (36) | 238 | 3 | 4 | 495 | 23 |
-| FR | 423 | 364 | 90 | 84 (35) | 239 | 10 | 1 | 434 | 24 |
-| IT | 425 | 362 | 89 | 85 (37) | 233 | 18 | 1 | 436 | 17 |
+| DE | 423 | 363 | 97 | 85 (36) | 238 | 3 | 4 | 495 | 18 |
+| FR | 423 | 364 | 90 | 84 (35) | 239 | 10 | 1 | 434 | 17 |
+| IT | 425 | 362 | 89 | 85 (37) | 233 | 18 | 1 | 436 | 16 |
 
 **Prüfung 1 – Sprachgleichheit:** 262 von 283 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (92.6 %); nur Zitate (ohne Nennungen ganzer Erlasse): 227 von 245 (92.7 %); je Einheit: 54 von 63 (85.7 %). Abweichungen: 21.
 
@@ -752,9 +752,9 @@ Arten der Fedlex-Zitate (DE, Ziel nach ELI-Typ): SR (citationToRs) 39, oc 149. F
 
 | Sprache | Refs | Fundstellen | intern | SR (davon Bibliothek) | EU | unsicher | fehlt am Stand | Blöcke | ms |
 |---|---|---|---|---|---|---|---|---|---|
-| DE | 287 | 235 | 82 | 61 (20) | 141 | 3 | 0 | 411 | 17 |
-| FR | 287 | 237 | 83 | 60 (19) | 143 | 1 | 0 | 345 | 15 |
-| IT | 289 | 237 | 82 | 61 (21) | 144 | 2 | 0 | 370 | 13 |
+| DE | 287 | 235 | 82 | 61 (20) | 141 | 3 | 0 | 411 | 12 |
+| FR | 287 | 237 | 83 | 60 (19) | 143 | 1 | 0 | 345 | 14 |
+| IT | 289 | 237 | 82 | 61 (21) | 144 | 2 | 0 | 370 | 12 |
 
 **Prüfung 1 – Sprachgleichheit:** 187 von 193 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (96.9 %); nur Zitate (ohne Nennungen ganzer Erlasse): 164 von 168 (97.6 %); je Einheit: 50 von 55 (90.9 %). Abweichungen: 6.
 
@@ -786,9 +786,9 @@ Heute geltender Stand: 20260612; früher Stand: 20210101.
 
 | Sprache | Refs | Fundstellen | intern | SR (davon Bibliothek) | EU | unsicher | fehlt am Stand | Blöcke | ms |
 |---|---|---|---|---|---|---|---|---|---|
-| DE | 588 | 406 | 396 | 149 (46) | 37 | 6 | 13 | 905 | 33 |
-| FR | 585 | 403 | 395 | 147 (46) | 37 | 6 | 13 | 738 | 28 |
-| IT | 586 | 404 | 395 | 143 (46) | 37 | 11 | 13 | 747 | 27 |
+| DE | 588 | 406 | 396 | 149 (46) | 37 | 6 | 13 | 905 | 29 |
+| FR | 585 | 403 | 395 | 147 (46) | 37 | 6 | 13 | 738 | 31 |
+| IT | 586 | 404 | 395 | 143 (46) | 37 | 11 | 13 | 747 | 31 |
 
 **Prüfung 1 – Sprachgleichheit:** 304 von 313 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (97.1 %); nur Zitate (ohne Nennungen ganzer Erlasse): 260 von 268 (97.0 %); je Einheit: 130 von 135 (96.3 %). Abweichungen: 9.
 
@@ -968,8 +968,8 @@ Arten der Fedlex-Zitate (DE, Ziel nach ELI-Typ): SR (citationToRs) 91, fga 474, 
 
 | Sprache | Refs | Fundstellen | intern | SR (davon Bibliothek) | EU | unsicher | fehlt am Stand | Blöcke | ms |
 |---|---|---|---|---|---|---|---|---|---|
-| DE | 458 | 305 | 322 | 121 (34) | 9 | 6 | 12 | 717 | 27 |
-| FR | 458 | 304 | 323 | 120 (35) | 9 | 6 | 12 | 608 | 25 |
+| DE | 458 | 305 | 322 | 121 (34) | 9 | 6 | 12 | 717 | 21 |
+| FR | 458 | 304 | 323 | 120 (35) | 9 | 6 | 12 | 608 | 19 |
 | IT | 456 | 303 | 321 | 121 (34) | 9 | 5 | 12 | 617 | 20 |
 
 **Prüfung 1 – Sprachgleichheit:** 221 von 239 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (92.5 %); nur Zitate (ohne Nennungen ganzer Erlasse): 187 von 204 (91.7 %); je Einheit: 110 von 115 (95.7 %). Abweichungen: 18.
@@ -1053,9 +1053,9 @@ Heute geltender Stand: 20261001; früher Stand: 20220501.
 
 | Sprache | Refs | Fundstellen | intern | SR (davon Bibliothek) | EU | unsicher | fehlt am Stand | Blöcke | ms |
 |---|---|---|---|---|---|---|---|---|---|
-| DE | 50 | 43 | 21 | 23 (10) | 6 | 0 | 0 | 124 | 3 |
+| DE | 50 | 43 | 21 | 23 (10) | 6 | 0 | 0 | 124 | 4 |
 | FR | 50 | 43 | 21 | 23 (10) | 6 | 0 | 0 | 113 | 3 |
-| IT | 49 | 42 | 21 | 22 (10) | 5 | 1 | 0 | 113 | 5 |
+| IT | 49 | 42 | 21 | 22 (10) | 5 | 1 | 0 | 113 | 3 |
 
 **Prüfung 1 – Sprachgleichheit:** 37 von 39 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (94.9 %); nur Zitate (ohne Nennungen ganzer Erlasse): 28 von 29 (96.6 %); je Einheit: 21 von 23 (91.3 %). Abweichungen: 2.
 
@@ -1163,8 +1163,8 @@ Arten der Fedlex-Zitate (DE, Ziel nach ELI-Typ): SR (citationToRs) 15, oc 12. Fe
 
 | Sprache | Refs | Fundstellen | intern | SR (davon Bibliothek) | EU | unsicher | fehlt am Stand | Blöcke | ms |
 |---|---|---|---|---|---|---|---|---|---|
-| DE | 49 | 43 | 21 | 21 (8) | 6 | 1 | 0 | 119 | 5 |
-| FR | 49 | 43 | 21 | 21 (8) | 6 | 1 | 0 | 108 | 4 |
+| DE | 49 | 43 | 21 | 21 (8) | 6 | 1 | 0 | 119 | 3 |
+| FR | 49 | 43 | 21 | 21 (8) | 6 | 1 | 0 | 108 | 3 |
 | IT | 49 | 43 | 21 | 21 (8) | 5 | 2 | 0 | 108 | 4 |
 
 **Prüfung 1 – Sprachgleichheit:** 38 von 39 Blöcken mit Verweisen haben in DE, FR und IT dieselbe Zielmenge (97.4 %); nur Zitate (ohne Nennungen ganzer Erlasse): 27 von 28 (96.4 %); je Einheit: 22 von 23 (95.7 %). Abweichungen: 1.
