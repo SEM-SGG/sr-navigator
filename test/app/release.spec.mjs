@@ -6,7 +6,7 @@
 import { test, expect, VERSION, CFG, MANIFEST_URL, LIST_URL, DOWNLOAD_URL, HOSTED_URL, manifestRoute, hostedRoute, currentManifest, updateSettled } from './pw.mjs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { layoutCheck } from './helpers.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -343,7 +343,9 @@ function variant(name, change) {
   const meta = JSON.parse(m[2]);
   change(meta.release);
   const file = join(ROOT, 'test/app/out', `sr-navigator-${name}.html`);
-  writeFileSync(file, src.replace(re, (_, a, __, c) => a + JSON.stringify(meta).replace(/<\/script/gi, '<\\/script') + c));
+  const tmp = `${file}.${process.pid}.tmp`; // Zwei Tests nutzen «beta» und laufen gleichzeitig: Umbenennen ersetzt die Datei in einem Schritt.
+  writeFileSync(tmp, src.replace(re, (_, a, __, c) => a + JSON.stringify(meta).replace(/<\/script/gi, '<\\/script') + c));
+  renameSync(tmp, file);
   return 'file://' + file;
 }
 const box = (loc) => loc.evaluate((e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; });

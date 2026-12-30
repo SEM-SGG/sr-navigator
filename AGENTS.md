@@ -45,13 +45,15 @@ Diese Befehle laufen vor jedem Pull Request, in dieser Reihenfolge, im Wurzelver
 | `npm run site` | `dist/site: index.html, version.json, dokumentation.html (…), app/index.html (…)` |
 | `NO_NET=1 npx playwright test -c test/app/playwright.config.mjs --project=chrome` | `0 failed`, `1 skipped` (echter Abruf von Fedlex) |
 
+«CI» verteilt diese Befehle auf mehrere Jobs, die gleichzeitig laufen; die Browsertests laufen dort in den Gruppen aus `test/app/browser-groups.mjs`. Ein neuer Test gelangt von selbst in eine Gruppe. Eine einzelne Gruppe startest du mit `BROWSER_GROUP=<gruppe>` vor dem Befehl. Alle Browsertests laufen gleichzeitig, auch jene derselben Datei: Jeder Test schreibt nur eigene Dateien und setzt keinen anderen voraus. Warte nach einem Wechsel der Ansicht mit `gotoHash` (`test/app/helpers.mjs`), nicht mit einer festen Pause.
+
 Die Browsertests erwarten Google Chrome unter `/usr/bin/google-chrome`. Fehlt Chrome in deiner Umgebung, schreibe das im Pull Request unter «Testing»; der Lauf «CI» führt sie aus.
 
 Die Tests lesen Dateien von Fedlex aus `test/fixtures/fedlex/` (eingefroren). Änderst du eine Abfrage in `src/core/fedlex.js`, fehlt dort die Antwort, und Tests zur EESV werden rot. Lade die Testdaten dann mit `npm run fixtures` neu. Eine neue Fassung auf Fedlex verlangt das nicht.
 
 Wenn du Daten oder Code in `src/core/` änderst, lädst du zusätzlich die Rohdaten (rund 110 MB, Befehle im README, Abschnitt «Lokal bauen und testen») und führst `npm run test:core` ohne `SR_NO_NET` aus. Erwartet: `fail 0`, `skipped 0`. Ist `fedlex.data.admin.ch` aus deiner Umgebung nicht erreichbar, schreibe das im Pull Request.
 
-Nach dem Eröffnen wartest du den Lauf «CI / Tests and build» im Pull Request ab und behebst, was rot ist.
+Nach dem Eröffnen wartest du den Lauf «CI / Tests and build» im Pull Request ab und behebst, was rot ist. Dieser Job fasst alle anderen zusammen und ist die Pflichtprüfung auf `main`; sein Name bleibt. Ist er rot, steht der Fehler im roten Job daneben.
 
 ## Abläufe
 

@@ -57,6 +57,11 @@ export const test = base.extend({
     await manifestRoute(context, currentManifest());
     await use(context);
   },
+  // Die Bildschirmfotos dienen der Sichtprüfung auf dem eigenen Gerät; kein Test wertet sie aus, und «CI» lädt sie nicht hoch.
+  page: async ({ page }, use) => {
+    if (process.env.CI) page.screenshot = async () => null;
+    await use(page);
+  },
 });
 export { expect };
 

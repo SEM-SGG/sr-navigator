@@ -4,7 +4,7 @@ import { test, expect, MANIFEST_URL, manifestRoute, currentManifest, updateSettl
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, mkdirSync } from 'node:fs';
-import { layoutCheck } from './helpers.mjs';
+import { layoutCheck, gotoHash } from './helpers.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const APP = 'file://' + join(ROOT, 'dist/sr-navigator.html');
@@ -24,11 +24,7 @@ async function open(page, hash) {
   await page.waitForFunction(() => window.__sr && window.__sr.ready, null, { timeout: 30000 });
   return log;
 }
-async function nav(page, hash) {
-  await page.evaluate((h) => { location.hash = h; }, hash);
-  await page.waitForTimeout(80);
-  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-}
+const nav = gotoHash;
 const pngOk = (buf) => buf.subarray(0, 8).toString('hex') === '89504e470d0a1a0a';
 /** Erwartete Kennzahlen aus denselben Modellfunktionen (Prüfschnittstelle). */
 async function expected(page, work, unit, key = null) {
