@@ -82,7 +82,7 @@ jobs:
     strategy:
       fail-fast: false # Jede Gruppe zeigt ihre roten Tests.
       matrix:
-        group: [layout-schmal, layout-breit, wortlaut, verweise, uebrige]
+        group: [layout-de, layout-fr, layout-it, wortlaut, verweise, version, uebrige]
     steps:
       # Der erste Start von Chrome dauert auf einer frischen Maschine bis zu 11 Sekunden. Er läuft hier im Hintergrund,
       # während die Pakete laden. Scheitert er, startet Chrome erst mit den Tests.

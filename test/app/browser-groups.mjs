@@ -3,10 +3,12 @@
 // genau einer Gruppe, auch ein neuer. test/release/ci.test.mjs prüft, dass ci.yml alle Gruppen startet.
 // Ohne BROWSER_GROUP laufen alle Tests, etwa lokal und im Workflow «Fassungen».
 const PATTERNS = {
-  'layout-schmal': /Layoutprüfung \w+ bei (1024|1280) px/,
-  'layout-breit': /Layoutprüfung \w+ bei/,
+  'layout-de': /Layoutprüfung DE/, // je Sprache vier Breiten: ein Test je Prozess
+  'layout-fr': /Layoutprüfung FR/,
+  'layout-it': /Layoutprüfung IT/,
   wortlaut: /Kein rohes Markup|Wörterbücher im Browser/,
-  verweise: /(refs|release)\.spec\.mjs/,
+  verweise: /refs\.spec\.mjs/,
+  version: /release\.spec\.mjs/,
 };
 const REST = 'uebrige';
 export const GROUPS = [...Object.keys(PATTERNS), REST];

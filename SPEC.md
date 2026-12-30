@@ -740,7 +740,7 @@ Ziel: Ein Fehler im Kern fällt im Pull Request auf und nicht erst am Montag im 
 
 - **Ausgangslage:** Ein Lauf dauerte im Median 146 Sekunden, davon rund 110 für die Browsertests. Gründe: Die Layoutprüfungen
   DE, FR und IT liefen nacheinander, nach jedem Wechsel der Ansicht folgte eine feste Pause, und alles lief in einem Job.
-- **Jobs:** `ci.yml` startet die Angaben mit Kern, Unit und Bau, die Tests der Veröffentlichung und fünf Gruppen der
+- **Jobs:** `ci.yml` startet die Angaben mit Kern, Unit und Bau, die Tests der Veröffentlichung und sieben Gruppen der
   Browsertests gleichzeitig. «Tests and build» fasst sie zusammen und bleibt die Pflichtprüfung auf `main`. Er läuft immer und
   ist nur grün, wenn jeder Teil bestanden hat; ein übersprungener Job gälte bei GitHub sonst als bestanden.
 - **Gruppen:** `test/app/browser-groups.mjs`. Ein Test gehört zur ersten Gruppe, deren Muster passt, sonst zu `uebrige`. So

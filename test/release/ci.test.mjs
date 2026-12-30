@@ -31,11 +31,12 @@ test('«CI» startet jede Gruppe der Browsertests', () => {
 test('Gruppen der Browsertests: jeder Test läuft in genau einer Gruppe, auch ein neuer', () => {
   const groupsOf = (title) => GROUPS.filter((g) => { const f = groupFilter(g); return f.grep.test(title) && !(f.grepInvert || []).some((re) => re.test(title)); });
   const cases = {
-    'chrome layout.spec.mjs Layoutprüfung DE bei 1024 px, alle Ansichten': 'layout-schmal',
-    'chrome layout.spec.mjs Layoutprüfung IT bei 1920 px, alle Ansichten': 'layout-breit',
-    'chrome layout.spec.mjs Layoutprüfung FR bei 2560 px, alle Ansichten': 'layout-breit',
+    'chrome layout.spec.mjs Layoutprüfung DE bei 1024 px, alle Ansichten': 'layout-de',
+    'chrome layout.spec.mjs Layoutprüfung IT bei 1920 px, alle Ansichten': 'layout-it',
+    'chrome layout.spec.mjs Layoutprüfung EN bei 1024 px, alle Ansichten': 'uebrige',
     'chrome sr.spec.mjs Kein rohes Markup in der Oberfläche: alle Einheiten von cc-2007-758': 'wortlaut',
     'chrome refs.spec.mjs Verweise in FR und IT': 'verweise',
+    'chrome release.spec.mjs Kopfzeile: Etikett BETA': 'version',
     'chrome neu.spec.mjs Ein neuer Test': 'uebrige',
   };
   for (const [title, group] of Object.entries(cases)) assert.deepEqual(groupsOf(title), [group], title);
