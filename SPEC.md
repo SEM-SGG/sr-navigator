@@ -735,3 +735,18 @@ Ziel: Ein Fehler im Kern fällt im Pull Request auf und nicht erst am Montag im 
   wertlos ist. Der Link nennt immer die Fassung (`s`).
 - **Platz:** Die Einstellungen `originList` (Bezeichnungen der ändernden Erlasse, Standard aus) und `stagebar` (Leiste der
   Fassungen, Standard ein) liegen bei den übrigen Einstellungen. Der Ausdruck zeigt die Bezeichnungen immer.
+
+## 22 Schnellere Prüfung in «CI» (Auftrag vom 30. Dezember 2026)
+
+- **Ausgangslage:** Ein Lauf dauerte im Median 146 Sekunden, davon rund 110 für die Browsertests. Gründe: Die Layoutprüfungen
+  DE, FR und IT liefen nacheinander, nach jedem Wechsel der Ansicht folgte eine feste Pause, und alles lief in einem Job.
+- **Jobs:** `ci.yml` startet die Angaben mit Kern, Unit und Bau, die Tests der Veröffentlichung und fünf Gruppen der
+  Browsertests gleichzeitig. «Tests and build» fasst sie zusammen und bleibt die Pflichtprüfung auf `main`. Er läuft immer und
+  ist nur grün, wenn jeder Teil bestanden hat; ein übersprungener Job gälte bei GitHub sonst als bestanden.
+- **Gruppen:** `test/app/browser-groups.mjs`. Ein Test gehört zur ersten Gruppe, deren Muster passt, sonst zu `uebrige`. So
+  läuft jeder Test genau einmal. Die Aufteilung von Playwright (`--shard`) zählt nur Tests und verteilt die Dauer ungleich.
+  `test/release/ci.test.mjs` prüft Gruppen und Sammeljob.
+- **Warten:** `gotoHash` wartet, bis sich das DOM während vier Bildern nicht mehr ändert, und scheitert nach 15 Sekunden. Ein
+  Vergleich über alle Ansichten, Sprachen und Breiten ergab denselben Zustand wie mit längerem Warten.
+- **Bildschirmfotos:** In «CI» (`CI` gesetzt) entstehen keine, weil sie niemand sieht. Lokal entstehen sie wie bisher.
+- **Chrome:** Der erste Start dauert auf GitHub bis zu 11 Sekunden und läuft deshalb im Hintergrund, während die Pakete laden.

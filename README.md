@@ -135,7 +135,7 @@ node scripts/fetch-meta.mjs cc-2007-758 cc-2007-759 cc-2018-493 cc-1999-358 cc-2
 | `test/` | Tests für Kern, Veröffentlichung und Oberfläche, Testdaten von Fedlex in `fixtures/fedlex/`, Prüfbericht `test/app/REPORT.md` |
 | `check/` | unabhängige Prüfskripte für Wortlaut, Änderungen und Verweise |
 | `scripts/` | Skripte für Rohdaten, Bibliothek, Prüfberichte, Projektseite und Veröffentlichung |
-| `.github/workflows/` | Prüfung (`ci.yml`), Veröffentlichung (`release.yml`), Fassungsprüfung (`fassungen.yml`) |
+| `.github/workflows/` | Prüfung in gleichzeitigen Jobs (`ci.yml`), Veröffentlichung (`release.yml`), Fassungsprüfung (`fassungen.yml`) |
 | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | Vorlagen für Issues und Pull Requests |
 | `LICENSES/` | Lizenzen der gebündelten Software und Schriften |
 

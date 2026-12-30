@@ -6,7 +6,7 @@ import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
-import { layoutCheck, buttonCheck, mockFedlex, eesvFiles } from './helpers.mjs';
+import { layoutCheck, buttonCheck, gotoHash, mockFedlex, eesvFiles } from './helpers.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const APP = 'file://' + join(ROOT, 'dist/sr-navigator.html');
@@ -14,6 +14,7 @@ const APP_NO_EESV = 'file://' + join(ROOT, 'test/app/out/sr-navigator-ohne-eesv.
 const OUT = join(ROOT, 'test/app/out');
 mkdirSync(OUT, { recursive: true });
 const AIG = 'cc-2007-758';
+const EMBEDDED = JSON.parse(readFileSync(join(ROOT, 'data/library.json'), 'utf8')).order;
 
 async function open(page, hash = '#/bibliothek', app = APP) {
   const log = { errors: [], requests: [] };
@@ -25,11 +26,7 @@ async function open(page, hash = '#/bibliothek', app = APP) {
   await page.waitForTimeout(150);
   return log;
 }
-async function nav(page, hash) {
-  await page.evaluate((h) => { location.hash = h; }, hash);
-  await page.waitForTimeout(80);
-  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-}
+const nav = gotoHash;
 /** Bestimmung mit mindestens zwei Fassungen im Wortlaut (für Chronologie mit Wort-Diff). */
 async function changedBlock(page, prefer = 'art_5') {
   return page.evaluate((prefer) => {
@@ -508,27 +505,27 @@ test('«Geändert» nur bei geändertem Wortlaut: AIG, Stand 20250101, IT gleich
 });
 
 // ------------------------------------------------------------------ Qualität
-test('Kein rohes Markup in der Oberfläche: alle Einheiten aller eingebetteten Erlasse', async ({ page }) => {
-  test.setTimeout(600000);
+test('Kein rohes Markup: Die Tests je Erlass decken die ganze Bibliothek ab', async ({ page }) => {
   await open(page, '#/bibliothek');
-  const ids = await page.evaluate(() => window.__sr.library().map((e) => e.id));
-  const bad = [];
-  let n = 0;
-  for (const id of ids) {
+  expect(await page.evaluate(() => window.__sr.library().map((e) => e.id))).toEqual(EMBEDDED);
+});
+for (const id of EMBEDDED) {
+  test(`Kein rohes Markup in der Oberfläche: alle Einheiten von ${id}`, async ({ page }) => {
+    await open(page, '#/bibliothek');
+    const bad = [];
     await nav(page, `#/lesen?w=${id}`);
     await page.waitForSelector('.unit-head');
     const units = await page.evaluate(() => window.__sr.data().unitOrder);
+    expect(units.length).toBeGreaterThan(5);
     for (const u of units) {
       await page.evaluate((h) => { location.hash = h; }, `#/lesen?w=${id}&u=${u}`);
       const txt = await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r((document.querySelector('.reader') || document.body).innerText + '\n' + (document.querySelector('.toc') || document.body).innerText))));
-      n++;
       const m = /<\/?(?:i|b|sup|sub|br|a|span|p|em|strong|ref|num|authorialNote)\b[^>]*>|&lt;|&gt;|&amp;[a-z]+;/i.exec(txt);
-      if (m) bad.push(`${id} ${u}: ${m[0]}`);
+      if (m) bad.push(`${u}: ${m[0]}`);
     }
-  }
-  expect(bad).toEqual([]);
-  expect(n).toBeGreaterThan(20);
-});
+    expect(bad).toEqual([]);
+  });
+}
 
 test('Wörterbücher im Browser: keine fehlenden Schlüssel in allen Ansichten und Sprachen', async ({ page }) => {
   await open(page, `#/bibliothek`);

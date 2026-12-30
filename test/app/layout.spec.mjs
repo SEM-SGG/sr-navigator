@@ -4,7 +4,7 @@ import { test, expect, MANIFEST_URL, manifestRoute, currentManifest, updateSettl
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { layoutCheck, buttonCheck, mockFedlex } from './helpers.mjs';
+import { layoutCheck, buttonCheck, gotoHash, mockFedlex } from './helpers.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const APP = 'file://' + join(ROOT, 'dist/sr-navigator.html');
@@ -25,10 +25,8 @@ async function open(page, hash) {
   return errors;
 }
 async function nav(page, hash) {
-  await page.evaluate((h) => { location.hash = h; }, hash);
-  await page.waitForTimeout(120);
+  await gotoHash(page, hash);
   await page.evaluate(() => document.fonts.ready);
-  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 }
 
 /** Ansichten mit Hash; Platzhalter {cb} (Bestimmung mit Chronologie), {fut} (künftige Fassung). */
@@ -103,35 +101,28 @@ async function context(page) {
   });
 }
 
-const report = { checked: 0, issues: {} };
-
-for (const ui of LANGS) {
-  test(`Layoutprüfung ${ui.toUpperCase()} bei ${WIDTHS.join(', ')} px, alle Ansichten`, async ({ page }) => {
-    test.setTimeout(900000);
+for (const ui of LANGS) for (const w of WIDTHS) {
+  test(`Layoutprüfung ${ui.toUpperCase()} bei ${w} px, alle Ansichten`, async ({ page }) => {
     const errors = await open(page, `#/bibliothek?ui=${ui}`);
     const ctx = await context(page);
     const issues = [];
-    for (const w of WIDTHS) {
-      await page.setViewportSize({ width: w, height: 900 });
-      for (const [name, h, o = {}] of views(ctx)) {
-        if (o.set) { await nav(page, `#/bibliothek?ui=${ui}`); await setRefs(page, o.set); }
-        await nav(page, `${h}${h.includes('?') ? '&' : '?'}ui=${ui}`);
-        if (o.after) await o.after(page);
-        const li = await page.evaluate(layoutCheck);
-        const bi = await page.evaluate(buttonCheck);
-        report.checked++;
-        for (const x of [...li, ...bi]) issues.push(`${w} ${ui} ${name}: ${x}`);
-        if (ui === 'de' && w === 1440) await page.screenshot({ path: join(SHOTS, `1440-de-${name}.png`) });
-        if (ui === 'de' && w === 1024 && ['bibliothek', 'uebersicht', 'lesen-chronologie', 'vergleich'].includes(name)) await page.screenshot({ path: join(SHOTS, `1024-de-${name}.png`) });
-        if (ui !== 'de' && w === 1440 && ['uebersicht', 'lesen-chronologie', 'vergleich', 'bibliothek'].includes(name)) await page.screenshot({ path: join(SHOTS, `1440-${ui}-${name}.png`) });
-        if (ui === 'de' && w === 1920 && name === 'lesen-chronologie') await page.screenshot({ path: join(SHOTS, `1920-de-${name}.png`) });
-        if (/verweis/.test(name) && (w === 1024 || w === 1920 || (ui !== 'de' && w === 1440))) await page.screenshot({ path: join(SHOTS_REFS, `layout-${w}-${ui}-${name}.png`) });
-        if (o.close) { await page.keyboard.press('Escape'); await page.locator('[role="dialog"]').waitFor({ state: 'detached' }); }
-        if (o.post) await setRefs(page, o.post);
-      }
+    await page.setViewportSize({ width: w, height: 900 });
+    for (const [name, h, o = {}] of views(ctx)) {
+      if (o.set) { await nav(page, `#/bibliothek?ui=${ui}`); await setRefs(page, o.set); }
+      await nav(page, `${h}${h.includes('?') ? '&' : '?'}ui=${ui}`);
+      if (o.after) await o.after(page);
+      const li = await page.evaluate(layoutCheck);
+      const bi = await page.evaluate(buttonCheck);
+      for (const x of [...li, ...bi]) issues.push(`${w} ${ui} ${name}: ${x}`);
+      if (ui === 'de' && w === 1440) await page.screenshot({ path: join(SHOTS, `1440-de-${name}.png`) });
+      if (ui === 'de' && w === 1024 && ['bibliothek', 'uebersicht', 'lesen-chronologie', 'vergleich'].includes(name)) await page.screenshot({ path: join(SHOTS, `1024-de-${name}.png`) });
+      if (ui !== 'de' && w === 1440 && ['uebersicht', 'lesen-chronologie', 'vergleich', 'bibliothek'].includes(name)) await page.screenshot({ path: join(SHOTS, `1440-${ui}-${name}.png`) });
+      if (ui === 'de' && w === 1920 && name === 'lesen-chronologie') await page.screenshot({ path: join(SHOTS, `1920-de-${name}.png`) });
+      if (/verweis/.test(name) && (w === 1024 || w === 1920 || (ui !== 'de' && w === 1440))) await page.screenshot({ path: join(SHOTS_REFS, `layout-${w}-${ui}-${name}.png`) });
+      if (o.close) { await page.keyboard.press('Escape'); await page.locator('[role="dialog"]').waitFor({ state: 'detached' }); }
+      if (o.post) await setRefs(page, o.post);
     }
-    report.issues[ui] = issues;
-    writeFileSync(join(ROOT, `test/app/out/layout-${ui}.json`), JSON.stringify({ checked: WIDTHS.length * views(ctx).length, issues }, null, 1));
+    writeFileSync(join(ROOT, `test/app/out/layout-${ui}-${w}.json`), JSON.stringify({ checked: views(ctx).length, issues }, null, 1));
     expect(issues).toEqual([]);
     expect(errors).toEqual([]);
   });

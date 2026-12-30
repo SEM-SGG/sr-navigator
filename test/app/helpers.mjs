@@ -6,6 +6,32 @@ import { rawFetch } from '../../scripts/lib/rawfetch.mjs';
 
 const FIXTURES = fileURLToPath(new URL('../fixtures/fedlex', import.meta.url));
 
+/**
+ * Wechselt den Hash und wartet, bis die Ansicht fertig ist: Der Wechsel ist verarbeitet, und während vier Bildern in Folge
+ * ändert sich nichts mehr im DOM. Kommt die Ansicht nicht zur Ruhe, scheitert der Test, statt einen Zwischenstand zu prüfen.
+ */
+export async function gotoHash(page, hash) {
+  await page.evaluate(({ h, max }) => new Promise((ok, fail) => {
+    const t0 = performance.now();
+    let quiet = 0, seen = false;
+    const mo = new MutationObserver(() => { quiet = 0; });
+    mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
+    const onHash = () => { seen = true; quiet = 0; };
+    addEventListener('hashchange', onHash, { once: true });
+    const end = (f, x) => { mo.disconnect(); removeEventListener('hashchange', onHash); f(x); };
+    const before = location.hash;
+    location.hash = h;
+    if (location.hash === before) seen = true; // gleiche Adresse: kein Ereignis
+    const tick = () => {
+      quiet++;
+      if (seen && quiet >= 4) end(ok);
+      else if (performance.now() - t0 > max) end(fail, new Error(`Ansicht ${h} kommt nach ${max} ms nicht zur Ruhe`));
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }), { h: hash, max: 15000 });
+}
+
 /** Prüft im Browser: unbeabsichtigter Überlauf, Ellipsen ohne Tooltip, Überlappungen in Standleiste, Zeitstrahl, Inhaltsverzeichnis, Kopfzeile. */
 export const layoutCheck = () => {
   const issues = [];

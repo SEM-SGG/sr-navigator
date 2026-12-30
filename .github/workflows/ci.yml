@@ -1,5 +1,9 @@
 name: CI
 
+# Prüft jeden Pull Request und jeden Stand von main. Die Jobs laufen gleichzeitig: «checks» (Angaben, Kern, Unit, Bau),
+# «release-tests» (Skripte der Veröffentlichung) und «browser» (Browsertests in Gruppen, test/app/browser-groups.mjs).
+# «Tests and build» fasst sie zusammen und ist die Pflichtprüfung auf main. Ein neuer Job gehört dort unter «needs»;
+# test/release/ci.test.mjs prüft das.
 on:
   push:
     branches: [main]
@@ -14,10 +18,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
-    name: Tests and build
+  checks:
+    name: Checks, core tests and build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -40,18 +44,12 @@ jobs:
         run: npm run test:core
         env:
           SR_NO_NET: "1"
-      - name: Run release script tests
-        run: npm run test:release
       - name: Run unit tests
         run: npm run test:app:unit
       - name: Build the navigator
         run: npm run build
       - name: Build the project page
         run: npm run site
-      - name: Run browser tests in Chrome
-        run: npx playwright test -c test/app/playwright.config.mjs --project=chrome
-        env:
-          NO_NET: "1"
       - name: Upload the built files
         uses: actions/upload-artifact@v7
         with:
@@ -61,11 +59,68 @@ jobs:
             dist/site
           if-no-files-found: error
           retention-days: 14
+
+  release-tests:
+    name: Release script tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run release script tests
+        run: npm run test:release
+
+  browser:
+    name: Browser tests (${{ matrix.group }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false # Jede Gruppe zeigt ihre roten Tests.
+      matrix:
+        group: [layout-schmal, layout-breit, wortlaut, verweise, uebrige]
+    steps:
+      # Der erste Start von Chrome dauert auf einer frischen Maschine bis zu 11 Sekunden. Er läuft hier im Hintergrund,
+      # während die Pakete laden. Scheitert er, startet Chrome erst mit den Tests.
+      - name: Warm up Chrome in the background
+        run: timeout 60 google-chrome --headless --no-first-run --user-data-dir="$RUNNER_TEMP/chrome-warm" --dump-dom about:blank > /dev/null 2>&1 &
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run browser tests in Chrome
+        run: npx playwright test -c test/app/playwright.config.mjs --project=chrome
+        env:
+          NO_NET: "1"
+          BROWSER_GROUP: ${{ matrix.group }}
       - name: Upload browser test output on failure
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: test-results
+          name: test-results-${{ matrix.group }}
           path: test-results
           if-no-files-found: ignore
           retention-days: 7
+
+  # Pflichtprüfung auf main (Settings, Branches): Der Name muss bleiben. always() ist nötig, weil GitHub einen
+  # übersprungenen Job als bestanden zählt; so endet der Job rot, wenn ein Teil rot, abgebrochen oder übersprungen ist.
+  gate:
+    name: Tests and build
+    if: always()
+    needs: [checks, release-tests, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check that every part has passed
+        run: |
+          echo "$RESULTS"
+          jq -e 'length > 0 and all(.[]; .result == "success")' <<< "$RESULTS" > /dev/null || { echo "::error::Mindestens ein Teil ist nicht grün. Öffne links den roten Job."; exit 1; }
+        env:
+          RESULTS: ${{ toJSON(needs) }}
