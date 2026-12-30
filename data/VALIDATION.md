@@ -1,14 +1,14 @@
 # Prüfbericht Datensatz SR-Navigator (Agent DATEN)
 
-Erzeugt von `node scripts/validate.mjs` am 2026-12-23 aus `data/library.json` (generiert 2026-12-23) und den Quelldateien in `raw/`. Alle Zahlen stammen aus maschinellen Prüfungen, die bei jedem Lauf neu ausgeführt werden.
+Erzeugt von `node scripts/validate.mjs` am 2026-12-28 aus `data/library.json` (generiert 2026-12-28) und den Quelldateien in `raw/`. Alle Zahlen stammen aus maschinellen Prüfungen, die bei jedem Lauf neu ausgeführt werden.
 
 ## 1 Übersicht
 
 | Erlass | SR | Stände (XML) | Fassungen | Einheiten | Wortlaut min. | Wörter fehlend / zusätzlich | Fussnoten fehlend / zusätzlich | Änderungen gedeckt | redaktionell | Impacts gefunden / erklärt / offen | Sprachgleich | Schlüssel stabil | Markup-Fehler | loadWork = Build |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | AIG | 142.20 | 23 | 54 | 269 | 100,00 % | 0 / 0 | 0 / 0 | 3079 von 3254 | 75 | 253 / 4 / 0 von 257 | 5091 von 5116 | 3399 von 3399 | 0 von 26474 | ja |
-| VZAE | 142.201 | 17 | 56 | 157 | 100,00 % | 0 / 0 | 0 / 0 | 1032 von 1042 | 10 | 51 / 0 / 0 von 51 | 2629 von 2646 | 1594 von 1594 | 0 von 12679 | ja |
-| VEV | 142.204 | 25 | 34 | 99 | 100,00 % | 0 / 0 | 0 / 0 | 994 von 1075 | 51 | 105 / 0 / 0 von 105 | 1977 von 2025 | 2267 von 2270 | 0 von 12439 | ja |
+| VZAE | 142.201 | 18 | 56 | 158 | 100,00 % | 0 / 0 | 0 / 0 | 1128 von 1138 | 10 | 55 / 0 / 0 von 55 | 2784 von 2802 | 1594 von 1594 | 0 von 12727 | ja |
+| VEV | 142.204 | 26 | 34 | 99 | 100,00 % | 0 / 0 | 0 / 0 | 1028 von 1109 | 51 | 108 / 0 / 0 von 108 | 2067 von 2116 | 2461 von 2464 | 0 von 12995 | ja |
 | AsylG | 142.31 | 12 | 40 | 225 | 100,00 % | 0 / 0 | 0 / 0 | 1139 von 1191 | 10 | 91 / 2 / 0 von 93 | 2554 von 2576 | 3306 von 3306 | 0 von 21130 | ja |
 | EESV | 142.206 | 6 | 6 | 27 | 100,00 % | 0 / 0 | 0 / 0 | 166 von 166 | 0 | 12 / 0 / 0 von 12 | 158 von 162 | 218 von 218 | 0 von 1907 | ja |
 
@@ -147,6 +147,9 @@ Methode: Für jeden Stand und jede Sprache wird der Quelltext unabhängig vom Pa
 | 20270101 | de | 20014 | 100,00 % | 0 | 0 | 281 | 0 | 0 |
 | 20270101 | fr | 26796 | 100,00 % | 0 | 0 | 293 | 0 | 0 |
 | 20270101 | it | 23727 | 100,00 % | 0 | 0 | 291 | 0 | 0 |
+| 20270115 | de | 19438 | 100,00 % | 0 | 0 | 276 | 0 | 0 |
+| 20270115 | fr | 26035 | 100,00 % | 0 | 0 | 288 | 0 | 0 |
+| 20270115 | it | 23081 | 100,00 % | 0 | 0 | 286 | 0 | 0 |
 
 ### VEV (SR 142.204)
 
@@ -227,6 +230,9 @@ Methode: Für jeden Stand und jede Sprache wird der Quelltext unabhängig vom Pa
 | 20261001 | de | 14739 | 100,00 % | 0 | 0 | 220 | 0 | 0 |
 | 20261001 | fr | 18755 | 100,00 % | 0 | 0 | 218 | 0 | 0 |
 | 20261001 | it | 16735 | 100,00 % | 0 | 0 | 217 | 0 | 0 |
+| 20270115 | de | 14744 | 100,00 % | 0 | 0 | 224 | 0 | 0 |
+| 20270115 | fr | 18755 | 100,00 % | 0 | 0 | 221 | 0 | 0 |
+| 20270115 | it | 16735 | 100,00 % | 0 | 0 | 220 | 0 | 0 |
 
 ### AsylG (SR 142.31)
 
@@ -299,8 +305,8 @@ Rein typografische Unterschiede lösen keine neue Version aus (SPEC §5.1). Der 
 | Erlass | Dateien mit typografischer Abweichung | Abweichungen (Wortfolgen) | häufigste Muster (Quelle → Datensatz, Anzahl) |
 |---|---|---|---|
 | AIG | 51 von 69 | 718 | «…» → «...» 697; «3» → «³» 12; «‑» → «-» 9 |
-| VZAE | 30 von 51 | 99 | «…» → «...» 88; «’» → «'» 11 |
-| VEV | 40 von 75 | 75 | «…» → «...» 75 |
+| VZAE | 33 von 54 | 111 | «…» → «...» 99; «’» → «'» 12 |
+| VEV | 43 von 78 | 78 | «…» → «...» 78 |
 | AsylG | 16 von 36 | 299 | «…» → «...» 297; «‑» → «-» 2 |
 | EESV | 0 von 18 | 0 |  |
 
@@ -309,8 +315,8 @@ Rein typografische Unterschiede lösen keine neue Version aus (SPEC §5.1). Der 
 | Erlass | durch Fussnote | durch Impact | nur Herkunft (gleicher Wortlaut) | redaktionell | strukturell |
 |---|---|---|---|---|---|
 | AIG | 2297 | 699 | 83 | 75 | 100 |
-| VZAE | 647 | 57 | 328 | 10 | 0 |
-| VEV | 574 | 285 | 135 | 51 | 30 |
+| VZAE | 737 | 63 | 328 | 10 | 0 |
+| VEV | 576 | 285 | 167 | 51 | 30 |
 | AsylG | 993 | 120 | 26 | 10 | 42 |
 | EESV | 79 | 10 | 77 | 0 | 0 |
 
@@ -679,8 +685,8 @@ Rein typografische Unterschiede lösen keine neue Version aus (SPEC §5.1). Der 
 | Erlass | Einträge (Inkrafttreten nach dem ersten Stand) | gefunden | erklärt | offen |
 |---|---|---|---|---|
 | AIG | 257 | 253 | 4 | 0 |
-| VZAE | 51 | 51 | 0 | 0 |
-| VEV | 105 | 105 | 0 | 0 |
+| VZAE | 55 | 55 | 0 | 0 |
+| VEV | 108 | 108 | 0 | 0 |
 | AsylG | 93 | 91 | 2 | 0 |
 | EESV | 12 | 12 | 0 | 0 |
 
@@ -703,8 +709,8 @@ Gleiche Schlüsselfolge je Einheit und Stand in DE, FR, IT. Abweichende Blockgli
 | Erlass | Einheit × Stand geprüft | gleich in DE, FR, IT | Ausnahmen |
 |---|---|---|---|
 | AIG | 5116 | 5091 | 25 |
-| VZAE | 2646 | 2629 | 17 |
-| VEV | 2025 | 1977 | 48 |
+| VZAE | 2802 | 2784 | 18 |
+| VEV | 2116 | 2067 | 49 |
 | AsylG | 2576 | 2554 | 22 |
 | EESV | 162 | 158 | 4 |
 
@@ -759,6 +765,7 @@ VZAE:
 | 20260612 | art_78 | de: ohne pu1; fr: ohne pu1; it: ohne sh | Verweiszeile unter dem Titel in einer Sprache als Absatz statt als Untertitel ausgezeichnet | lang-mismatch |
 | 20261001 | art_78 | de: ohne pu1; fr: ohne pu1; it: ohne sh | Verweiszeile unter dem Titel in einer Sprache als Absatz statt als Untertitel ausgezeichnet | lang-mismatch |
 | 20270101 | art_78 | de: ohne pu1; fr: ohne pu1; it: ohne sh | Verweiszeile unter dem Titel in einer Sprache als Absatz statt als Untertitel ausgezeichnet | lang-mismatch |
+| 20270115 | art_78 | de: ohne pu1; fr: ohne pu1; it: ohne sh | Verweiszeile unter dem Titel in einer Sprache als Absatz statt als Untertitel ausgezeichnet | lang-mismatch |
 
 VEV:
 
@@ -812,6 +819,7 @@ VEV:
 | 20260408 | art_34_c | fr: ohne p1.a.s2, p1.b.s2; it: ohne p1.a.s2, p1.b.s2 | Quelle teilt den Text in einer Sprache auf mehrere Absätze (<p>) auf | lang-mismatch |
 | 20260612 | art_34_c | fr: ohne p1.a.s2, p1.b.s2; it: ohne p1.a.s2, p1.b.s2 | Quelle teilt den Text in einer Sprache auf mehrere Absätze (<p>) auf | lang-mismatch |
 | 20261001 | art_34_c | fr: ohne p1.a.s2, p1.b.s2; it: ohne p1.a.s2, p1.b.s2 | Quelle teilt den Text in einer Sprache auf mehrere Absätze (<p>) auf | lang-mismatch |
+| 20270115 | art_34_c | fr: ohne p1.a.s2, p1.b.s2; it: ohne p1.a.s2, p1.b.s2 | Quelle teilt den Text in einer Sprache auf mehrere Absätze (<p>) auf | lang-mismatch |
 
 AsylG:
 
@@ -857,7 +865,7 @@ Geprüft: jeder Block, dessen Wortlaut (normalisiert, ohne triviale Texte wie «
 |---|---|---|
 | AIG | 3399 | 0 |
 | VZAE | 1594 | 0 |
-| VEV | 2270 | 3 |
+| VEV | 2464 | 3 |
 | AsylG | 3306 | 0 |
 | EESV | 218 | 0 |
 
@@ -872,14 +880,14 @@ Geprüft: jeder Block, dessen Wortlaut (normalisiert, ohne triviale Texte wie «
 | Erlass | SPARQL-Abfragen | Dateien | Laufzeit | Abweichungen |
 |---|---|---|---|---|
 | cc-2007-758 | 11 | 69 | 4.8 s | keine |
-| cc-2007-759 | 11 | 51 | 1.8 s | keine |
-| cc-2018-493 | 9 | 75 | 1.7 s | keine |
-| cc-1999-358 | 10 | 36 | 2.1 s | keine |
+| cc-2007-759 | 11 | 54 | 1.9 s | keine |
+| cc-2018-493 | 9 | 78 | 1.6 s | keine |
+| cc-1999-358 | 10 | 36 | 2.0 s | keine |
 | cc-2021-734 | 8 | 18 | 0.2 s | keine |
 
 ### Echter Abruf gegen Fedlex
 
-Suche «142.209»: cc-2007-763 (GebV-AIG, Verordnung vom 24. Oktober 2007 über die Gebühren zum Ausländer- und Integrationsgesetz (Gebührenverordnung AIG, GebV-AIG)), Status inForce, 17 Fassungen, 6 mit XML ab 2021-01-01 (1748 ms). `loadWork` echt: 6 Stände, 17 Fassungen, 17 Einheiten in 4.6 s.
+Suche «142.209»: cc-2007-763 (GebV-AIG, Verordnung vom 24. Oktober 2007 über die Gebühren zum Ausländer- und Integrationsgesetz (Gebührenverordnung AIG, GebV-AIG)), Status inForce, 17 Fassungen, 6 mit XML ab 2021-01-01 (2273 ms). `loadWork` echt: 6 Stände, 17 Fassungen, 17 Einheiten in 3.6 s.
 
 | Stand | Sprache | Wörter | Abdeckung | fehlend | zusätzlich |
 |---|---|---|---|---|---|
@@ -905,7 +913,7 @@ Suche «142.209»: cc-2007-763 (GebV-AIG, Verordnung vom 24. Oktober 2007 über 
 Echter Abruf gegen Build aus `raw/cc-2007-763` (Tiefenvergleich, ohne Feld `fetched`): identisch.
 Prüfungen 1 bis 4 und 6 auf dem echt geladenen Bundle: Wortlaut min. 100,00 %, Fussnoten fehlend 0, Änderungen 18 gedeckt / 0 redaktionell / 0 strukturell, Impacts 6 gefunden / 0 erklärt / 0 offen von 6, Sprachgleich 102 von 102, Schlüssel stabil 240 von 240, Markup-Verstösse 0.
 
-Suche (echt, 9764 ms für fünf Suchen): «142.2» 42 Treffer (142.20 AIG (inForce), 142.201 VZAE (inForce), 142.201.1 ZV-EJPD (inForce), 142.203 VFP (inForce), 142.204 VEV (inForce), 142.205 VIntA (inForce) …); «vzae» 1 (142.201 VZAE (inForce)); «Einreise- und Ausreisesystem» 1 (142.206 EESV (inForce)); «142.204» 3 (142.204 VEV (inForce), 142.204 VEV (repealed), 142.204 VEV (repealed)); Eingabe mit SPARQL-Fragment 0 Treffer (Literal maskiert, Abfrage unverändert).
+Suche (echt, 7839 ms für fünf Suchen): «142.2» 42 Treffer (142.20 AIG (inForce), 142.201 VZAE (inForce), 142.201.1 ZV-EJPD (inForce), 142.203 VFP (inForce), 142.204 VEV (inForce), 142.205 VIntA (inForce) …); «vzae» 1 (142.201 VZAE (inForce)); «Einreise- und Ausreisesystem» 1 (142.206 EESV (inForce)); «142.204» 3 (142.204 VEV (inForce), 142.204 VEV (repealed), 142.204 VEV (repealed)); Eingabe mit SPARQL-Fragment 0 Treffer (Literal maskiert, Abfrage unverändert).
 
 ## 7 Markup (Prüfung 6)
 
@@ -914,8 +922,8 @@ Erlaubt in `t`, `title`, `label`, `heading`, `l`: `<i> <b> <sup> <sub> <br>` und
 | Erlass | geprüfte Felder | Verstösse |
 |---|---|---|
 | AIG | 26474 | 0 |
-| VZAE | 12679 | 0 |
-| VEV | 12439 | 0 |
+| VZAE | 12727 | 0 |
+| VEV | 12995 | 0 |
 | AsylG | 21130 | 0 |
 | EESV | 1907 | 0 |
 
@@ -925,13 +933,13 @@ Erlaubt in `t`, `title`, `label`, `heading`, `l`: `<i> <b> <sup> <sub> <br>` und
 | Erlass | JSON | gzip |
 |---|---|---|
 | cc-2007-758 | 5.38 MB | 0.56 MB |
-| cc-2007-759 | 1.92 MB | 0.22 MB |
-| cc-2018-493 | 1.95 MB | 0.17 MB |
+| cc-2007-759 | 1.93 MB | 0.22 MB |
+| cc-2018-493 | 2.06 MB | 0.17 MB |
 | cc-1999-358 | 4.17 MB | 0.38 MB |
 | cc-2021-734 | 0.29 MB | 0.04 MB |
-| data/library.json gesamt | 13.71 MB | 1.36 MB (base64 ≈ 1.82 MB) |
+| data/library.json gesamt | 13.83 MB | 1.37 MB (base64 ≈ 1.82 MB) |
 
-`buildBundle` für das AIG (23 Stände × 3 Sprachen = 69 Dateien, Node 22 mit linkedom als DOMParser, ohne Netz): 4.6 s, 4.1 s (zwei Läufe). Im Browser übernimmt der native DOMParser das Parsen.
+`buildBundle` für das AIG (23 Stände × 3 Sprachen = 69 Dateien, Node 22 mit linkedom als DOMParser, ohne Netz): 4.3 s, 3.8 s (zwei Läufe). Im Browser übernimmt der native DOMParser das Parsen.
 
 Hinweis zu Fussnoten: Unveränderte Blöcke übernehmen Wortlaut und Auszeichnung der Vorfassung (SPEC §5.1). Ändert die Quelle nur Fussnoten (Text, nicht Nummer), entsteht eine Version mit `fnOnly: true` und Blöcken mit `x: "fn"`; darum ist die Spalte «Fussnoten fehlend» in Kapitel 2 überall 0. Eine reine Verschiebung der Fussnotennummer `n` löst keine Version aus (Test `test/core/model.test.mjs`).
 
@@ -940,8 +948,8 @@ Hinweis zu Fussnoten: Unveränderte Blöcke übernehmen Wortlaut und Auszeichnun
 | Erlass | mehrteilige Änderungshinweise (verschiedene) | daraus zusätzliche Ereignisse in acts[].changes | Kurzbezeichnungen gesetzt / null / Bruchstück | Impact-Daten verworfen (Beschluss- statt Inkrafttreten) | Kopf eines Artikels im Text (Quelle) | Versionen nur Fussnoten (fnOnly) | Blöcke x: editorial / origin / fn |
 |---|---|---|---|---|---|---|---|
 | AIG | 150 | 70 | 172 / 89 / 0 | 6 | 0 | 167 | 75 / 83 / 203 |
-| VZAE | 60 | 30 | 142 / 62 / 0 | 0 | 0 | 109 | 9 / 328 / 138 |
-| VEV | 30 | 6 | 96 / 18 / 0 | 0 | 20220115 de: art_34_d p2.s2, art_34_d p2~2.s5; 20220501 de: art_34_d p2.s2, art_34_d p2~2.s5; 20220610 de: art_34_d p2.s2, art_34_d p2~2.s5 | 38 | 51 / 135 / 78 |
+| VZAE | 63 | 30 | 145 / 59 / 0 | 0 | 0 | 109 | 9 / 328 / 138 |
+| VEV | 39 | 8 | 99 / 15 / 0 | 0 | 20220115 de: art_34_d p2.s2, art_34_d p2~2.s5; 20220501 de: art_34_d p2.s2, art_34_d p2~2.s5; 20220610 de: art_34_d p2.s2, art_34_d p2~2.s5 | 38 | 51 / 167 / 78 |
 | AsylG | 102 | 70 | 124 / 65 / 0 | 3 | 0 | 702 | 10 / 26 / 731 |
 | EESV | 0 | 0 | 15 / 6 / 0 | 0 | 0 | 3 | 0 / 77 / 4 |
 

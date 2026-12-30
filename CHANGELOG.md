@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.6.1 (28. Dezember 2026)
+
+- VZAE (SR 142.201): Der Navigator enthält die neue Fassung vom 15. Januar 2027.
+- VEV (SR 142.204): Der Navigator enthält die neue Fassung vom 15. Januar 2027.
+
 ## 1.6.0 (28. Dezember 2026)
 
 - Kopieren: Das neue Menü «Kopieren» in der Ansicht «Lesen» legt das Zitat, den Wortlaut mit Quelle oder einen Link zur Stelle in die Zwischenablage, für eine Bestimmung oder den ganzen Artikel.

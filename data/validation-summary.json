@@ -36,21 +36,21 @@
    "extra": 0,
    "fnMiss": 0,
    "spur": {
-    "footnote": 647,
-    "impact": 57,
+    "footnote": 737,
+    "impact": 63,
     "origin": 328,
     "editorial": 10,
     "structural": 0
    },
    "rev": {
-    "total": 51,
-    "found": 51,
+    "total": 55,
+    "found": 55,
     "explained": 0,
     "open": 0
    },
    "lang": [
-    2629,
-    2646
+    2784,
+    2802
    ],
    "keys": [
     1594,
@@ -65,24 +65,24 @@
    "extra": 0,
    "fnMiss": 0,
    "spur": {
-    "footnote": 574,
+    "footnote": 576,
     "impact": 285,
-    "origin": 135,
+    "origin": 167,
     "editorial": 51,
     "structural": 30
    },
    "rev": {
-    "total": 105,
-    "found": 105,
+    "total": 108,
+    "found": 108,
     "explained": 0,
     "open": 0
    },
    "lang": [
-    1977,
-    2025
+    2067,
+    2116
    ],
    "keys": [
-    2270,
+    2464,
     3
    ],
    "markup": 0
