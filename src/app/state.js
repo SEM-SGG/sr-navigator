@@ -63,7 +63,9 @@ export function normalizeHash() {
 export const getState = () => current;
 /** Navigiert mit Patch; null entfernt Parameter. */
 export function go(patch, { replace = false } = {}) {
-  const next = { ...current, ...patch };
+  // Fassung und Einheit gehören zum Erlass: Ein anderer Erlass übernimmt sie nicht
+  const other = patch.w && patch.w !== current.w ? { u: null, k: null, s: null, a: null, b: null, act: null } : {};
+  const next = { ...current, ...other, ...patch };
   const h = toHash(next);
   current = next;
   if (h !== location.hash) {
