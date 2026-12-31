@@ -5,7 +5,7 @@ import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { loadEmbedded } from './data.js';
 import { useRoute, go, getState, normalizeHash } from './state.js';
-import { toastStore, basketStore, panelStore, libraryStore, initLibrary, loadPersisted, persistBasket, toast, openWork, cachedWork, hasWork } from './app.js';
+import { toastStore, basketStore, panelStore, libraryStore, initLibrary, loadPersisted, moveCard, removeCards, toast, openWork, cachedWork, hasWork } from './app.js';
 import { Icon, Seg } from './ui/common.js';
 import { cardTitle, cardSubtitle, formatLabel } from './ui/card.js';
 import { srModule } from './modules/sr/index.js';
@@ -38,8 +38,6 @@ function Basket() {
   }, [open, items.length]);
   if (!open) return null;
   const close = () => { panelStore.set({ basket: false }); const b = document.getElementById('btn-basket'); if (b) b.focus(); };
-  const move = (i, d) => { const l = [...items]; const [x] = l.splice(i, 1); l.splice(i + d, 0, x); basketStore.set(l); persistBasket(); };
-  const remove = (i) => { basketStore.set(items.filter((_, j) => j !== i)); persistBasket(); };
   const pairs = async () => {
     const out = [];
     for (const it of items) { const d = await openWork(it.w); if (d) out.push({ data: d, spec: it }); }
@@ -63,9 +61,9 @@ function Basket() {
           if (d) { try { withUiLang(it.ui, () => { ti = cardTitle(d, it); s = cardSubtitle(d, it); }); } catch { ti = it.unit; } }
           return html`<li class="bk-item"><div class="bk-text"><b>${ti}</b><span>${s}</span><span class="muted">${formatLabel(it.format)}${it.ui ? ' | ' + t('basket.cardLang', { lang: it.ui.toUpperCase() }) : ''}</span></div>
             <div class="bk-tools">
-              <button type="button" class="btn-icon" aria-label=${t('basket.up')} title=${t('basket.up')} disabled=${i === 0} onClick=${() => move(i, -1)}><${Icon} name="arrow-up" /></button>
-              <button type="button" class="btn-icon" aria-label=${t('basket.down')} title=${t('basket.down')} disabled=${i === items.length - 1} onClick=${() => move(i, 1)}><${Icon} name="arrow-down" /></button>
-              <button type="button" class="btn-icon" aria-label=${t('basket.remove')} title=${t('basket.remove')} onClick=${() => remove(i)}><${Icon} name="trash" /></button>
+              <button type="button" class="btn-icon" aria-label=${t('basket.up')} title=${t('basket.up')} disabled=${i === 0} onClick=${() => moveCard(it.id, -1)}><${Icon} name="arrow-up" /></button>
+              <button type="button" class="btn-icon" aria-label=${t('basket.down')} title=${t('basket.down')} disabled=${i === items.length - 1} onClick=${() => moveCard(it.id, 1)}><${Icon} name="arrow-down" /></button>
+              <button type="button" class="btn-icon" aria-label=${t('basket.remove')} title=${t('basket.remove')} onClick=${() => removeCards([it.id])}><${Icon} name="trash" /></button>
             </div></li>`;
         })}
       </ol>`}
@@ -73,7 +71,7 @@ function Basket() {
     <div class="panel-foot">
       <button type="button" class="btn btn-primary" id="btn-basket-pdf" disabled=${!items.length || busy} onClick=${pdf}><${Icon} name="file-pdf" />${busy ? t('basket.pdfBusy') : t('basket.pdfAll')}</button>
       <button type="button" class="btn btn-tertiary" disabled=${!items.length} onClick=${print}><${Icon} name="print" />${t('basket.print')}</button>
-      <button type="button" class="btn btn-tertiary" disabled=${!items.length} onClick=${() => { basketStore.set([]); persistBasket(); }}><${Icon} name="trash" />${t('basket.clear')}</button>
+      <button type="button" class="btn btn-tertiary" disabled=${!items.length} onClick=${() => removeCards(items.map((it) => it.id))}><${Icon} name="trash" />${t('basket.clear')}</button>
     </div>
   </aside>`;
 }

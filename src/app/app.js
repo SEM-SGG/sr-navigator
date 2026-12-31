@@ -1,7 +1,7 @@
 // Globale Speicher der Anwendung: Bibliothek (eingebettete und lokal gespeicherte Erlasse), Sammelkorb, Einstellungen.
 import { t, uiLang } from './lib/i18n.js';
 import { createStore } from './state.js';
-import { kvGet, kvSet, kvDel } from './lib/store.js';
+import { kvGet, kvSet, kvRead, kvUpdate, onForeignUpdate } from './lib/store.js';
 import { Data, summarize, fetchedLater, setRefLibrary, refLibraryState } from './data.js';
 
 export const libraryStore = createStore([]); // [{ id, summary, source: 'embedded'|'local'|'updated', order }]
@@ -37,6 +37,7 @@ function rebuildList() {
   libraryStore.set(out);
 }
 const localSummaries = new Map();
+const localRevs = new Map(); // je lokalem Erlass die Kennung der letzten Speicherung
 let localOrder = [];
 
 export function initLibrary(emb) {
@@ -54,25 +55,29 @@ function toastEmbeddedWins(key, ids) {
 }
 
 export async function loadPersisted() {
-  basketStore.set((await kvGet('basket', [])) || []);
+  onForeignUpdate((key) => (key === 'basket' ? syncBasket() : kvRead('works').then(applyIndex).catch(() => {})));
+  const stored = (await kvGet('basket', [])) || [];
+  const cards = checkedCards(stored);
+  basketStore.set(cards);
+  if (cards.length !== stored.length || cards.some((c, i) => c !== stored[i])) await changeBasket((l) => l); // Defekte Einträge auch im Speicher bereinigen
   settingsStore.set({ ...settingsStore.get(), ...((await kvGet('settings', {})) || {}) });
-  const saved = (await kvGet('works', [])) || [];
-  const stale = saved.filter((x) => embeddedWins(x.id, x.summary && x.summary.fetched)).map((x) => x.id);
-  const list = saved.filter((x) => !stale.includes(x.id));
-  localOrder = list.map((x) => x.id);
-  for (const x of list) { localIds.add(x.id); localSummaries.set(x.id, x.summary); }
-  rebuildList();
+  const works = (await kvGet('works', [])) || [];
+  applyIndex(works);
+  const stale = works.filter((x) => embeddedWins(x.id, x.summary && x.summary.fetched)).map((x) => x.id);
   if (stale.length) {
-    // Ohne await: Ein gescheitertes Schreiben hält den Start nicht auf; der nächste Start versucht es wieder.
-    Promise.all([persistIndex(), ...stale.map((id) => kvDel('work:' + id))]).catch(() => {});
+    Promise.all(stale.map(removeWork)).catch(() => {});
     toastEmbeddedWins('lib.stale.removed', stale);
   }
 }
-export function persistBasket() { kvSet('basket', basketStore.get()).catch(() => toast(t('basket.saveFailed'), 'error')); }
 export function persistSettings() { kvSet('settings', settingsStore.get()).catch(() => {}); }
 
-async function persistIndex() {
-  await kvSet('works', localOrder.map((id) => ({ id, summary: localSummaries.get(id) })));
+/** Gespeicherte Liste der lokalen Erlasse [{ id, summary, rev }] übernehmen; anderswo geänderte oder entfernte Erlasse neu öffnen. */
+function applyIndex(list) {
+  const before = new Map(localRevs);
+  localOrder = []; localIds.clear(); localSummaries.clear(); localRevs.clear();
+  for (const x of (list || []).filter((e) => !embeddedWins(e.id, e.summary && e.summary.fetched))) { localOrder.push(x.id); localIds.add(x.id); localSummaries.set(x.id, x.summary); localRevs.set(x.id, x.rev || ''); }
+  for (const id of new Set([...before.keys(), ...localOrder])) if (before.get(id) !== localRevs.get(id)) dataCache.delete(id);
+  rebuildList();
 }
 
 /** Data-Objekt eines Erlasses (Bundle aus IndexedDB oder Einbettung, beim ersten Zugriff entpackt). */
@@ -104,23 +109,14 @@ export const isEmbedded = (id) => !!embedded.index.works[id];
 /** Bundle lokal speichern (neu hinzugefügt oder aktualisiert). */
 export async function saveWork(bundle) {
   const id = bundle.work.id;
-  await kvSet('work:' + id, bundle);
-  if (!localIds.has(id)) { localIds.add(id); if (!embedded.index.works[id]) localOrder.push(id); else localOrder.push(id); }
-  localSummaries.set(id, summarize(bundle));
-  await persistIndex();
-  dataCache.delete(id);
-  rebuildList();
+  const entry = { id, summary: summarize(bundle), rev: newId() };
+  const put = (list = []) => (list.some((x) => x.id === id) ? list.map((x) => (x.id === id ? entry : x)) : [...list, entry]);
+  applyIndex(await kvUpdate('works', put, (store) => store.put(bundle, 'work:' + id)));
 }
 
 /** Lokal gespeicherten Erlass entfernen; eingebettete fallen auf die eingebettete Fassung zurück. */
 export async function removeWork(id) {
-  await kvDel('work:' + id);
-  localIds.delete(id);
-  localSummaries.delete(id);
-  localOrder = localOrder.filter((x) => x !== id);
-  await persistIndex();
-  dataCache.delete(id);
-  rebuildList();
+  applyIndex(await kvUpdate('works', (list = []) => list.filter((x) => x.id !== id), (store) => store.delete('work:' + id)));
 }
 
 /** Bundle für Projektdatei und Aktualisierung (das tatsächlich verwendete). */
@@ -129,9 +125,48 @@ export async function workBundle(id) {
   return embedded.bundle(id);
 }
 
-export function addToBasket(item) {
-  basketStore.set((l) => [...l, { ...item, id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` }]);
-  persistBasket();
+// ------------------------------------------------------------ Sammelkorb
+const newId = () => `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+/** Was Anzeige und Export einer Karte zwingend brauchen: Erlass, Bestimmung, Art; die Sprache darf fehlen. */
+const isCard = (c) => !!c && ['w', 'unit', 'kind'].every((k) => c[k] && typeof c[k] === 'string') && (c.ui == null || typeof c.ui === 'string');
+/** Gültige Karten einer Liste, jede mit eigener id und nur einmal. */
+function checkedCards(list) {
+  const seen = new Set();
+  return (Array.isArray(list) ? list : []).filter(isCard).map((c) => (c.id ? c : { ...c, id: newId() })).filter((c) => !seen.has(c.id) && seen.add(c.id));
+}
+
+let basketQueue = Promise.resolve(); // Änderungen nacheinander
+let unsaved = []; // Änderungen, die sich nicht speichern liessen; die nächste holt sie nach
+/** Sammelkorb ändern: fn(Karten) → Karten gilt dem gespeicherten Stand, nicht der Anzeige. So bleiben Karten anderer Tabs erhalten. */
+function changeBasket(fn) {
+  basketQueue = basketQueue.then(async () => {
+    try {
+      basketStore.set(await kvUpdate('basket', (l) => [...unsaved, fn].reduce((x, f) => f(x), checkedCards(l))));
+      unsaved = [];
+    } catch {
+      unsaved.push(fn);
+      basketStore.set(fn(basketStore.get()));
+      toast(t('basket.saveFailed'), 'error');
+    }
+  });
+  return basketQueue;
+}
+/** Stand übernehmen, den ein anderer Tab gespeichert hat. */
+function syncBasket() {
+  basketQueue = basketQueue.then(async () => basketStore.set(unsaved.reduce((x, f) => f(x), checkedCards(await kvRead('basket'))))).catch(() => {});
+}
+export const removeCards = (ids) => changeBasket((l) => l.filter((c) => !ids.includes(c.id)));
+/** Karte um d Plätze verschieben */
+export const moveCard = (id, d) => changeBasket((l) => {
+  const i = l.findIndex((c) => c.id === id), j = i + d;
+  if (i < 0 || j < 0 || j >= l.length) return l;
+  const out = [...l];
+  out.splice(j, 0, ...out.splice(i, 1));
+  return out;
+});
+export async function addToBasket(item) {
+  const card = { ...item, id: newId() };
+  await changeBasket((l) => [...l, card]);
   toast(t('basket.added', { n: basketStore.get().length }), 'success', 3500);
 }
 
@@ -142,6 +177,7 @@ export async function projectData() {
   for (const id of localOrder) { const b = await kvGet('work:' + id, null); if (b) works.push(b); }
   return { kind: PROJECT_KIND, version: 1, created: new Date().toISOString(), works, basket: basketStore.get(), settings: settingsStore.get() };
 }
+/** Projektdatei laden. Karten kommen zum Sammelkorb hinzu. Liefert { works, cards, skipped }: Erlasse, neue Karten, ungültige Einträge. */
 export async function importProject(obj) {
   if (!obj || obj.kind !== PROJECT_KIND || !Array.isArray(obj.works)) throw new Error(t('lib.project.invalid'));
   let n = 0;
@@ -153,7 +189,10 @@ export async function importProject(obj) {
     n++;
   }
   if (stale.length) toastEmbeddedWins('lib.stale.skipped', stale);
-  if (Array.isArray(obj.basket)) { basketStore.set(obj.basket); persistBasket(); }
+  const given = obj.basket == null ? [] : [].concat(obj.basket);
+  const cards = checkedCards(given);
+  let added = 0;
+  if (cards.length) await changeBasket((l) => { const next = checkedCards([...l, ...cards]); added = next.length - l.length; return next; });
   if (obj.settings && typeof obj.settings === 'object') { settingsStore.set({ ...settingsStore.get(), ...obj.settings }); persistSettings(); }
-  return n;
+  return { works: n, cards: added, skipped: given.filter((c) => !isCard(c)).length };
 }
