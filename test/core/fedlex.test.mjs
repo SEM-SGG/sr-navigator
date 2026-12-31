@@ -102,6 +102,28 @@ for (const { name, root } of SOURCES) {
     const chk2 = await checkUpdates(older, { fetch });
     assert.deepEqual(chk2.newVersions.map((v) => v.date), [bundle.timeline[bundle.timeline.length - 1].date]);
   });
+
+  test(`checkUpdates nennt ersetzte Dateien mit Stand und Sprache, updateWork liefert den neuen Stand (EESV, ${name})`, async () => {
+    const { bundle } = await buildFromRaw('cc-2021-734', { root });
+    const opts = { fetch: rawFetch('cc-2021-734', { root }), DOMParser, today: fetchedDate('cc-2021-734', root) };
+    const plain = (b) => JSON.parse(JSON.stringify(b));
+    // Bibliothek mit alten Datei-Adressen: zwei Stände, beim zweiten zwei Sprachen
+    const [s1, s2] = bundle.stages;
+    const old = plain(bundle);
+    const ersetzt = [[0, 'fr'], [1, 'de'], [1, 'it']];
+    for (const [i, l] of ersetzt) old.stages[i].source.url[l] = old.stages[i].source.url[l].replace(/\.xml$/, '-alt.xml');
+    const chk = await checkUpdates(old, opts);
+    assert.deepEqual(chk.newVersions, []);
+    assert.deepEqual(chk.changedFiles, ersetzt.map(([i, l]) => ({ stage: bundle.stages[i].id, lang: l, url: bundle.stages[i].source.url[l] })));
+    const up = await updateWork(old, opts);
+    assert.deepEqual([up.added, up.replaced], [[], [s1.id, s2.id]]);
+    assert.deepEqual(plain(up.bundle), plain(bundle));
+    // Bibliothek ohne den jüngsten Stand
+    const last = bundle.stages.at(-1);
+    const up2 = await updateWork({ ...bundle, timeline: bundle.timeline.filter((t) => t.date < last.date), stages: bundle.stages.slice(0, -1) }, opts);
+    assert.deepEqual([up2.added, up2.replaced], [[last.id], []]);
+    assert.deepEqual(plain(up2.bundle), plain(bundle));
+  });
 }
 
 /** Defekte Antworten mit HTTP 200 am Platz der Datei 20261001_de.xml der EESV. */
