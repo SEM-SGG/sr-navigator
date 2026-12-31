@@ -724,6 +724,177 @@ test('Älterer lokaler Stand: Der Navigator startet auch, wenn der Speicher kein
   await seedLocal(page, eesvBundle('2026-09-15'));
   expect(await opened(page)).toMatchObject({ source: 'embedded', last: lastStage(EESV_EMB) });
   expect((await storedKeys(page)).works).toEqual([EESV]);
+});
+
+// ------------------------------------------------------------------ Mehrere Tabs und Projektdatei (gleicher Speicher)
+const badge = (page) => page.locator('#btn-basket .badge');
+const importFile = (page, obj) => page.locator('input[type="file"]').setInputFiles({ name: 'projekt.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(obj)) });
+const project = (p) => ({ kind: 'sr-navigator-project', version: 1, works: [], ...p });
+const card = (id, unit, format = 'a4') => ({ id, kind: 'unit', unit, key: null, lang: 'de', w: AIG, format, ui: 'de' });
+/** Nicht eingebetteter Erlass für die Bibliothek: EESV unter eigener Id und eigenem Kürzel. */
+function localWork(id, abbr) {
+  const b = structuredClone(JSON.parse(readFileSync(join(ROOT, 'data/library.json'), 'utf8')).works['cc-2021-734']);
+  return { ...b, work: { ...b.work, id, abbr: { de: abbr, fr: abbr, it: abbr } } };
+}
+async function addCard(page, unit) {
+  await page.bringToFront(); // ein Tab im Hintergrund zeichnet nur selten
+  await nav(page, `#/chronik?w=${AIG}&u=${unit}&k=*`);
+  await page.locator('.export-menu > button').click();
+  await page.getByRole('menuitem', { name: 'In Sammelkorb (A4)' }).click();
+}
+async function reopen(page) {
+  await page.bringToFront();
+  await page.reload();
+  await page.waitForFunction(() => window.__sr && window.__sr.ready);
+}
+const cardNames = (page) => page.locator('.bk-item .bk-text b');
+
+test('Zwei Tabs: Sammelkorb behält alle Karten, übernimmt Reihenfolge und Entfernen', async ({ page, context }) => {
+  const b = await context.newPage();
+  const logs = [await open(page), await open(b)];
+  await addCard(page, 'art_5');
+  await addCard(page, 'art_3');
+  await expect(badge(b)).toHaveText('2');
+  await addCard(b, 'art_10');
+  await expect(badge(b)).toHaveText('3');
+  await expect(badge(page)).toHaveText('3');
+  await reopen(page);
+  await expect(badge(page)).toHaveText('3');
+  // Umordnen und Entfernen wirken im anderen Tab; Entferntes kehrt mit dessen nächster Karte nicht zurück
+  await page.click('#btn-basket');
+  await expect(cardNames(page)).toHaveText(['Art. 5 AIG', 'Art. 3 AIG', 'Art. 10 AIG']);
+  await page.locator('.bk-item').nth(2).getByRole('button', { name: 'Nach oben schieben' }).click();
+  await expect(cardNames(page)).toHaveText(['Art. 5 AIG', 'Art. 10 AIG', 'Art. 3 AIG']);
+  await page.locator('.bk-item').first().getByRole('button', { name: 'Karte entfernen' }).click();
+  await expect(badge(b)).toHaveText('2');
+  await addCard(b, 'art_11');
+  await expect(cardNames(page)).toHaveText(['Art. 10 AIG', 'Art. 3 AIG', 'Art. 11 AIG']);
+  await page.bringToFront();
+  await page.getByRole('button', { name: 'Sammelkorb leeren' }).click();
+  await expect(badge(b)).toHaveCount(0);
+  await reopen(b);
+  await expect(badge(b)).toHaveCount(0);
+  for (const l of logs) expect(l.errors).toEqual([]);
+});
+
+test('Zwei Tabs: Bibliothek behält alle hinzugefügten Erlasse, Entfernen und Aktualisieren wirken im anderen Tab', async ({ page, context }) => {
+  const b = await context.newPage();
+  const logs = [await open(page), await open(b)];
+  const item = (p, id) => p.locator(`.lib-item[data-work="${id}"]`);
+  await importFile(page, project({ works: [localWork('cc-test-1', 'TESTA')] }));
+  await expect(item(page, 'cc-test-1')).toBeVisible();
+  await expect(item(b, 'cc-test-1')).toBeVisible();
+  await importFile(b, project({ works: [localWork('cc-test-2', 'TESTB')] }));
+  await expect(item(page, 'cc-test-2')).toBeVisible();
+  for (const p of [page, b]) {
+    await reopen(p);
+    await expect(item(p, 'cc-test-1')).toBeVisible();
+    await expect(item(p, 'cc-test-2')).toBeVisible();
+  }
+  // Der andere Tab zeigt den Erlass offen: Er übernimmt den neuen Stand statt des zwischengespeicherten
+  await nav(b, '#/uebersicht?w=cc-test-1');
+  await expect(b.locator('.ov-head h1')).toContainText('TESTA');
+  await importFile(page, project({ works: [localWork('cc-test-1', 'TESTNEU')] }));
+  await expect(b.locator('.ov-head h1')).toContainText('TESTNEU');
+  await nav(b, '#/bibliothek');
+  await page.bringToFront();
+  page.once('dialog', (d) => d.accept());
+  await item(page, 'cc-test-1').locator('.btn-remove').click();
+  await expect(item(b, 'cc-test-1')).toHaveCount(0);
+  await importFile(b, project({ works: [localWork('cc-test-3', 'TESTC')] }));
+  await expect(item(page, 'cc-test-3')).toBeVisible();
+  await reopen(page);
+  await expect(item(page, 'cc-test-1')).toHaveCount(0);
+  await expect(item(page, 'cc-test-2')).toBeVisible();
+  for (const l of logs) expect(l.errors).toEqual([]);
+});
+
+test('Zwei Tabs ohne BroadcastChannel: nichts geht verloren, Entferntes kehrt nicht zurück', async ({ page, context }) => {
+  await context.addInitScript(() => { delete window.BroadcastChannel; });
+  const b = await context.newPage();
+  const logs = [await open(page), await open(b)];
+  await addCard(page, 'art_5');
+  await addCard(page, 'art_3');
+  await addCard(b, 'art_10');
+  await expect(badge(b)).toHaveText('3');
+  await nav(b, '#/bibliothek');
+  await page.bringToFront();
+  await nav(page, '#/bibliothek');
+  await importFile(page, project({ works: [localWork('cc-test-1', 'TESTA')] }));
+  await expect(page.locator('.lib-item[data-work="cc-test-1"]')).toBeVisible();
+  await importFile(b, project({ works: [localWork('cc-test-2', 'TESTB')] }));
+  await expect(b.locator('.lib-item[data-work="cc-test-1"]')).toBeVisible();
+  // Leeren entfernt nur die angezeigten Karten: Dieser Tab zeigt zwei, die dritte kennt er nicht
+  await page.click('#btn-basket');
+  await expect(page.locator('.bk-item')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Sammelkorb leeren' }).click();
+  await expect(cardNames(page)).toHaveText(['Art. 10 AIG']);
+  await addCard(b, 'art_11');
+  await expect(badge(b)).toHaveText('2');
+  for (const l of logs) expect(l.errors).toEqual([]);
+});
+
+test('Projektdatei in einen gefüllten Sammelkorb laden: Karten kommen dazu, ungültige Einträge werden übersprungen', async ({ page }) => {
+  const log = await open(page);
+  await addCard(page, 'art_5');
+  await nav(page, '#/bibliothek');
+  await importFile(page, project({ basket: [] }));
+  await expect(page.locator('.toast').last()).toContainText('Projektdatei geladen: 0 Erlasse. Neu im Sammelkorb: 0 Karten.');
+  await expect(badge(page)).toHaveText('1');
+  const file = project({ basket: [card('c1', 'art_3'), null, 'x', { id: 'c2' }, { ...card('c3', 'art_4'), ui: 5 }, card('c4', 'art_10')] });
+  await importFile(page, file);
+  await expect(page.locator('.toast', { hasText: 'Neu im Sammelkorb: 2 Karten.' })).toBeVisible();
+  await expect(page.locator('.toast-warning')).toContainText('4 ungültige Einträge im Sammelkorb der Projektdatei übersprungen.');
+  await expect(badge(page)).toHaveText('3');
+  // Dieselbe Datei nochmals: keine Karte doppelt
+  await importFile(page, file);
+  await expect(page.locator('.toast', { hasText: 'Neu im Sammelkorb: 0 Karten.' })).toHaveCount(2);
+  await reopen(page);
+  await page.click('#btn-basket');
+  await expect(cardNames(page)).toHaveText(['Art. 5 AIG', 'Art. 3 AIG', 'Art. 10 AIG']);
+  expect(log.errors).toEqual([]);
+});
+
+test('Defekte Einträge im gespeicherten Sammelkorb: Der Sammelkorb öffnet sich, gültige Karten bleiben', async ({ page }) => {
+  const log = await open(page);
+  await page.evaluate((list) => new Promise((ok, fail) => {
+    const r = indexedDB.open('sr-navigator', 1);
+    r.onerror = () => fail(r.error);
+    r.onsuccess = () => { const tx = r.result.transaction('kv', 'readwrite'); tx.objectStore('kv').put(list, 'basket'); tx.oncomplete = () => ok(); };
+  }), [null, card('c1', 'art_5'), card(undefined, 'art_3', '169')]);
+  await reopen(page);
+  await page.click('#btn-basket');
+  await expect(cardNames(page)).toHaveText(['Art. 5 AIG', 'Art. 3 AIG']);
+  await page.locator('.bk-item').nth(1).getByRole('button', { name: 'Karte entfernen' }).click();
+  await expect(cardNames(page)).toHaveText(['Art. 5 AIG']);
+  expect(log.errors).toEqual([]);
+});
+
+test('Gesperrter Speicher: Der Sammelkorb funktioniert bis zum Schliessen des Tabs und meldet das', async ({ page }) => {
+  await page.addInitScript(() => { IDBFactory.prototype.open = () => { throw new DOMException('gesperrt', 'SecurityError'); }; });
+  const log = await open(page);
+  await addCard(page, 'art_5');
+  await expect(page.locator('.toast-error')).toContainText('Sammelkorb liess sich nicht speichern.');
+  await addCard(page, 'art_3');
+  await expect(badge(page)).toHaveText('2');
+  await page.click('#btn-basket');
+  await page.locator('.bk-item').first().getByRole('button', { name: 'Karte entfernen' }).click();
+  await expect(cardNames(page)).toHaveText(['Art. 3 AIG']);
+  expect(log.errors).toEqual([]);
+});
+
+test('Eine Karte, die sich nicht speichern liess, wird mit der nächsten nachgeholt', async ({ page }) => {
+  const log = await open(page);
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = () => { IDBObjectStore.prototype.put = put; throw new DOMException('voll', 'QuotaExceededError'); };
+  });
+  await addCard(page, 'art_5');
+  await expect(page.locator('.toast-error')).toContainText('Sammelkorb liess sich nicht speichern.');
+  await addCard(page, 'art_3');
+  await reopen(page);
+  await page.click('#btn-basket');
+  await expect(cardNames(page)).toHaveText(['Art. 5 AIG', 'Art. 3 AIG']);
   expect(log.errors).toEqual([]);
 });
 
