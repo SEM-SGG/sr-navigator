@@ -359,7 +359,7 @@ export default {
         'Scegliere la versione con l’elenco, le frecce o la barra per anno; [[read.stageToday]] torna alla versione in vigore. Per avere più spazio, disattivare la [[read.stagebarToggle]].',
         'Il margine indica l’origine di ogni passo con il riferimento RU. [[read.originNames]] indica i titoli degli atti modificatori. Sotto il testo figurano le note della fonte con collegamenti a Fedlex.',
         '[[read.redline]] mostra che cosa modifica la versione scelta rispetto a quella precedente.',
-      ] },
+      ], after: 'Se la finestra è stretta, p. es. con uno zoom elevato o sul telefono, il pulsante [[read.toc.label]] sopra il testo apre l’indice. Dopo la scelta l’indice si richiude. Versione e visualizzazione si scelgono sopra il titolo dell’unità: scorrere verso l’alto.' },
       inkraft: { title: 'Vedere il testo in vigore a una data', steps: [
         'In [[nav.lesen]] scegliere la vista [[read.mode.datum]].',
         'Inserire una data. Viene mostrata la versione in vigore quel giorno.',

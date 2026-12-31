@@ -1195,7 +1195,7 @@ h2.nsec-h .nsec-n:first-child { display: inline-flex; align-items: center; justi
 @media print {
   @page { size: A4; margin: 14mm; }
   body { font-size: 11pt; }
-  .app-head, .toc, .reader-tools, .panel, .toasts, .drawer, .drawer-scrim, .unit-actions, .hint, .unit-nav, .view-tools, .btn, .seg, .help-link, .blk-go, .modbar { display: none !important; }
+  .app-head, .toc, .toc-toggle, .reader-tools, .panel, .toasts, .drawer, .drawer-scrim, .unit-actions, .hint, .unit-nav, .view-tools, .btn, .seg, .help-link, .blk-go, .modbar { display: none !important; }
   .app { height: auto; display: block; }
   .view, .reader { overflow: visible !important; height: auto; display: block !important; }
   .view-read { display: block !important; }

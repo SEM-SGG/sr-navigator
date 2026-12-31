@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.6.7 (31. Dezember 2026)
+
+- Ansicht «Lesen» bei starkem Zoom und auf dem Telefon: Der Rechtstext ist jetzt lesbar. Bisher verdeckte die Leiste mit Fassung und Anzeige den ganzen Text. In kleinen Fenstern rollt sie nun mit dem Text mit.
+- In schmalen Fenstern öffnet der Knopf «Inhaltsverzeichnis» über dem Text das Verzeichnis. Nach der Auswahl einer Einheit klappt es wieder zu.
+- Die Kopfzeile passt sich schmalen Fenstern an. Die Seite lässt sich nicht mehr seitwärts verschieben.
+- In Fenstern ab 1024 Pixel Breite und üblicher Höhe sieht der Navigator aus wie bisher.
+
 ## 1.6.0 (28. Dezember 2026)
 
 - Kopieren: Das neue Menü «Kopieren» in der Ansicht «Lesen» legt das Zitat, den Wortlaut mit Quelle oder einen Link zur Stelle in die Zwischenablage, für eine Bestimmung oder den ganzen Artikel.

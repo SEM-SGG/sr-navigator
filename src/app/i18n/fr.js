@@ -359,7 +359,7 @@ export default {
         'Choisir la version par la liste, les flèches ou la barre par année; [[read.stageToday]] revient à la version en vigueur. Pour gagner de la place, désactiver la [[read.stagebarToggle]].',
         'La marge indique l’origine de chaque passage par sa référence RO. [[read.originNames]] indique les titres des actes modificateurs. Sous le texte figurent les notes de la source avec des liens vers Fedlex.',
         '[[read.redline]] montre ce que la version choisie modifie par rapport à la précédente.',
-      ] },
+      ], after: 'Si la fenêtre est étroite, p. ex. avec un fort zoom ou sur un téléphone, le bouton [[read.toc.label]] au-dessus du texte ouvre la table. Elle se referme après le choix. La version et l’affichage se règlent au-dessus du titre de l’unité: faire défiler vers le haut.' },
       inkraft: { title: 'Voir le texte en vigueur à une date', steps: [
         'Dans [[nav.lesen]], choisir la vue [[read.mode.datum]].',
         'Saisir une date. La version en vigueur ce jour-là s’affiche.',

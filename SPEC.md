@@ -278,7 +278,9 @@ Kopfzeile ohne Bundeslogo und Amtsname, Verbindlichkeitshinweis).
 13. **Qualität**: tastaturbedienbar, sichtbarer Fokus, Kontrast AA; keine abgeschnittenen oder überlappenden Texte bei
     1024, 1280, 1440, 1920 px in DE, FR und IT (`layoutCheck` in `test/app/helpers.mjs`); Text aus den Daten nie roh ausgeben
     (bereinigen oder Tags entfernen; Test über alle Einheiten); schnell bei 250 Einheiten mal 25 Ständen mal 3 Sprachen
-    (Diff lazy, Listen virtualisieren oder einklappen, wo nötig).
+    (Diff lazy, Listen virtualisieren oder einklappen, wo nötig). Untergrenze für «Lesen»: 390 px Breite (Telefon hochkant)
+    und 360 px Höhe (1280x720 bei 200 % Zoom); dort füllt Rechtstext nach dem Rollen mindestens 40 % der Lesespalte, und die
+    Seite rollt nicht seitwärts (§23).
 
 Daten in der Oberfläche: Zugriff nur über eine Adapter-Schicht (`src/app/data.js`), die `src/core` direkt einbindet.
 Fehlt `data/library.json` oder eine Funktion aus §6, bricht `build.mjs` ab (§19).
@@ -750,3 +752,18 @@ Ziel: Ein Fehler im Kern fällt im Pull Request auf und nicht erst am Montag im 
   Vergleich über alle Ansichten, Sprachen und Breiten ergab denselben Zustand wie mit längerem Warten.
 - **Bildschirmfotos:** In «CI» (`CI` gesetzt) entstehen keine, weil sie niemand sieht. Lokal entstehen sie wie bisher.
 - **Chrome:** Der erste Start dauert auf GitHub bis zu 11 Sekunden und läuft deshalb im Hintergrund, während die Pakete laden.
+
+## 23 «Lesen» in kleinen Fenstern (Auftrag vom 31. Dezember 2026)
+
+- **Ausgangslage:** Bei 150 % Zoom auf 1280x720 und auf dem Telefon verdeckte die stehende Steuerleiste den ganzen Rechtstext,
+  und das Inhaltsverzeichnis belegte in jeder Breite eine feste Spalte.
+- **Steuerleiste:** Sie bleibt nur ab 1024 px Breite und 600 px Höhe stehen, mit der Chronologie neben dem Text (ab 1280 px)
+  erst ab 700 px Höhe. Sonst rollt sie mit, und die Ansicht beginnt beim Titel der Einheit. `read.js` liest den Zustand an
+  `position` ab; die Grenzen stehen nur in `styles-sr.css`.
+- **Inhaltsverzeichnis:** Unter 900 px Breite einspaltig. Ein Knopf mit `aria-expanded` klappt es über dem Text auf; nach der
+  Auswahl oder mit Esc klappt es zu. Nach der Auswahl steht der Fokus im Text, nach Esc auf dem Knopf.
+- **Kopfzeile:** Unter 800 px entfallen Beschriftungen und SR-Nummer. Reicht die Breite nicht, bricht sie um.
+- **Telefon (unter 600 px):** Die Herkunft steht über der Bestimmung statt in der Randspalte.
+- **Grenze:** Geprüft sind 853x480, 640x360 und 390x844 in DE, FR und IT. Darunter, etwa bei 400 % Zoom auf 1280x1024
+  (320x256), bleibt neben Kopfzeile und Knopf kaum Platz für Text. Die übrigen Ansichten sind für kleine Fenster nicht umgebaut.
+- **Druck und Export** sind unverändert: Die Regeln gelten nur für den Bildschirm.
