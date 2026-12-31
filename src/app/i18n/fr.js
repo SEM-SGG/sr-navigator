@@ -220,6 +220,10 @@ export default {
       build: 'Création de l’entrée de bibliothèque …', adding: 'Ajout de {name}', updating: 'Mise à jour de {name}',
       cancel: 'Interrompre', busy: 'Une requête est déjà en cours.', added: '{name} ajouté.', updated: '{name} mis à jour.',
     },
+    stale: {
+      removed: '{names}: l’outil contient un état aussi récent ou plus récent. Cet état s’applique désormais, l’état enregistré localement est supprimé.',
+      skipped: '{names}: non repris du fichier de projet. L’outil contient un état aussi récent ou plus récent.',
+    },
     project: {
       title: 'Fichier de projet', note: 'Sauvegarde dans un fichier les actes ajoutés et mis à jour, le panier et les réglages.',
       save: 'Sauvegarder le projet', load: 'Charger un projet',
@@ -394,7 +398,7 @@ export default {
       ] },
       projekt: { title: 'Sauvegarder et charger un projet', steps: [
         'Dans la [[nav.bibliothek]], choisir [[lib.project.save]]. Le fichier contient les actes ajoutés et mis à jour, le panier et les réglages.',
-        'Sur un autre ordinateur, choisir [[lib.project.load]].',
+        'Sur un autre ordinateur, choisir [[lib.project.load]]. Si l’outil contient un acte dans un état aussi récent ou plus récent, c’est cet état qui s’applique.',
         'L’outil ouvert par le lien et le fichier téléchargé enregistrent leurs données séparément. Le fichier de projet permet de reprendre son travail de l’un à l’autre.',
       ] },
       links: { title: 'Transmettre un passage', steps: [
