@@ -214,6 +214,8 @@ export default {
       network: 'Aucune connexion à Fedlex. Vérifier le réseau et réessayer.',
       noXml: 'Fedlex ne publie cet acte qu’en PDF. Sans texte (XML), il ne peut pas être traité.',
       notFound: 'Fedlex ne connaît pas cet acte.', http: 'Fedlex répond par une erreur: {msg}', other: 'Erreur inattendue: {msg}',
+      badFile: 'Fedlex a livré des fichiers incomplets ou erronés (version {files}). Rien n’a été repris. Réessayer plus tard.',
+      incomplete: { one: 'La réponse de Fedlex est incomplète: {n} version connue manque. L’état enregistré reste inchangé. Réessayer plus tard.', other: 'La réponse de Fedlex est incomplète: {n} versions connues manquent. L’état enregistré reste inchangé. Réessayer plus tard.' },
     },
     job: {
       meta: 'Interrogation des métadonnées …', files: 'Fichier {done} sur {total}', parse: 'Traitement de la version {done} sur {total}',

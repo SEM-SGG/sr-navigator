@@ -7,10 +7,13 @@
 // checkUpdates(bundle, { fetch, signal }) -> { newVersions: [ { date, files } ], changedFiles: [ { stage, lang, url } ], pending: […] }
 // updateWork(bundle, { fetch, DOMParser, onProgress, signal }) -> { bundle, added: [stageId…], replaced: [stageId…] }
 //
+// Fehler mit code: 'not-found', 'no-xml', 'download' (Datei nicht geladen), 'bad-file' (Datei unvollständig oder falsch;
+// errors: [ { key: 'JJJJMMTT_de', url, error } ]), 'incomplete' (bekannte Fassungen fehlen in der Antwort; dates).
+//
 // Alle SPARQL-Texte stehen in diesem Modul. Nutzereingaben gehen nur als maskierte Literale in eine Abfrage (sparqlString).
 
 import { buildBundle } from './model.js';
-import { idFromNum } from './parser.js';
+import { checkFedlexXml, idFromNum } from './parser.js';
 
 export const ENDPOINT = 'https://fedlex.data.admin.ch/sparqlendpoint';
 export const ELI = 'https://fedlex.data.admin.ch/eli/';
@@ -274,21 +277,24 @@ export function actIdsInTexts(texts) {
 
 // ------------------------------------------------------------------ Laden
 
-async function fetchText(url, { fetch, signal }) {
+// check: prüft den Inhalt; ein falscher Inhalt wird wie ein Netzfehler wiederholt
+async function fetchText(url, { fetch, signal, check }) {
   const f = fetch || globalThis.fetch;
   let lastErr;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const r = await f(url, { signal });
       if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status} für ${url}`), { status: r.status, url });
-      return await r.text();
+      const text = await r.text();
+      check(text);
+      return text;
     } catch (e) {
       lastErr = e;
       if ((signal && signal.aborted) || (e && e.name === 'AbortError') || (e && e.status && e.status < 500 && e.status !== 429)) break;
       await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
     }
   }
-  throw Object.assign(new Error(`Datei nicht geladen: ${url} (${lastErr && lastErr.message})`), { url, cause: lastErr });
+  throw Object.assign(new Error(`Datei nicht geladen: ${url} (${lastErr && lastErr.message})`), { url, cause: lastErr, code: lastErr && lastErr.code === 'bad-file' ? 'bad-file' : 'download' });
 }
 
 async function loadTexts(versions, langs, { fetch, signal, onProgress, concurrency = 3, only = null }) {
@@ -296,7 +302,7 @@ async function loadTexts(versions, langs, { fetch, signal, onProgress, concurren
   for (const v of versions) for (const l of langs) {
     const url = v.files && v.files[l] && v.files[l].xml;
     const key = `${v.date.replace(/-/g, '')}_${l}`;
-    if (url && (!only || only.has(key))) jobs.push({ key, url });
+    if (url && (!only || only.has(key))) jobs.push({ key, url, lang: l, date: v.date });
   }
   const texts = new Map();
   const errors = [];
@@ -305,8 +311,8 @@ async function loadTexts(versions, langs, { fetch, signal, onProgress, concurren
     while (jobs.length) {
       if (signal && signal.aborted) throw Object.assign(new Error('Abgebrochen'), { name: 'AbortError' });
       const j = jobs.shift();
-      try { texts.set(j.key, await fetchText(j.url, { fetch, signal })); }
-      catch (e) { if (e.name === 'AbortError' || (signal && signal.aborted)) throw e; errors.push({ key: j.key, url: j.url, error: String(e.message || e) }); }
+      try { texts.set(j.key, await fetchText(j.url, { fetch, signal, check: (text) => checkFedlexXml(text, j) })); }
+      catch (e) { if (e.name === 'AbortError' || (signal && signal.aborted)) throw e; errors.push({ key: j.key, url: j.url, code: e.code, error: String(e.message || e) }); }
       done++;
       if (onProgress) onProgress({ phase: 'download', done, total: done + jobs.length, label: j.key });
       await new Promise((r) => setTimeout(r, 0));
@@ -326,6 +332,8 @@ export async function loadWork(workId, opts = {}) {
   const xmlCount = m.versions.filter((v) => langs.some((l) => v.files[l] && v.files[l].xml)).length;
   if (!xmlCount) throw Object.assign(new Error(`Erlass ${workId}: keine Fassung mit XML`), { code: 'no-xml' });
   const { texts, errors } = await loadTexts(m.versions, langs, { fetch, signal, onProgress, concurrency: opts.concurrency || 3 });
+  const bad = errors.filter((e) => e.code === 'bad-file');
+  if (bad.length) throw Object.assign(new Error(`${bad.length} Datei(en) unvollständig oder falsch: ${bad.map((e) => e.error).join(', ')}`), { code: 'bad-file', errors: bad });
   if (errors.length) throw Object.assign(new Error(`${errors.length} Datei(en) nicht geladen: ${errors.map((e) => e.url).join(', ')}`), { code: 'download', errors });
   const extra = actIdsInTexts(texts).filter((id) => !m.actsMeta[id]);
   if (extra.length) Object.assign(m.actsMeta, await fetchActsMeta(extra, { fetch, signal }));
@@ -335,9 +343,19 @@ export async function loadWork(workId, opts = {}) {
 
 // ------------------------------------------------------------------ Aktualisieren
 
+// Eine leere oder lückenhafte Antwort darf nicht als «keine neue Fassung» gelten: Jede bekannte Fassung, deren Datum erreicht
+// ist, muss wieder erscheinen. Eine künftige Fassung kann Fedlex zurückziehen oder verschieben; ihr Fehlen ist kein Fehler.
+function assertComplete(bundle, versions, { today } = {}) {
+  const have = new Set(versions.map((v) => v.date));
+  const now = today || new Date().toISOString().slice(0, 10);
+  const dates = bundle.timeline.map((t) => t.date).filter((d) => !have.has(d) && (!versions.length || d <= now));
+  if (dates.length) throw Object.assign(new Error(`Antwort von Fedlex unvollständig: ${versions.length ? `Es fehlen bekannte Fassungen (${dates.slice(0, 5).join(', ')}${dates.length > 5 ? ` und ${dates.length - 5} weitere` : ''})` : 'Sie enthält keine einzige Fassung'}`), { code: 'incomplete', dates });
+}
+
 export async function checkUpdates(bundle, opts = {}) {
   const iri = workIri(bundle.work.id);
   const versions = normalizeVersions(await sparql(Q.versions(iri), opts));
+  assertComplete(bundle, versions, opts);
   const pending = normalizePending(await sparql(Q.pending(iri), opts));
   const known = new Set(bundle.timeline.map((t) => t.date));
   const stages = new Map(bundle.stages.map((s) => [s.id, s]));
@@ -365,6 +383,7 @@ export async function updateWork(bundle, opts = {}) {
     return { bundle: { ...bundle, pending: chk.pending }, added: [], replaced: [] };
   }
   const nb = await loadWork(bundle.work.id, { ...opts, langs: bundle.langs });
+  assertComplete(bundle, nb.timeline, opts);
   const old = new Set(bundle.stages.map((s) => s.id));
   const added = nb.stages.filter((s) => !old.has(s.id)).map((s) => s.id);
   const replaced = [...new Set(chk.changedFiles.map((c) => c.stage))];

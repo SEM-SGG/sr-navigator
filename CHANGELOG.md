@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.6.5 (31. Dezember 2026)
+
+- Hinzufügen und Aktualisieren: Liefert Fedlex eine unvollständige oder falsche Datei, zeigt der Navigator eine Meldung und übernimmt nichts. Bisher konnte unter einer neuen Fassung der alte Wortlaut stehen.
+- Aktualisieren: Eine leere oder lückenhafte Antwort von Fedlex gilt nicht mehr als «Keine neue Fassung», sondern als Fehler.
+- Erlasse, deren Gliederung bei Fedlex fehlerhaft auf sich selbst verweist, lassen sich hinzufügen. Bisher reagierte der Navigator dabei nicht mehr.
+
 ## 1.6.0 (28. Dezember 2026)
 
 - Kopieren: Das neue Menü «Kopieren» in der Ansicht «Lesen» legt das Zitat, den Wortlaut mit Quelle oder einen Link zur Stelle in die Zwischenablage, für eine Bestimmung oder den ganzen Artikel.

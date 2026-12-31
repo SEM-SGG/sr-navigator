@@ -215,6 +215,8 @@ export default {
       network: 'Keine Verbindung zu Fedlex. Netzwerk prüfen und erneut versuchen.',
       noXml: 'Fedlex führt diesen Erlass ausschliesslich als PDF. Ohne Wortlaut (XML) lässt er sich nicht verarbeiten.',
       notFound: 'Fedlex kennt diesen Erlass nicht.', http: 'Fedlex antwortet mit einem Fehler: {msg}', other: 'Unerwarteter Fehler: {msg}',
+      badFile: 'Fedlex hat unvollständige oder falsche Dateien geliefert (Fassung {files}). Nichts davon wurde übernommen. Später erneut versuchen.',
+      incomplete: { one: 'Die Antwort von Fedlex ist unvollständig: {n} bekannte Fassung fehlt. Der gespeicherte Stand bleibt unverändert. Später erneut versuchen.', other: 'Die Antwort von Fedlex ist unvollständig: {n} bekannte Fassungen fehlen. Der gespeicherte Stand bleibt unverändert. Später erneut versuchen.' },
     },
     job: {
       meta: 'Metadaten werden abgefragt …', files: 'Datei {done} von {total}', parse: 'Fassung {done} von {total} wird verarbeitet',
