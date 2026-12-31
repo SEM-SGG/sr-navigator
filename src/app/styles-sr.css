@@ -452,3 +452,67 @@ a.ext .ico { width: 12px; height: 12px; flex: none; align-self: center; }
 @media print { .act-legend-more { display: none !important; } }
 /* Drei Schalter auf einer Zeile, auch auf Französisch mit offener Chronologie */
 .reader-tools .toolbar-checks { column-gap: var(--space-md); }
+
+/* ================================================================ «Lesen» in kleinen Fenstern: Zoom, geteilter Bildschirm, Telefon (SPEC §7, Ziffer 13)
+   Nur am Bildschirm: Eine A4-Seite ist schmaler als diese Grenzen, der Druck bleibt davon unberührt. */
+.toc-toggle { display: none; }
+/* Die Steuerleiste bleibt nur stehen, wenn darunter genug Text Platz hat; read.js liest das an position ab */
+@media screen and (max-width: 1023.98px), screen and (max-height: 599.98px) {
+  .reader-tools { position: static; }
+  .reader .blk { scroll-margin-top: var(--space-md); }
+}
+/* Mit der Chronologie neben dem Text ist die Lesespalte schmal und die Leiste höher */
+@media screen and (min-width: 1280px) and (max-height: 699.98px) {
+  .has-panel .reader-tools { position: static; }
+  .has-panel .blk { scroll-margin-top: var(--space-md); }
+}
+/* Einspaltig: Das Inhaltsverzeichnis klappt über dem Text auf */
+@media screen and (max-width: 899.98px) {
+  .app { height: 100dvh; } /* auf dem Telefon ohne den Teil hinter der Adressleiste */
+  .view-read, .view-read.has-panel { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+  .toc-toggle { display: block; padding: var(--space-xxs) var(--page-margin); background: var(--surface-1); border-bottom: 1px solid var(--hairline); }
+  .toc, .reader { grid-area: 2 / 1; }
+  .reader { position: relative; } /* sonst rollt ein Sprung zur Bestimmung auch .view-read und schiebt den Knopf weg */
+  .toc { display: none; border-right: 0; }
+  .is-toc-open > .toc { display: flex; z-index: 21; }
+  .is-toc-open > .reader { visibility: hidden; }
+  .toc-head { flex-flow: row wrap; gap: var(--space-xs) var(--space-md); padding: var(--space-xs) var(--page-margin); }
+  .toc-search { flex: 1 1 240px; }
+  .toc-filters { flex: 1 1 320px; flex-flow: row wrap; gap: 0 var(--space-md); }
+  .toc-scope { margin-top: 0; }
+  .wp-pop { left: var(--space-md); right: var(--space-md); min-width: 0; }
+  .workpicker { position: static; }
+}
+/* Kopfzeile: Beschriftungen und SR-Nummer entfallen, bei Bedarf bricht sie auf zwei Zeilen um, statt aus dem Fenster zu ragen */
+@media screen and (max-width: 799.98px) {
+  .app-head { flex-wrap: wrap; height: auto; min-height: var(--size-top-nav); gap: var(--space-xxs) var(--space-xs); padding: var(--space-xxs) var(--space-md); }
+  .app-head > .spacer, .app-head .tool-label, .app-head .btn-work .wp-sr { display: none; }
+  .app-subhead { padding: 0 var(--space-sm); }
+  .app-subhead .views { column-gap: var(--space-xxs); }
+  .app-subhead .views > * { padding: 0 var(--space-xxs); }
+}
+/* Niedriges Fenster: Kopf der Einheit gedrängter, damit der Wortlaut früher beginnt */
+@media screen and (max-height: 599.98px) {
+  .reader .unit { padding-top: var(--space-sm); }
+  .reader .unit-head { margin-bottom: var(--space-sm); }
+  .reader .unit-title { font-size: 24px; }
+  .reader .unit-bar { padding: var(--space-xs) 0; }
+  .reader .hint { margin: var(--space-sm) 0 var(--space-xxs); }
+}
+/* Telefon: alle Ansichten sichtbar; Herkunft über statt neben der Bestimmung, damit dem Text die Breite bleibt */
+@media screen and (max-width: 599.98px) {
+  .brand-group { padding-right: 0; border-right: 0; }
+  .app-subhead .views { flex-wrap: wrap; }
+  .reader-tools .tool-group, .stage-picker .field-row { flex-wrap: wrap; max-width: 100%; }
+  .view-read { --legal-gutter: var(--space-md); }
+  .reader .unit-title { font-size: 24px; }
+  .reader .mark { width: var(--space-xs); }
+  .reader .mark-code { left: var(--space-md); right: auto; top: var(--space-xxs); max-width: none; white-space: nowrap; }
+  .reader .mark-pend { display: inline; margin-left: var(--space-xs); white-space: nowrap; }
+  .reader .blk:has(.mark-code) { padding-top: var(--space-lg); }
+  /* Menüs richten sich an ihrer Zeile aus, sonst ragen sie links oder rechts hinaus */
+  .unit-actions, .panel-tools { position: relative; }
+  .unit-actions .menu, .panel-tools .menu { position: static; }
+  .unit-actions .menu-pop { left: 0; right: auto; }
+  .panel-tools .menu-pop { left: var(--space-lg); right: auto; }
+}

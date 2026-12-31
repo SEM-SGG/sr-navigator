@@ -1,5 +1,6 @@
 // Layoutprüfung (keine abgeschnittenen oder überlappenden Texte) bei 1024, 1280, 1440, 1920 px in DE, FR und IT in jeder Ansicht,
 // Schaltflächenprüfung und Screenshots aller Ansichten nach test/app/out/shots/.
+// Dazu «Lesen» in kleinen Fenstern: 1280x720 bei 150 % und 200 % Zoom und ein Telefon.
 import { test, expect, MANIFEST_URL, manifestRoute, currentManifest, updateSettled } from './pw.mjs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -127,6 +128,117 @@ for (const ui of LANGS) for (const w of WIDTHS) {
     expect(errors).toEqual([]);
   });
 }
+
+const SMALL = [[853, 480], [640, 360], [390, 844]];
+/** Anteil der Lesespalte, den Rechtstext höchstens füllt, wenn man sie ganz durchrollt. Gezählt wird, was an der Stelle zuoberst liegt. */
+const maxTextShare = () => {
+  const reader = document.querySelector('.reader'), box = reader.getBoundingClientRect(), x = document.querySelector('.legal-read').getBoundingClientRect();
+  const mid = (x.left + Math.min(x.right, innerWidth)) / 2;
+  let best = 0;
+  for (let top = 0; top <= reader.scrollHeight; top += 40) {
+    reader.scrollTop = top;
+    let n = 0, all = 0;
+    for (let y = box.top + 2; y < box.bottom; y += 4) { all++; const e = document.elementFromPoint(mid, y); if (e && e.closest('.legal-read')) n++; }
+    best = Math.max(best, n / all);
+  }
+  return best;
+};
+
+for (const ui of LANGS) for (const [w, h] of SMALL) {
+  test(`Kleines Fenster ${ui.toUpperCase()} ${w}x${h}: Rechtstext in «Lesen» sichtbar, Seite rollt nicht seitwärts`, async ({ page }) => {
+    const errors = await open(page, `#/bibliothek?ui=${ui}`);
+    const ctx = await context(page);
+    await page.setViewportSize({ width: w, height: h });
+    const issues = [];
+    for (const [name, hash] of [
+      ['lesen', `w=${AIG}&u=art_5`],
+      ['redline', `w=${AIG}&u=${ctx.u}&red=1&s=${ctx.s}`],
+      ['kuenftig', `w=${AIG}&u=${ctx.fut.u}&s=${ctx.fut.s}`],
+      ['in-kraft-am', `w=${AIG}&u=art_5&m=datum&d=2023-01-01`],
+      ['tabelle', 'w=cc-2007-759&u=annex_1'],
+      ['chronologie', `w=${AIG}&u=${ctx.u}&k=${ctx.k}`],
+    ]) {
+      await nav(page, `#/lesen?${hash}&ui=${ui}`);
+      // Randmarken: Die Fundstelle steht auf dem Telefon absichtlich neben dem schmalen Balken
+      for (const x of await page.evaluate(layoutCheck)) if (!/span\.mark/.test(x)) issues.push(`${name}: ${x}`);
+      if (name === 'chronologie') { await page.keyboard.press('Escape'); await expect(page.locator('.panel')).toHaveCount(0); }
+      const width = await page.evaluate(() => Math.max(...[...document.querySelectorAll('.legal-read .txt')].map((e) => e.clientWidth)));
+      if (width < 200) issues.push(`${name}: Text nur ${width} px breit`);
+      if (await page.evaluate(() => { document.querySelector('.legal-read').scrollIntoView(); return document.querySelector('.view-read').scrollTop; })) issues.push(`${name}: Sprung verschiebt den Knopf zum Inhaltsverzeichnis`);
+      const share = await page.evaluate(maxTextShare);
+      if (share < 0.4) issues.push(`${name}: höchstens ${Math.round(share * 100)} % der Lesespalte zeigen Rechtstext`);
+    }
+    expect(issues).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const [w, h] of SMALL) test(`Kleines Fenster ${w}x${h}: Inhaltsverzeichnis klappt mit der Tastatur auf und zu, danach steht der Text im Blick`, async ({ page }) => {
+  await open(page, `#/lesen?w=${AIG}&u=art_60&ui=de`);
+  await page.setViewportSize({ width: w, height: h });
+  const btn = page.getByRole('button', { name: 'Inhaltsverzeichnis' }), toc = page.locator('#toc'), title = page.locator('.reader .unit-title');
+  await expect(btn).toHaveAttribute('aria-expanded', 'false');
+  await expect(toc).toBeHidden();
+  await btn.focus();
+  await page.keyboard.press('Enter');
+  await expect(btn).toHaveAttribute('aria-expanded', 'true');
+  await expect(toc.locator('.is-current')).toBeInViewport();
+  await expect(title).toBeHidden();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#toc-q')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(toc).toBeHidden();
+  await expect(btn).toBeFocused();
+  // Einheit wählen
+  await page.keyboard.press('Enter');
+  await toc.locator('a[href$="u=art_64"]').focus();
+  await page.keyboard.press('Enter');
+  await expect(toc).toBeHidden();
+  await expect(btn).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#main')).toBeFocused();
+  await expect(page.locator('.reader .unit-label')).toHaveText('Art. 64');
+  await expect(title).toBeInViewport({ ratio: 1 });
+  // Fundstelle öffnen
+  await btn.click();
+  await page.fill('#toc-q', 'Art. 5 Abs. 2');
+  await page.keyboard.press('Enter');
+  await expect(toc).toBeHidden();
+  await expect(page.locator('.blk.is-sel')).toBeInViewport({ ratio: 0.95 });
+  // Ausdruck: ohne Knopf, mit Text, auch bei offenem Verzeichnis
+  await page.keyboard.press('Escape');
+  await btn.click();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.toc-toggle')).toBeHidden();
+  await expect(toc).toBeHidden();
+  await expect(page.locator('.legal-read')).toBeVisible();
+});
+
+test('Kleines Fenster: Erlasswahl, Kopieren und Exportieren bleiben auf dem Telefon im Fenster', async ({ page }) => {
+  await open(page, `#/lesen?w=${AIG}&u=art_5&ui=de`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const ui of LANGS) for (const [k, buttons] of [['', ['#btn-work', '.reader .copy-menu > button']], ['&k=*', ['.panel .copy-menu > button', '.panel .export-menu > button']]]) {
+    await nav(page, `#/lesen?w=${AIG}&u=art_5&ui=${ui}${k}`);
+    for (const b of buttons) {
+      await page.locator(b).click();
+      const r = await page.locator('.menu-pop').boundingBox();
+      expect(r.x, `${ui} ${b}`).toBeGreaterThanOrEqual(0);
+      expect(r.x + r.width, `${ui} ${b}`).toBeLessThanOrEqual(390);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${ui} ${b}`).toBe(390);
+      await page.locator(b).click();
+      await expect(page.locator('.menu-pop')).toHaveCount(0);
+    }
+  }
+});
+
+test('Leiste über dem Text: ab 1024x600 bleibt sie stehen und das Inhaltsverzeichnis steht daneben, darunter rollt sie mit', async ({ page }) => {
+  await open(page, `#/lesen?w=${AIG}&u=art_5&ui=de`);
+  for (const [w, h, sticky, column] of [[1024, 768, true, true], [1024, 600, true, true], [1280, 720, true, true], [1024, 599, false, true], [1000, 700, false, true], [899, 700, false, false]]) {
+    await page.setViewportSize({ width: w, height: h });
+    expect(await page.locator('.reader-tools').evaluate((e) => getComputedStyle(e).position), `${w}x${h}`).toBe(sticky ? 'sticky' : 'static');
+    await expect(page.locator('#toc'), `${w}x${h}`).toBeVisible({ visible: column });
+    await expect(page.locator('.toc-toggle'), `${w}x${h}`).toBeVisible({ visible: !column });
+  }
+});
 
 test('Screenshots: Sammelkorb, Erlasswahl, Suchergebnis mit Fortschritt (DE 1440)', async ({ page }) => {
   await mockFedlex(page, { delayMs: 400 });
