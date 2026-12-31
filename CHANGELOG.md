@@ -6,6 +6,12 @@
 - Sammelkorb: Die Tabulatortaste bleibt im geöffneten Sammelkorb, und Esc schliesst ihn immer.
 - «Zum Inhalt» am Anfang der Seite führt jetzt auch in der Ansicht «Übersicht» zum Inhalt.
 
+## 1.6.2 (31. Dezember 2026)
+
+- Neue Version des Navigators: Ein früher über «Aktualisieren» geladener Erlass überdeckt den eingebetteten nicht mehr, wenn dieser gleich aktuell oder neuer ist. Der Navigator zeigt den eingebetteten Stand, entfernt den lokal gespeicherten und meldet das einmal. Ein lokal gespeicherter Stand mit jüngerem Abrufdatum gilt weiterhin.
+- Projektdatei laden: Erlasse, die der Navigator gleich aktuell oder neuer enthält, werden nicht übernommen. Eine Meldung nennt sie. Selbst hinzugefügte Erlasse, die nicht eingebettet sind, bleiben unverändert.
+- Aktualisieren: «Neu laden» setzt das Abrufdatum auch dann auf den Tag der Prüfung, wenn Fedlex keine neue Fassung führt.
+
 ## 1.6.0 (28. Dezember 2026)
 
 - Kopieren: Das neue Menü «Kopieren» in der Ansicht «Lesen» legt das Zitat, den Wortlaut mit Quelle oder einen Link zur Stelle in die Zwischenablage, für eine Bestimmung oder den ganzen Artikel.
