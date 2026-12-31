@@ -13,11 +13,16 @@ import { currentVersion } from '../../scripts/lib/changelog.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const library = JSON.parse(readFileSync(join(ROOT, 'data/library.json'), 'utf8'));
 
+/** Fassungen eines Erlasses, wie Fedlex sie führt: alle bekannten Daten der Bibliothek, ohne Dateien. */
+const known = Object.fromEntries(library.order.map((id) => [id, library.works[id].timeline.map((t) => t.date)]));
+const rowsOf = (id, dates) => dates.map((date) => ({ cons: { value: `https://fedlex.data.admin.ch/${id.replace('cc-', 'eli/cc/').replace(/-(\d+)$/, '/$1')}/${date.replace(/-/g, '')}` }, date: { value: date } }));
+
 /**
- * Start von check-fassungen.mjs. down: Erlasse, zu denen Fedlex nicht antwortet; fresh: Erlass mit einer neuen Fassung.
+ * Start von check-fassungen.mjs. down: Erlasse, zu denen Fedlex nicht antwortet; fresh: Erlass mit einer neuen Fassung;
+ * empty: Erlasse, zu denen Fedlex eine leere Liste der Fassungen liefert (HTTP 200).
  * HTTP 429 statt 503, weil die Abfrage 5xx einige Sekunden lang wiederholt.
  */
-function run({ down = [], fresh = null }, args = ['--issue']) {
+function run({ down = [], fresh = null, empty = [] }, args = ['--issue']) {
   const dir = mkdtempSync(join(tmpdir(), 'sr-check-'));
   const bin = join(dir, 'bin'), stub = join(dir, 'stub'), mock = join(dir, 'fetch.mjs'), out = join(dir, 'befund.json');
   mkdirSync(bin); mkdirSync(stub);
@@ -27,9 +32,9 @@ function run({ down = [], fresh = null }, args = ['--issue']) {
     globalThis.fetch = async (url, init) => {
       const q = decodeURIComponent(String(init.body));
       if (${JSON.stringify(down)}.some((id) => q.includes(path(id)))) return { ok: false, status: 429 };
-      const fresh = ${JSON.stringify(fresh)};
-      const hit = fresh && q.includes(path(fresh)) && q.includes('dateApplicability');
-      return { ok: true, status: 200, json: async () => ({ results: { bindings: hit ? [{ cons: { value: 'https://fedlex.data.admin.ch/eli/cc/x/20990101' }, date: { value: '2099-01-01' } }] : [] } }) };
+      const all = ${JSON.stringify(Object.fromEntries(library.order.map((id) => [id, rowsOf(id, empty.includes(id) ? [] : [...known[id], ...(id === fresh ? ['2099-01-01'] : [])])])))};
+      const id = Object.keys(all).find((x) => q.includes(path(x)));
+      return { ok: true, status: 200, json: async () => ({ results: { bindings: q.includes('dateApplicability') ? all[id] : [] } }) };
     };`);
   const r = spawnSync('node', ['--import', pathToFileURL(mock).href, 'scripts/check-fassungen.mjs', ...args, '--out', out], {
     cwd: ROOT, encoding: 'utf8', env: { ...process.env, PATH: bin + ':' + process.env.PATH, GH_STUB_DIR: stub, ZUSTAENDIG: 'fachperson', GITHUB_ACTIONS: '' },
@@ -51,6 +56,17 @@ test('Antwortet Fedlex zu einem Erlass nicht, endet der Lauf rot, auch ohne Befu
   assert.match(r.stderr, /Nicht geprüft: AIG \(SPARQL HTTP 429\)\. Eine neue Fassung dieser Erlasse bliebe unbemerkt\./);
   assert.match(r.stdout, /Keine neuen Fassungen in den geprüften Erlassen/);
   assert.equal(r.issue, null);
+});
+
+test('Leere Liste der Fassungen: Der Lauf endet rot und nennt den Grund, statt «keine neuen Fassungen» zu melden', () => {
+  const one = run({ empty: ['cc-2021-734'] });
+  assert.equal(one.status, 1);
+  assert.match(one.stderr, /Nicht geprüft: EESV \(Antwort von Fedlex unvollständig: Sie enthält keine einzige Fassung\)/);
+  assert.equal(one.issue, null);
+  const all = run({ empty: library.order });
+  assert.equal(all.status, 1);
+  assert.doesNotMatch(all.stdout, /Keine neuen Fassungen/);
+  assert.match(all.stderr, /Kein Erlass liess sich prüfen/);
 });
 
 test('Ausfall und Befund: Das Issue entsteht, ist zugewiesen und nennt den ungeprüften Erlass; der Lauf endet rot', () => {
@@ -81,7 +97,8 @@ test('Gescheiterte Erlasse werden nach der Wartezeit erneut geprüft, die übrig
     const id = library.order.find((x) => decodeURIComponent(init.body).includes(x.replace('cc-', 'eli/cc/').replace(/-(\d+)$/, '/$1') + '>'));
     asked[id] = (asked[id] || 0) + 1;
     if (id === 'cc-2007-758' && asked[id] <= 2) return { ok: false, status: 429 };
-    return { ok: true, status: 200, json: async () => ({ results: { bindings: [] } }) };
+    const versions = decodeURIComponent(init.body).includes('dateApplicability');
+    return { ok: true, status: 200, json: async () => ({ results: { bindings: versions ? rowsOf(id, known[id]) : [] } }) };
   };
   const rows = await checkLibrary(library, { fetch, pauses: [1, 1, 1] });
   assert.deepEqual(rows.map((r) => r.id), library.order, 'Reihenfolge bleibt');
