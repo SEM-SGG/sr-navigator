@@ -6,6 +6,12 @@
 - Projektdatei laden: Die Karten der Datei kommen zum Sammelkorb hinzu und ersetzen ihn nicht mehr. Bereits vorhandene Karten werden nicht doppelt eingefügt. Die Meldung nennt die Zahl der neuen Karten.
 - Ungültige Einträge im Sammelkorb einer Projektdatei werden übersprungen und gemeldet. Ein Sammelkorb, der sich deswegen nicht mehr öffnen liess, funktioniert wieder.
 
+## 1.6.5 (31. Dezember 2026)
+
+- Hinzufügen und Aktualisieren: Liefert Fedlex eine unvollständige oder falsche Datei, zeigt der Navigator eine Meldung und übernimmt nichts. Bisher konnte unter einer neuen Fassung der alte Wortlaut stehen.
+- Aktualisieren: Eine leere oder lückenhafte Antwort von Fedlex gilt nicht mehr als «Keine neue Fassung», sondern als Fehler.
+- Erlasse, deren Gliederung bei Fedlex fehlerhaft auf sich selbst verweist, lassen sich hinzufügen. Bisher reagierte der Navigator dabei nicht mehr.
+
 ## 1.6.4 (31. Dezember 2026)
 
 - Sicherheit: Eine manipulierte Projektdatei kann im Navigator keinen fremden Code mehr ausführen. Der Navigator bereinigt Texte aus Projektdateien strenger, und der Browser lässt nur noch das Skript des Navigators selbst zu.

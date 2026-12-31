@@ -316,6 +316,26 @@ function tocNumOfLabel(label) {
 
 // ------------------------------------------------------------------ Parser
 
+/**
+ * Prüft den Volltext einer Fassung, bevor er als Wortlaut gilt: Wurzel <akomaNtoso>, vollständiges Ende, Sprache und Datum
+ * der Fassung wie angefragt ({ lang: 'de', date: 'JJJJ-MM-TT' }). Wirft einen Fehler mit code 'bad-file'.
+ * Alle geprüften Dateien von Fedlex (eingebettete Erlasse und Stichprobe aus gut 300 weiteren) führen beide Angaben im
+ * Kopf und stimmen mit der Anfrage überein; eine Datei ohne Angabe gilt darum als fehlerhaft.
+ */
+export function checkFedlexXml(xml, { lang, date }) {
+  const bad = (msg) => { throw Object.assign(new Error(msg), { code: 'bad-file' }); };
+  const s = String(xml);
+  if (!/^\uFEFF?\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--[\s\S]*?-->\s*)*<akomaNtoso[\s>]/.test(s)) bad('kein Erlasstext von Fedlex (Wurzel <akomaNtoso> fehlt)');
+  if (!/<\/akomaNtoso\s*>\s*$/.test(s.slice(-1000))) bad('Datei unvollständig (Ende fehlt)');
+  const head = s.slice(0, s.indexOf('</identification>') + 1);
+  const part = (name) => (new RegExp(`<${name}>([\\s\\S]*?)</${name}>`).exec(head) || ['', ''])[1];
+  const value = (tag, name) => { const m = new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`).exec(tag || ''); return m ? m[1] : null; };
+  const gotLang = value((/<FRBRlanguage\s[^>]*>/.exec(part('FRBRExpression')) || [])[0], 'language');
+  if (gotLang !== lang) bad(`falsche Sprache (${gotLang || 'ohne Angabe'} statt ${lang})`);
+  const gotDate = value((part('FRBRWork').match(/<FRBRdate\s[^>]*>/g) || []).find((x) => value(x, 'name') === 'jolux:dateApplicability'), 'date');
+  if (gotDate !== date) bad(`falsche Fassung (${gotDate || 'ohne Datum'} statt ${date})`);
+}
+
 export function parseFedlex(xmlString, { DOMParser } = {}) {
   const DP = DOMParser || (typeof globalThis !== 'undefined' ? globalThis.DOMParser : null);
   if (!DP) throw new Error('parseFedlex: DOMParser fehlt');

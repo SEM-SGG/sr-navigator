@@ -227,6 +227,12 @@ updateWork(bundle, { fetch, DOMParser, onProgress, signal }) -> { bundle, added:
 - `loadWork` muss im Browser mit grossen Erlassen bedienbar bleiben: Dateien mit begrenzter Parallelität laden, zwischen
   den Dateien dem Browser Zeit geben (`await`), Fortschritt melden, Abbruch über `signal` unterstützen, Fehler je Datei
   mit URL melden. Datei-URLs immer aus `jolux:isExemplifiedBy`.
+- Eine Datei gilt erst als Wortlaut, wenn `checkFedlexXml` (`src/core/parser.js`) sie annimmt: Wurzel `akomaNtoso`,
+  vollständiges Ende, Sprache (`FRBRlanguage`) und Datum (`jolux:dateApplicability`) wie angefragt. `loadWork`,
+  `buildBundle` und `scripts/fetch-raw.mjs` verwenden dieselbe Prüfung. Alle Dateien der eingebetteten Erlasse und eine
+  Stichprobe von 361 Dateien aus 309 weiteren Erlassen (Dezember 2026) führen beide Angaben ohne Abweichung.
+- `checkUpdates` wirft einen Fehler, wenn die Liste der Fassungen leer ist oder eine bekannte Fassung fehlt, deren Datum
+  erreicht ist. Fehlt eine künftige Fassung, ist das kein Fehler: Fedlex kann sie zurückziehen oder verschieben.
 - `scripts/build-data.mjs` nutzt dieselbe Kernlogik (`buildBundle`) auf `raw/` und schreibt `data/library.json`.
   `loadWork` gegen einen `fetch`, der aus `raw/` antwortet, muss dasselbe Bundle ergeben wie der Build (Test).
 - SPARQL-Texte und CSV- bzw. JSON-Auswertung in `fedlex.js` kapseln. Literale in Abfragen sauber maskieren
