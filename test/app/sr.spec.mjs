@@ -1,6 +1,8 @@
 // UI-Tests SR-Navigator gegen dist/sr-navigator.html über file:// (SPEC §8): Start ohne Fehler und ohne Netz, jeder Arbeitsablauf
 // aus SPEC §7, Exporte mit gültigen Dateien, Abruf von Fedlex gemockt (test/fixtures/fedlex/) und einmal echt, Abnahme (Übergabe §12).
 // Aufruf: npx playwright test -c test/app/playwright.config.mjs test/app/sr.spec.mjs
+import { buildFromRaw } from '../../scripts/build-data.mjs';
+import { FIXTURES } from '../core/rohdaten.mjs';
 import { test, expect, MANIFEST_URL, manifestRoute, currentManifest, updateSettled } from './pw.mjs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -323,15 +325,22 @@ test('Platz für den Rechtstext: Herkunft eingeklappt, Leiste der Fassungen absc
   expect(log.errors).toEqual([]);
 });
 
-test('Künftige Fassung: «beschlossen, noch nicht in Kraft», schraffiert und beschriftet', async ({ page }) => {
-  await open(page, `#/lesen?w=${AIG}`);
-  const fut = await page.evaluate(() => { const d = window.__sr.data(); const s = d.stages.find((x) => d.isFuture(x.id)); if (!s) return null; const u = d.unitOrder.find((id) => d.versions(id, 'de').some((v) => v.stage === s.id)); return { s: s.id, u }; });
-  test.skip(!fut, 'keine künftige Fassung im Datensatz');
-  await nav(page, `#/lesen?w=${AIG}&u=${fut.u}&s=${fut.s}`);
+test('Künftige Fassung: «beschlossen, noch nicht in Kraft», schraffiert und beschriftet, ab ihrem Datum «in Kraft»', async ({ page }) => {
+  // Jüngster Stand des AIG mit geänderter Bestimmung. Die Uhr steht am Vortag: So ist er künftig, egal wann der Test läuft.
+  const { stages, units } = JSON.parse(readFileSync(join(ROOT, 'data/library.json'), 'utf8')).works[AIG];
+  const unitOf = (s) => Object.keys(units).find((id) => (units[id].versions.de || []).some((v) => v.stage === s.id && !v.repealed));
+  const st = stages.slice(1).reverse().find(unitOf);
+  const hash = `#/lesen?w=${AIG}&u=${unitOf(st)}&s=${st.id}`;
+  await page.clock.setFixedTime(new Date(Date.parse(`${st.date}T12:00:00Z`) - 864e5));
+  await open(page, hash);
   await expect(page.locator('.unit-meta .stag-future')).toHaveText('beschlossen, noch nicht in Kraft');
   await expect(page.locator('.notice-future')).toBeVisible();
   const bg = await page.locator('.sbar-item.is-future').first().evaluate((e) => getComputedStyle(e).backgroundImage);
   expect(bg).toContain('repeating-linear-gradient');
+  await page.clock.setFixedTime(new Date(`${st.date}T12:00:00Z`));
+  await page.reload();
+  await expect(page.locator('.unit-meta .stag')).toHaveText('in Kraft');
+  await expect(page.locator('.notice-future')).toHaveCount(0);
 });
 
 test('Chronologie breit und Ereignisliste vor der XML-Zeit', async ({ page }) => {
@@ -395,13 +404,54 @@ test('Exportkarte: Titel mit Zitat, Quellenzeile «Quelle: Fedlex, SR …, Stand
   await expect(page.locator('#print-root .card .card-source').first()).toContainText(/Fonte: Fedlex, RS 142\.20, stato al .*\(art\. 15 cpv\. 1 LPubb\)\./);
 });
 
+test('Aktualisieren: «Neue Fassungen laden» ergänzt den fehlenden Stand und ersetzt die ausgetauschte Datei (gemockt)', async ({ page }) => {
+  const id = 'cc-2021-734';
+  const mock = await mockFedlex(page);
+  // Ausgangslage aus den Testdaten: Es fehlt der jüngste Stand, und der erste kennt eine alte Datei-Adresse.
+  const { bundle } = await buildFromRaw(id, { root: FIXTURES });
+  const first = bundle.stages[0], last = bundle.stages.at(-1);
+  const old = JSON.parse(JSON.stringify({ ...bundle, stages: bundle.stages.slice(0, -1), timeline: bundle.timeline.filter((x) => x.date < last.date) }));
+  old.stages[0].source.url.fr = first.source.url.fr.replace(/\.xml$/, '-alt.xml');
+  const log = await open(page, '#/bibliothek', APP_NO_EESV);
+  await page.locator('input[type="file"]').setInputFiles({ name: 'projekt.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ kind: 'sr-navigator-project', version: 1, works: [old], basket: [], settings: {} })) });
+  await expect(page.locator(`.lib-item[data-work="${id}"]`)).toBeVisible();
+  const state = () => page.evaluate(async (w) => { const { ds } = await window.__sr.open(w); return { last: ds.stages.at(-1).id, url: ds.stages[0].source.url.fr }; }, id);
+  expect(await state()).toEqual({ last: old.stages.at(-1).id, url: old.stages[0].source.url.fr });
+
+  await nav(page, `#/aktualisieren?w=${id}`);
+  await page.click('#btn-check-one');
+  const item = page.locator(`.upd-item[data-work="${id}"]`);
+  await expect(item.locator('.upd-name .tag')).toHaveText('neu oder geändert');
+  const day = (iso) => new Date(iso).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  await expect(item.locator('.upd-list li').filter({ hasText: day(last.date) })).toContainText('Wortlaut');
+  await expect(item.locator('.upd-list li').filter({ hasText: day(first.date) })).toContainText('FR');
+  await item.getByRole('button', { name: 'Neue Fassungen laden' }).click();
+  await expect(item).toContainText('Geladen: 1 neue und 1 ersetzte Fassungen mit Wortlaut.', { timeout: 60000 });
+  expect(mock.files).toBe(eesvFiles());
+
+  // Der neue Stand gilt sofort, bleibt nach dem Neuladen und ist bei der nächsten Prüfung unverändert.
+  const neu = { last: last.id, url: first.source.url.fr };
+  expect(await state()).toEqual(neu);
+  await page.reload();
+  await page.waitForFunction(() => window.__sr && window.__sr.ready);
+  expect(await state()).toEqual(neu);
+  await page.click('#btn-check-one');
+  await expect(item.locator('.upd-name .tag')).toHaveText('unverändert');
+  expect(mock.missing).toEqual([]);
+  expect(log.errors).toEqual([]);
+});
+
 test('Aktualisieren: auf neue Fassungen prüfen (gemockt) und Ergebnis neu, geändert, unverändert', async ({ page }) => {
   const mock = await mockFedlex(page);
   const log = await open(page, '#/aktualisieren?w=cc-2021-734');
   await page.click('#btn-check-one');
   const item = page.locator('.upd-item[data-work="cc-2021-734"]');
   await expect(item).toBeVisible({ timeout: 60000 });
-  await expect(item.locator('.upd-name .tag')).toHaveText(/unverändert|neu oder geändert/);
+  // Die Testdaten sind eingefroren. «unverändert» gilt, solange die Bibliothek jede ihrer Dateien unter derselben Adresse führt.
+  const { bundle } = await buildFromRaw('cc-2021-734', { root: FIXTURES });
+  const embedded = JSON.parse(readFileSync(join(ROOT, 'data/library.json'), 'utf8')).works['cc-2021-734'].stages;
+  const same = bundle.stages.every((s) => { const e = embedded.find((x) => x.id === s.id); return e && bundle.langs.every((l) => e.source.url[l] === s.source.url[l]); });
+  await expect(item.locator('.upd-name .tag')).toHaveText(same ? 'unverändert' : 'neu oder geändert');
   await expect(item.locator('.btn-load')).toBeVisible();
   expect(mock.missing).toEqual([]);
   expect(log.errors).toEqual([]);
