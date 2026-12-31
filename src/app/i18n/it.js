@@ -220,6 +220,10 @@ export default {
       build: 'Creazione della voce di biblioteca …', adding: 'Aggiunta di {name}', updating: 'Aggiornamento di {name}',
       cancel: 'Interrompere', busy: 'È già in corso una richiesta.', added: '{name} aggiunto.', updated: '{name} aggiornato.',
     },
+    stale: {
+      removed: '{names}: lo strumento contiene uno stato altrettanto recente o più recente. Ora vale questo stato, quello salvato localmente è stato rimosso.',
+      skipped: '{names}: non ripreso dal file di progetto. Lo strumento contiene uno stato altrettanto recente o più recente.',
+    },
     project: {
       title: 'File di progetto', note: 'Salva in un file gli atti aggiunti e aggiornati, il cestino e le impostazioni.',
       save: 'Salvare il progetto', load: 'Caricare un progetto',
@@ -395,7 +399,7 @@ export default {
       ] },
       projekt: { title: 'Salvare e caricare un progetto', steps: [
         'Nella [[nav.bibliothek]] scegliere [[lib.project.save]]. Il file contiene gli atti aggiunti e aggiornati, il cestino e le impostazioni.',
-        'Su un altro computer scegliere [[lib.project.load]]. Le schede del file si aggiungono al cestino.',
+        'Su un altro computer scegliere [[lib.project.load]]. Se lo strumento contiene un atto in uno stato altrettanto recente o più recente, vale quest’ultimo. Le schede del file si aggiungono al cestino.',
         'Lo strumento aperto tramite il link e il file scaricato salvano i dati separatamente. Con il file di progetto si porta il proprio lavoro dall’uno all’altro.',
       ] },
       links: { title: 'Trasmettere un passo', steps: [

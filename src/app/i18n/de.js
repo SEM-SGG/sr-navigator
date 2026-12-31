@@ -221,6 +221,10 @@ export default {
       build: 'Bibliothekseintrag wird erstellt …', adding: '{name} wird hinzugefügt', updating: '{name} wird aktualisiert',
       cancel: 'Abbrechen', busy: 'Ein Abruf läuft bereits.', added: '{name} hinzugefügt.', updated: '{name} aktualisiert.',
     },
+    stale: {
+      removed: '{names}: Der Navigator enthält einen gleich aktuellen oder neueren Stand. Dieser gilt jetzt, der lokal gespeicherte Stand ist entfernt.',
+      skipped: '{names}: nicht aus der Projektdatei übernommen. Der Navigator enthält einen gleich aktuellen oder neueren Stand.',
+    },
     project: {
       title: 'Projektdatei', note: 'Sichert hinzugefügte und aktualisierte Erlasse, Sammelkorb und Einstellungen in einer Datei.',
       save: 'Projektdatei sichern', load: 'Projektdatei laden',
@@ -396,7 +400,7 @@ export default {
       ] },
       projekt: { title: 'Projektdatei sichern und laden', steps: [
         'In der [[nav.bibliothek]] [[lib.project.save]] wählen. Die Datei enthält hinzugefügte und aktualisierte Erlasse, Sammelkorb und Einstellungen.',
-        'Auf einem anderen Rechner [[lib.project.load]] wählen. Die Karten der Datei kommen zum Sammelkorb hinzu.',
+        'Auf einem anderen Rechner [[lib.project.load]] wählen. Enthält der Navigator einen Erlass in gleich aktuellem oder neuerem Stand, gilt dieser. Die Karten der Datei kommen zum Sammelkorb hinzu.',
         'Der Navigator über den Link und die heruntergeladene Datei speichern getrennt. Mit der Projektdatei nehmen Sie den Stand vom einen zum anderen mit.',
       ] },
       links: { title: 'Stellen weitergeben', steps: [

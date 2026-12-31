@@ -275,6 +275,8 @@ Kopfzeile ohne Bundeslogo und Amtsname, Verbindlichkeitshinweis).
     fehlt es: «SR 142.206» (FR «RS», IT «RS»). Lateinische Zusätze der Quelle beibehalten («Art. 10a», «al. 1bis»).
 11. **Deep Links** über den URL-Hash, neu mit Erlass (`w=cc-2007-758`).
 12. **Persistenz**: IndexedDB (hinzugefügte und aktualisierte Bundles, Sammelkorb, Einstellungen); Projektdatei.
+    Ein lokales Bundle eines eingebetteten Erlasses gilt nur, wenn sein Abrufdatum (`fetched`, Tag) jünger ist als das
+    eingebettete. Sonst entfernt es der Start, und der Import übernimmt es nicht; eine Meldung nennt den Erlass.
     Änderungen an Sammelkorb und Bibliothek gelten dem gespeicherten Stand (`kvUpdate`), nicht der Liste des Tabs;
     andere Tabs ziehen nach. Karten einer Projektdatei kommen zum Sammelkorb hinzu.
 13. **Qualität**: tastaturbedienbar, sichtbarer Fokus, Kontrast AA; keine abgeschnittenen oder überlappenden Texte bei
