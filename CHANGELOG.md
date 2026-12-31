@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.6.4 (31. Dezember 2026)
+
+- Sicherheit: Eine manipulierte Projektdatei kann im Navigator keinen fremden Code mehr ausführen. Der Navigator bereinigt Texte aus Projektdateien strenger, und der Browser lässt nur noch das Skript des Navigators selbst zu.
+- Die eingebetteten Erlasse, ihre Anzeige und die Bedienung sind unverändert. Bestehende Projektdateien laden wie bisher.
+
 ## 1.6.3 (31. Dezember 2026)
 
 - Lesen: Führt Fedlex die heute geltende Fassung ohne Wortlaut, heisst die letzte Fassung mit Wortlaut nicht mehr «in Kraft», sondern «letzte Fassung mit Wortlaut, abgelöst am …». Ein Hinweis führt zur geltenden Fassung als PDF oder auf Fedlex. Das betrifft VEV und VZAE ab dem 15. Januar 2027, solange der Wortlaut fehlt.
