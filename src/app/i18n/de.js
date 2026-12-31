@@ -377,7 +377,7 @@ export default {
         'Die Fassung über die Auswahlliste, die Pfeile oder die Leiste nach Jahren wählen; [[read.stageToday]] springt zur geltenden Fassung. Ist diese ohne Wortlaut, heisst der Knopf [[read.stageLastText]], und ein Hinweis führt zur geltenden Fassung auf Fedlex. Gilt der Erlass nicht mehr, heisst der Knopf [[read.stageLast]]. Für mehr Platz die [[read.stagebarToggle]] ausschalten.',
         'Am Rand steht die Herkunft jeder Textstelle als AS-Fundstelle. [[read.originNames]] nennt die Titel der ändernden Erlasse. Unter dem Text stehen die Fussnoten der Quelle mit Links zu Fedlex.',
         '[[read.redline]] zeigt, was die gewählte Fassung gegenüber der Vorfassung ändert.',
-      ] },
+      ], after: 'Ist das Fenster schmal, etwa bei starkem Zoom oder auf dem Telefon, öffnet der Knopf [[read.toc.label]] über dem Text das Verzeichnis. Nach der Auswahl klappt es zu. Fassung und Anzeige stehen über dem Titel der Einheit: nach oben rollen.' },
       inkraft: { title: 'Geltenden Wortlaut an einem Datum sehen', steps: [
         'In [[nav.lesen]] die Sicht [[read.mode.datum]] wählen.',
         'Datum eingeben. Angezeigt wird die Fassung, die an diesem Tag in Kraft war oder ist.',

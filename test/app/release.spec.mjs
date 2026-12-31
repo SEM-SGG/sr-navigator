@@ -422,7 +422,7 @@ test('Kopfzeile: Schalter beta: false blendet nur das Etikett aus; ohne Adresse 
   expect(log.errors).toEqual([]);
 });
 
-test('Kopfzeile: bei 375 px einzeilig, Etikett und Symbol im Fenster; bei 1024 px in DE, FR und IT ohne Überlauf', async ({ page }) => {
+test('Kopfzeile: bei 375 px Produktname, Etikett und Symbol auf einer Zeile, alles im Fenster; bei 1024 px in DE, FR und IT ohne Überlauf', async ({ page }) => {
   const MIT = variant('beta', (r) => { r.beta = true; });
   await page.setViewportSize({ width: 375, height: 800 });
   await open(page, MIT);
@@ -434,7 +434,12 @@ test('Kopfzeile: bei 375 px einzeilig, Etikett und Symbol im Fenster; bei 1024 p
     expect(r.left, sel).toBeGreaterThanOrEqual(0);
     expect(r.right, sel).toBeLessThanOrEqual(375);
   }
-  expect(head.height).toBe(48);
+  // Der ganze Kopf hat auf 375 px nicht auf einer Zeile Platz: höchstens zwei, statt dass die Seite seitwärts rollt
+  const [name, tag, bug] = await Promise.all(['.app-head .brand', '.app-head .tag-beta', '.app-head a.head-report'].map((sel) => box(page.locator(sel))));
+  for (const r of [name, tag, bug]) { expect(r.bottom).toBeLessThanOrEqual(48); expect(Math.abs(r.top + r.bottom - bug.top - bug.bottom)).toBeLessThanOrEqual(2); }
+  expect(head.height).toBeLessThanOrEqual(96);
+  for (const sel of ['#btn-work', '.head-lang', '#btn-basket']) expect((await box(page.locator(sel))).right, sel).toBeLessThanOrEqual(375);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
   await page.setViewportSize({ width: 1024, height: 900 });
   for (const lang of ['de', 'fr', 'it']) {
     await page.evaluate((l) => { location.hash = `#/bibliothek?ui=${l}`; }, lang);
