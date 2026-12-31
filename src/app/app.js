@@ -1,8 +1,8 @@
 // Globale Speicher der Anwendung: Bibliothek (eingebettete und lokal gespeicherte Erlasse), Sammelkorb, Einstellungen.
-import { t } from './lib/i18n.js';
+import { t, uiLang } from './lib/i18n.js';
 import { createStore } from './state.js';
 import { kvGet, kvSet, kvDel } from './lib/store.js';
-import { Data, summarize, setRefLibrary, refLibraryState } from './data.js';
+import { Data, summarize, fetchedLater, setRefLibrary, refLibraryState } from './data.js';
 
 export const libraryStore = createStore([]); // [{ id, summary, source: 'embedded'|'local'|'updated', order }]
 export const basketStore = createStore([]);
@@ -45,13 +45,28 @@ export function initLibrary(emb) {
   rebuildList();
 }
 
+/** Gilt für diesen Erlass die eingebettete Fassung? Ja, ausser das lokale Bundle wurde später abgerufen. Nur für eingebettete Erlasse. */
+const embeddedWins = (id, fetched) => isEmbedded(id) && !fetchedLater(fetched, embedded.index.works[id].fetched);
+/** Meldung zu Erlassen, deren eingebettete Fassung gilt; bleibt bis zum Schliessen stehen. */
+function toastEmbeddedWins(key, ids) {
+  const name = (s) => (s.abbr && (s.abbr[uiLang()] || s.abbr.de)) || s.sr || s.id;
+  toast(t(key, { names: ids.map((id) => name(embedded.index.works[id])).join(', ') }), 'info', 0);
+}
+
 export async function loadPersisted() {
   basketStore.set((await kvGet('basket', [])) || []);
   settingsStore.set({ ...settingsStore.get(), ...((await kvGet('settings', {})) || {}) });
-  const list = (await kvGet('works', [])) || [];
+  const saved = (await kvGet('works', [])) || [];
+  const stale = saved.filter((x) => embeddedWins(x.id, x.summary && x.summary.fetched)).map((x) => x.id);
+  const list = saved.filter((x) => !stale.includes(x.id));
   localOrder = list.map((x) => x.id);
   for (const x of list) { localIds.add(x.id); localSummaries.set(x.id, x.summary); }
   rebuildList();
+  if (stale.length) {
+    // Ohne await: Ein gescheitertes Schreiben hält den Start nicht auf; der nächste Start versucht es wieder.
+    Promise.all([persistIndex(), ...stale.map((id) => kvDel('work:' + id))]).catch(() => {});
+    toastEmbeddedWins('lib.stale.removed', stale);
+  }
 }
 export function persistBasket() { kvSet('basket', basketStore.get()).catch(() => toast(t('basket.saveFailed'), 'error')); }
 export function persistSettings() { kvSet('settings', settingsStore.get()).catch(() => {}); }
@@ -130,11 +145,14 @@ export async function projectData() {
 export async function importProject(obj) {
   if (!obj || obj.kind !== PROJECT_KIND || !Array.isArray(obj.works)) throw new Error(t('lib.project.invalid'));
   let n = 0;
+  const stale = [];
   for (const b of obj.works) {
     if (!b || b.schema !== 2 || !b.work || !b.work.id || !b.units) continue;
+    if (embeddedWins(b.work.id, b.fetched)) { stale.push(b.work.id); continue; }
     await saveWork(b);
     n++;
   }
+  if (stale.length) toastEmbeddedWins('lib.stale.skipped', stale);
   if (Array.isArray(obj.basket)) { basketStore.set(obj.basket); persistBasket(); }
   if (obj.settings && typeof obj.settings === 'object') { settingsStore.set({ ...settingsStore.get(), ...obj.settings }); persistSettings(); }
   return n;

@@ -9,6 +9,7 @@ import { cite, parseKey, workAbbr } from '../../src/app/lib/cite.js';
 import { diffText } from '../../src/app/lib/diff.js';
 import { parseRef } from '../../src/app/lib/search.js';
 import { fmtDate, plain } from '../../src/app/lib/format.js';
+import { fetchedLater } from '../../src/app/data.js';
 import { safeInline, safeNote, safeTable, titleInline } from '../../src/app/lib/sanitize.js';
 import { stageAt, getVersion, blockHistory } from '../../src/core/model.js';
 import { sparqlString } from '../../src/core/fedlex.js';
@@ -216,4 +217,17 @@ test('Wort-Diff: ergänzter Absatz zeigt die Ergänzung, neu gefasster Absatz wi
   const n2 = 'Der Bundesrat regelt die Modalitäten der Grenzkontrollen nach Absatz 1. Er bestimmt im Einvernehmen mit den Kantonen und den Nachbarstaaten die grenzüberschreitenden Regionen gemäss Artikel 42b des Schengener Grenzkodex.';
   const d2 = diffText(a2, n2);
   assert.ok(d2.redline.startsWith('<del>Der Bundesrat regelt die nach diesen Abkommen'), 'weitgehend neu gefasst: als ganzer ersetzt');
+});
+
+test('Abrufdatum: später nur bei jüngerem Tag, fehlende und ungültige Werte gelten als ältestes', () => {
+  assert.equal(fetchedLater('2026-12-24', '2026-12-23'), true);
+  assert.equal(fetchedLater('2026-12-23', '2026-12-23'), false);
+  assert.equal(fetchedLater('2026-09-15', '2026-12-23'), false);
+  assert.equal(fetchedLater('2026-12-23T22:10:00.000Z', '2026-12-23'), false);
+  assert.equal(fetchedLater('2026-12-24T00:10:00.000Z', '2026-12-23'), true);
+  for (const x of [null, undefined, '', 'unbekannt', '2026-99-99', 20270101]) {
+    assert.equal(fetchedLater(x, '2026-12-23'), false, String(x));
+    assert.equal(fetchedLater('2026-12-23', x), true, String(x));
+    assert.equal(fetchedLater(x, null), false, String(x));
+  }
 });

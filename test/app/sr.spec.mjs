@@ -430,6 +430,104 @@ test('Projektdatei sichern und in leerem Browser laden', async ({ page, browser 
   await ctx.close();
 });
 
+// ------------------------------------------------------------------ Lokal gespeicherter Stand und eingebettete Fassung
+const EESV = 'cc-2021-734';
+const EESV_EMB = JSON.parse(readFileSync(join(ROOT, 'data/library.json'), 'utf8')).works[EESV];
+const lastStage = (b) => b.stages[b.stages.length - 1].id;
+/** EESV mit anderem Abrufdatum und ohne die jüngste Fassung, wie nach einem früheren «Aktualisieren». */
+const eesvBundle = (fetched) => ({ ...EESV_EMB, fetched, stages: EESV_EMB.stages.slice(0, -1), timeline: EESV_EMB.timeline.filter((x) => x.date < EESV_EMB.stages[EESV_EMB.stages.length - 1].date) });
+/** Bundle in IndexedDB ablegen wie `saveWork`, danach neu laden. */
+async function seedLocal(page, bundle) {
+  await page.evaluate((b) => new Promise((ok, fail) => {
+    const req = indexedDB.open('sr-navigator', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('kv');
+    req.onerror = () => fail(req.error);
+    req.onsuccess = () => {
+      const tx = req.result.transaction('kv', 'readwrite');
+      const { id, sr, abbr, title, short, status } = b.work;
+      tx.objectStore('kv').put(b, 'work:' + id);
+      tx.objectStore('kv').put([{ id, summary: { id, sr, abbr, title, short, status, fetched: b.fetched, versions: b.timeline.length, xmlVersions: b.stages.length, xmlFrom: b.stages[0].date, xmlTo: b.stages[b.stages.length - 1].date, langs: b.langs, units: Object.keys(b.units).length } }], 'works');
+      tx.oncomplete = () => { req.result.close(); ok(); };
+      tx.onerror = () => fail(tx.error);
+    };
+  }), bundle);
+  await reload(page);
+}
+async function reload(page) {
+  await page.reload();
+  await page.waitForFunction(() => window.__sr && window.__sr.ready);
+}
+const storedKeys = (page) => page.evaluate(() => new Promise((ok, fail) => {
+  const req = indexedDB.open('sr-navigator', 1);
+  req.onerror = () => fail(req.error);
+  req.onsuccess = () => {
+    const st = req.result.transaction('kv').objectStore('kv');
+    const keys = st.getAllKeys(), works = st.get('works');
+    works.onsuccess = () => { req.result.close(); ok({ bundles: keys.result.filter((k) => k.startsWith('work:')), works: (works.result || []).map((x) => x.id) }); };
+  };
+}));
+const opened = (page) => page.evaluate(async (id) => { const d = await window.__sr.open(id); return { source: d.source, fetched: d.ds.fetched, last: d.ds.stages[d.ds.stages.length - 1].id }; }, EESV);
+const loadProject = (page, works) => page.locator('input[type="file"]').setInputFiles({
+  name: 'projekt.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ kind: 'sr-navigator-project', version: 1, works, basket: [], settings: {} })),
+});
+
+test('Lokal gespeicherter Stand, älter als der eingebettete: Der eingebettete gilt, eine Meldung erscheint einmal', async ({ page }) => {
+  const log = await open(page, `#/lesen?w=${EESV}&u=art_1`);
+  await seedLocal(page, eesvBundle('2026-09-15'));
+  await expect(page.locator('.legal-read')).toBeVisible();
+  expect(await opened(page)).toEqual({ source: 'embedded', fetched: EESV_EMB.fetched, last: lastStage(EESV_EMB) });
+  await expect(page.locator('.toast')).toHaveCount(1);
+  await expect(page.locator('.toast')).toContainText('EESV');
+  await expect.poll(() => storedKeys(page)).toEqual({ bundles: [], works: [] });
+  await reload(page);
+  await expect(page.locator('.legal-read')).toBeVisible();
+  await expect(page.locator('.toast')).toHaveCount(0);
+  await nav(page, '#/bibliothek');
+  await expect(page.locator(`.lib-item[data-work="${EESV}"]`)).toContainText('fest eingebettet');
+  expect(log.errors).toEqual([]);
+});
+
+test('Lokal gespeicherter Stand, jünger als der eingebettete, bleibt massgebend; ein nicht eingebetteter Erlass bleibt unberührt', async ({ page }) => {
+  await open(page);
+  await seedLocal(page, eesvBundle('2099-01-01'));
+  await expect(page.locator(`.lib-item[data-work="${EESV}"]`)).toContainText('eingebettet, lokal aktualisiert');
+  expect(await opened(page)).toMatchObject({ source: 'updated', fetched: '2099-01-01' });
+  await expect(page.locator('.toast')).toHaveCount(0);
+  await open(page, '#/bibliothek', APP_NO_EESV);
+  await seedLocal(page, eesvBundle('2026-09-15'));
+  await expect(page.locator(`.lib-item[data-work="${EESV}"]`)).toContainText('lokal gespeichert');
+  expect(await opened(page)).toMatchObject({ source: 'local', fetched: '2026-09-15' });
+  await expect(page.locator('.toast')).toHaveCount(0);
+});
+
+test('Projektdatei mit älterem Stand ersetzt weder die eingebettete noch eine jüngere lokale Fassung', async ({ page }) => {
+  await open(page);
+  await loadProject(page, [eesvBundle('2026-09-15')]);
+  await expect(page.locator('.toast-success')).toContainText('0 Erlasse');
+  await expect(page.locator('.toast-info')).toContainText('EESV');
+  await expect(page.locator(`.lib-item[data-work="${EESV}"]`)).toContainText('fest eingebettet');
+  expect(await opened(page)).toMatchObject({ source: 'embedded', last: lastStage(EESV_EMB) });
+  expect((await storedKeys(page)).bundles).toEqual([]);
+  await loadProject(page, [eesvBundle('2099-01-01')]);
+  await expect(page.locator('.toast-success').last()).toContainText('1 Erlass.');
+  await loadProject(page, [eesvBundle(EESV_EMB.fetched)]);
+  await expect(page.locator('.toast-info')).toHaveCount(2);
+  expect(await opened(page)).toMatchObject({ source: 'updated', fetched: '2099-01-01' });
+});
+
+test('Älterer lokaler Stand: Der Navigator startet auch, wenn der Speicher keine Änderung annimmt', async ({ page }) => {
+  const log = await open(page);
+  await page.addInitScript(() => {
+    const tx = IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction = function (store, mode) { if (mode === 'readwrite' && window.__noWrite) throw new DOMException('voll', 'QuotaExceededError'); return tx.apply(this, arguments); };
+    window.__noWrite = true;
+  });
+  await seedLocal(page, eesvBundle('2026-09-15'));
+  expect(await opened(page)).toMatchObject({ source: 'embedded', last: lastStage(EESV_EMB) });
+  expect((await storedKeys(page)).works).toEqual([EESV]);
+  expect(log.errors).toEqual([]);
+});
+
 test('Projektdatei mit eingeschleustem Markup: kein fremdes Element, kein fremder Code, auch nach dem Neuladen', async ({ page }) => {
   const work = structuredClone(JSON.parse(readFileSync(join(ROOT, 'data/library.json'), 'utf8')).works['cc-2021-734']);
   const uid = Object.keys(work.units).find((u) => (work.units[u].versions.de || []).some((v) => (v.blocks || []).some((b) => b.t && !b.ty)));
