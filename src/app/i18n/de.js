@@ -226,7 +226,8 @@ export default {
       save: 'Projektdatei sichern', load: 'Projektdatei laden',
       saved: { one: 'Projektdatei mit {n} Erlass gesichert.', other: 'Projektdatei mit {n} Erlassen gesichert.' },
       saveFailed: 'Sichern fehlgeschlagen: {msg}',
-      loaded: { one: 'Projektdatei geladen: {n} Erlass.', other: 'Projektdatei geladen: {n} Erlasse.' },
+      loaded: { one: 'Projektdatei geladen: {n} Erlass. Neu im Sammelkorb: {cards}.', other: 'Projektdatei geladen: {n} Erlasse. Neu im Sammelkorb: {cards}.' },
+      skipped: { one: '{n} ungültiger Eintrag im Sammelkorb der Projektdatei übersprungen.', other: '{n} ungültige Einträge im Sammelkorb der Projektdatei übersprungen.' },
       loadFailed: 'Laden fehlgeschlagen: {msg}', invalid: 'Keine Projektdatei des SR-Navigators.',
     },
   },
@@ -395,7 +396,7 @@ export default {
       ] },
       projekt: { title: 'Projektdatei sichern und laden', steps: [
         'In der [[nav.bibliothek]] [[lib.project.save]] wählen. Die Datei enthält hinzugefügte und aktualisierte Erlasse, Sammelkorb und Einstellungen.',
-        'Auf einem anderen Rechner [[lib.project.load]] wählen.',
+        'Auf einem anderen Rechner [[lib.project.load]] wählen. Die Karten der Datei kommen zum Sammelkorb hinzu.',
         'Der Navigator über den Link und die heruntergeladene Datei speichern getrennt. Mit der Projektdatei nehmen Sie den Stand vom einen zum anderen mit.',
       ] },
       links: { title: 'Stellen weitergeben', steps: [

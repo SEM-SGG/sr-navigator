@@ -157,8 +157,9 @@ function ProjectFile() {
     if (!f) return;
     try {
       const obj = JSON.parse(await f.text());
-      const n = await importProject(obj);
-      toast(t('lib.project.loaded', { n }), 'success', 5000);
+      const { works, cards, skipped } = await importProject(obj);
+      toast(t('lib.project.loaded', { n: works, cards: t('basket.count', { n: cards }) }), 'success', 5000);
+      if (skipped) toast(t('lib.project.skipped', { n: skipped }), 'warning');
     } catch (ex) { toast(t('lib.project.loadFailed', { msg: ex.message }), 'error'); }
   };
   return html`<section class="lib-sec" aria-labelledby="lp-h">

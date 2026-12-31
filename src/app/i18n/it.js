@@ -225,7 +225,8 @@ export default {
       save: 'Salvare il progetto', load: 'Caricare un progetto',
       saved: { one: 'Progetto salvato con {n} atto.', other: 'Progetto salvato con {n} atti.' },
       saveFailed: 'Salvataggio non riuscito: {msg}',
-      loaded: { one: 'Progetto caricato: {n} atto.', other: 'Progetto caricato: {n} atti.' },
+      loaded: { one: 'Progetto caricato: {n} atto. Aggiunto al cestino: {cards}.', other: 'Progetto caricato: {n} atti. Aggiunto al cestino: {cards}.' },
+      skipped: { one: '{n} voce non valida del cestino ignorata nel file di progetto.', other: '{n} voci non valide del cestino ignorate nel file di progetto.' },
       loadFailed: 'Caricamento non riuscito: {msg}', invalid: 'Non è un file di progetto del SR-Navigator.',
     },
   },
@@ -394,7 +395,7 @@ export default {
       ] },
       projekt: { title: 'Salvare e caricare un progetto', steps: [
         'Nella [[nav.bibliothek]] scegliere [[lib.project.save]]. Il file contiene gli atti aggiunti e aggiornati, il cestino e le impostazioni.',
-        'Su un altro computer scegliere [[lib.project.load]].',
+        'Su un altro computer scegliere [[lib.project.load]]. Le schede del file si aggiungono al cestino.',
         'Lo strumento aperto tramite il link e il file scaricato salvano i dati separatamente. Con il file di progetto si porta il proprio lavoro dall’uno all’altro.',
       ] },
       links: { title: 'Trasmettere un passo', steps: [

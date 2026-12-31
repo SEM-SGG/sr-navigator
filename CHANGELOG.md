@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.6.6 (31. Dezember 2026)
+
+- Mehrere Tabs: Karten im Sammelkorb und hinzugefügte Erlasse gehen nicht mehr verloren, wenn der Navigator in mehreren Tabs offen ist. Jeder Tab übernimmt, was in einem anderen hinzukommt, geändert oder entfernt wird.
+- Projektdatei laden: Die Karten der Datei kommen zum Sammelkorb hinzu und ersetzen ihn nicht mehr. Bereits vorhandene Karten werden nicht doppelt eingefügt. Die Meldung nennt die Zahl der neuen Karten.
+- Ungültige Einträge im Sammelkorb einer Projektdatei werden übersprungen und gemeldet. Ein Sammelkorb, der sich deswegen nicht mehr öffnen liess, funktioniert wieder.
+
 ## 1.6.0 (28. Dezember 2026)
 
 - Kopieren: Das neue Menü «Kopieren» in der Ansicht «Lesen» legt das Zitat, den Wortlaut mit Quelle oder einen Link zur Stelle in die Zwischenablage, für eine Bestimmung oder den ganzen Artikel.

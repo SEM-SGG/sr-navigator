@@ -225,7 +225,8 @@ export default {
       save: 'Sauvegarder le projet', load: 'Charger un projet',
       saved: { one: 'Projet sauvegardé avec {n} acte.', other: 'Projet sauvegardé avec {n} actes.' },
       saveFailed: 'Échec de la sauvegarde: {msg}',
-      loaded: { one: 'Projet chargé: {n} acte.', other: 'Projet chargé: {n} actes.' },
+      loaded: { one: 'Projet chargé: {n} acte. Ajouté au panier: {cards}.', other: 'Projet chargé: {n} actes. Ajouté au panier: {cards}.' },
+      skipped: { one: '{n} entrée non valable du panier ignorée dans le fichier de projet.', other: '{n} entrées non valables du panier ignorées dans le fichier de projet.' },
       loadFailed: 'Échec du chargement: {msg}', invalid: 'Ce n’est pas un fichier de projet du SR-Navigator.',
     },
   },
@@ -394,7 +395,7 @@ export default {
       ] },
       projekt: { title: 'Sauvegarder et charger un projet', steps: [
         'Dans la [[nav.bibliothek]], choisir [[lib.project.save]]. Le fichier contient les actes ajoutés et mis à jour, le panier et les réglages.',
-        'Sur un autre ordinateur, choisir [[lib.project.load]].',
+        'Sur un autre ordinateur, choisir [[lib.project.load]]. Les fiches du fichier s’ajoutent au panier.',
         'L’outil ouvert par le lien et le fichier téléchargé enregistrent leurs données séparément. Le fichier de projet permet de reprendre son travail de l’un à l’autre.',
       ] },
       links: { title: 'Transmettre un passage', steps: [
