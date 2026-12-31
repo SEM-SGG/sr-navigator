@@ -93,9 +93,10 @@ for (const { name, root } of SOURCES) {
     const chk = await checkUpdates(bundle, { fetch });
     assert.deepEqual(chk.newVersions, []);
     assert.deepEqual(chk.changedFiles, []);
-    const up = await updateWork(bundle, { fetch, DOMParser });
+    const up = await updateWork(bundle, { fetch, DOMParser, today: '2031-05-02' });
     assert.deepEqual(up.added, []);
     assert.deepEqual(up.replaced, []);
+    assert.equal(up.bundle.fetched, '2031-05-02'); // sonst gälte beim nächsten Start wieder die eingebettete Fassung
     // eine fehlende Fassung wird erkannt
     const older = { ...bundle, timeline: bundle.timeline.slice(0, -1), stages: bundle.stages.slice(0, -1) };
     const chk2 = await checkUpdates(older, { fetch });

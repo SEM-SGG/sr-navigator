@@ -281,6 +281,8 @@ Kopfzeile ohne Bundeslogo und Amtsname, Verbindlichkeitshinweis).
     fehlt es: «SR 142.206» (FR «RS», IT «RS»). Lateinische Zusätze der Quelle beibehalten («Art. 10a», «al. 1bis»).
 11. **Deep Links** über den URL-Hash, neu mit Erlass (`w=cc-2007-758`).
 12. **Persistenz**: IndexedDB (hinzugefügte und aktualisierte Bundles, Sammelkorb, Einstellungen); Projektdatei.
+    Ein lokales Bundle eines eingebetteten Erlasses gilt nur, wenn sein Abrufdatum (`fetched`, Tag) jünger ist als das
+    eingebettete. Sonst entfernt es der Start, und der Import übernimmt es nicht; eine Meldung nennt den Erlass.
 13. **Qualität**: tastaturbedienbar, sichtbarer Fokus, Kontrast AA; keine abgeschnittenen oder überlappenden Texte bei
     1024, 1280, 1440, 1920 px in DE, FR und IT (`layoutCheck` in `test/app/helpers.mjs`); Text aus den Daten nie roh ausgeben
     (bereinigen oder Tags entfernen; Test über alle Einheiten); schnell bei 250 Einheiten mal 25 Ständen mal 3 Sprachen

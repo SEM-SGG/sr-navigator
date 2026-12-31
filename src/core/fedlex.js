@@ -376,11 +376,11 @@ export async function checkUpdates(bundle, opts = {}) {
 }
 
 // Neu laden: die Bibliothek speichert keine Volltexte, darum wird bei Änderungen das ganze Bundle neu aufgebaut.
-// Unverändertes Ergebnis wird erkannt (added und replaced leer).
+// Unverändertes Ergebnis wird erkannt (added und replaced leer); das Abrufdatum ist dann der Tag dieser Prüfung.
 export async function updateWork(bundle, opts = {}) {
   const chk = await checkUpdates(bundle, opts);
   if (!chk.newVersions.length && !chk.changedFiles.length) {
-    return { bundle: { ...bundle, pending: chk.pending }, added: [], replaced: [] };
+    return { bundle: { ...bundle, pending: chk.pending, fetched: opts.today || new Date().toISOString().slice(0, 10) }, added: [], replaced: [] };
   }
   const nb = await loadWork(bundle.work.id, { ...opts, langs: bundle.langs });
   assertComplete(bundle, nb.timeline, opts);
