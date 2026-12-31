@@ -6,6 +6,12 @@
 - Sammelkorb: Die Tabulatortaste bleibt im geöffneten Sammelkorb, und Esc schliesst ihn immer.
 - «Zum Inhalt» am Anfang der Seite führt jetzt auch in der Ansicht «Übersicht» zum Inhalt.
 
+## 1.6.6 (31. Dezember 2026)
+
+- Mehrere Tabs: Karten im Sammelkorb und hinzugefügte Erlasse gehen nicht mehr verloren, wenn der Navigator in mehreren Tabs offen ist. Jeder Tab übernimmt, was in einem anderen hinzukommt, geändert oder entfernt wird.
+- Projektdatei laden: Die Karten der Datei kommen zum Sammelkorb hinzu und ersetzen ihn nicht mehr. Bereits vorhandene Karten werden nicht doppelt eingefügt. Die Meldung nennt die Zahl der neuen Karten.
+- Ungültige Einträge im Sammelkorb einer Projektdatei werden übersprungen und gemeldet. Ein Sammelkorb, der sich deswegen nicht mehr öffnen liess, funktioniert wieder.
+
 ## 1.6.5 (31. Dezember 2026)
 
 - Hinzufügen und Aktualisieren: Liefert Fedlex eine unvollständige oder falsche Datei, zeigt der Navigator eine Meldung und übernimmt nichts. Bisher konnte unter einer neuen Fassung der alte Wortlaut stehen.
