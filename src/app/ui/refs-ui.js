@@ -258,7 +258,7 @@ export function useFontsReady() {
 }
 
 // ------------------------------------------------------------ Dialog (Carbon Dialog: modal, Fokusfalle, Esc, Fokus zurück)
-function Portal({ children }) {
+export function Portal({ children }) {
   const host = useMemo(() => { const d = document.createElement('div'); d.className = 'portal'; return d; }, []);
   useLayoutEffect(() => { document.body.appendChild(host); return () => { render(null, host); host.remove(); }; }, []);
   useLayoutEffect(() => { render(children, host); });
@@ -266,11 +266,11 @@ function Portal({ children }) {
 }
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/** Modaler Dialog über der Seite; der Hash bleibt unverändert. */
-export function Dialog({ labelId, kicker, title, onClose, children, footer, className = '' }) {
-  return html`<${Portal}><${DialogInner} labelId=${labelId} kicker=${kicker} title=${title} onClose=${onClose} footer=${footer} className=${className}>${children}</${DialogInner}></${Portal}>`;
+/** Modaler Dialog über der Seite; der Hash bleibt unverändert. closeLabel: Name des Schliessen-Kreuzes. */
+export function Dialog({ labelId, kicker, title, onClose, closeLabel, children, footer, className = '' }) {
+  return html`<${Portal}><${DialogInner} labelId=${labelId} kicker=${kicker} title=${title} onClose=${onClose} closeLabel=${closeLabel} footer=${footer} className=${className}>${children}</${DialogInner}></${Portal}>`;
 }
-function DialogInner({ labelId, kicker, title, onClose, children, footer, className }) {
+function DialogInner({ labelId, kicker, title, onClose, closeLabel = t('refs.dlg.close'), children, footer, className }) {
   const ref = useRef();
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -305,13 +305,14 @@ function DialogInner({ labelId, kicker, title, onClose, children, footer, classN
     if (!list.length) return;
     const i = list.indexOf(document.activeElement);
     if (e.shiftKey && (i <= 0)) { e.preventDefault(); list[list.length - 1].focus(); }
-    else if (!e.shiftKey && i === list.length - 1) { e.preventDefault(); list[0].focus(); }
+    // i < 0: Der Fokus steht auf einer Schaltfläche, die eben deaktiviert wurde
+    else if (!e.shiftKey && (i < 0 || i === list.length - 1)) { e.preventDefault(); list[0].focus(); }
   };
   return html`<div class="modal-scrim rd-scrim" onClick=${onClose}></div>
   <div class=${'modal rd ' + className} role="dialog" aria-modal="true" aria-labelledby=${labelId} ref=${ref} onKeyDown=${onKey}>
     <div class="rd-head">
       <div>${kicker ? html`<p class="panel-kicker">${kicker}</p>` : null}<h2 class="rd-title" id=${labelId}>${title}</h2></div>
-      <button type="button" class="btn-icon is-bare rd-close" aria-label=${t('refs.dlg.close')} title=${t('refs.dlg.close')} onClick=${onClose}><svg class="ico" aria-hidden="true"><use href="#close"></use></svg></button>
+      <button type="button" class="btn-icon is-bare rd-close" aria-label=${closeLabel} title=${closeLabel} onClick=${onClose}><svg class="ico" aria-hidden="true"><use href="#close"></use></svg></button>
     </div>
     <div class="modal-body rd-body">${children}</div>
     ${footer ? html`<div class="rd-foot">${footer}</div>` : null}

@@ -460,7 +460,7 @@ export default {
     },
     keys: [
       ['Tab', 'Zum nächsten Bedienelement'], ['Shift+Tab', 'Zum vorherigen Bedienelement'],
-      ['Enter', 'Bestimmung im Text: Chronologie öffnen'], ['Esc', 'Chronologie, Menü oder Sammelkorb schliessen'],
+      ['Enter', 'Schaltfläche mit der Uhr neben der Bestimmung: Chronologie öffnen oder schliessen'], ['Esc', 'Chronologie, Menü oder Sammelkorb schliessen'],
       ['Pfeil auf+Pfeil ab', 'Im Menü zum nächsten Eintrag'],
       ['Pfeil links+Pfeil rechts', 'Verweisstruktur: Einheit ansteuern; Pos1 und Ende: erste und letzte; Enter oder Leertaste wählt sie'],
     ],

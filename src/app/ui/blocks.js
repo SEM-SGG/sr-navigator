@@ -77,21 +77,19 @@ export function BlockList({ data, unitId, version, lang, prev, redline, selected
     const sel = selectedKey === b.k && !removed;
     const label = cite(meta, b.k, uiLang(), data.abbr(uiLang()));
     const clickable = onSelect && !removed;
-    const cls = ['blk', `d${Math.min(b.d || 0, 5)}`, b.ty ? 'ty-' + b.ty : '', sel ? 'is-sel' : '', removed ? 'is-removed' : '', state ? 'st-' + state : '', kind === 'future' ? 'is-pending' : ''].filter(Boolean).join(' ');
-    const onKey = (e) => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect && onSelect(b.k); } };
+    const cls = ['blk', `d${Math.min(b.d || 0, 5)}`, b.ty ? 'ty-' + b.ty : '', clickable ? 'is-click' : '', sel ? 'is-sel' : '', removed ? 'is-removed' : '', state ? 'st-' + state : '', kind === 'future' ? 'is-pending' : ''].filter(Boolean).join(' ');
     const tip = og && og.kind !== 'base' ? `${data.actName(og.act)}${og.inForce ? ', ' + (og.kind === 'future' ? t('blocks.inForceFrom', { date: fmtD(og.inForce) }) : t('blocks.inForceSince', { date: fmtD(og.inForce) })) : ''}` : t('act.base');
+    // Der Block ist gewöhnlicher Text, damit Vorleseprogramme den Wortlaut lesen; der Mausklick auf den Text bleibt als Abkürzung.
+    // Bedienelement ist allein die Schaltfläche am Ende: Ihr Klick (auch mit Enter oder Leertaste) steigt zum Block auf.
     return html`<div class=${cls} data-k=${b.k} style=${{ '--d': b.d || 0 }}
-        role=${clickable ? 'button' : undefined} tabindex=${clickable ? 0 : undefined}
-        aria-label=${clickable ? t('blocks.openChron', { cite: label }) : undefined}
-        aria-pressed=${clickable ? (sel ? 'true' : 'false') : undefined}
-        onClick=${clickable ? (e) => { if (e.target.closest('a, .fnref')) return; onSelect(b.k); } : undefined} onKeyDown=${clickable ? onKey : undefined}>
+        onClick=${clickable ? (e) => { if (e.target.closest('a, .fnref')) return; onSelect(b.k); } : undefined}>
       <span class=${'mark' + (originMarks && og ? ' ' + MARK[kind] : '')} lang=${uiLang()} aria-hidden=${showCode ? undefined : 'true'} title=${originMarks && og ? tip : undefined}>
         ${showCode ? html`<span class="mark-code">${data.actCode(og.act)}${kind === 'future' ? html`<span class="mark-pend">${t('status.futureShort')}</span>` : null}</span>` : null}
       </span>
       ${b.ty === 'heading'
         ? html`<div class="blk-head"><${Lbl} l=${b.l} cls="hl" /><${BlockBody} b=${b} textHtml=${textHtml} />${refs.map((r) => html`<a class="fnref" href=${'#fn-' + r.id} onClick=${jumpTo(r.id)} aria-label=${t('blocks.footnote', { n: r.n })}><sup>${r.n}</sup></a>`)}</div>`
         : html`<span class="lbl" dangerouslySetInnerHTML=${{ __html: safeInline(b.l || '') }}></span><div class="txt"><${BlockBody} b=${b} textHtml=${textHtml} compareTo=${prevMap && !removed && b.ty === 'table' ? prevMap.get(b.k) || null : undefined} />${refs.map((r) => html`<a class="fnref" href=${'#fn-' + r.id} onClick=${jumpTo(r.id)} aria-label=${t('blocks.footnote', { n: r.n })}><sup>${r.n}</sup></a>`)}${state === 'del' ? html`<span class="state-tag" lang=${uiLang()}>${t('change.deleted')}</span>` : state === 'ins' ? html`<span class="state-tag state-ins" lang=${uiLang()}>${t('change.inserted')}</span>` : null}</div>`}
-      ${clickable ? html`<span class="blk-go" aria-hidden="true"><svg class="ico"><use href="#clock"></use></svg></span>` : null}
+      ${clickable ? html`<button type="button" class="btn-icon is-bare blk-go" lang=${uiLang()} aria-label=${t('blocks.openChron', { cite: label })} title=${t('blocks.openChron', { cite: label })} aria-pressed=${sel ? 'true' : 'false'}><svg class="ico" aria-hidden="true"><use href="#clock"></use></svg></button>` : null}
     </div>`;
   });
   return html`<div class="blocks">${out}</div>${footnotes ? html`<${Footnotes} notes=${notes} lang=${lang} />` : null}`;

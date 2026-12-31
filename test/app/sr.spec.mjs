@@ -892,6 +892,7 @@ test('Eine Karte, die sich nicht speichern liess, wird mit der nächsten nachgeh
   await addCard(page, 'art_5');
   await expect(page.locator('.toast-error')).toContainText('Sammelkorb liess sich nicht speichern.');
   await addCard(page, 'art_3');
+  await expect(badge(page)).toHaveText('2'); // der Zähler steigt erst, wenn gespeichert ist
   await reopen(page);
   await page.click('#btn-basket');
   await expect(cardNames(page)).toHaveText(['Art. 5 AIG', 'Art. 3 AIG']);
@@ -956,7 +957,7 @@ test('Deep Link mit Erlass im Hash öffnet dieselbe Stelle, auch nach dem Neulad
 
 test('Tastatur: Bestimmung mit Enter öffnen, Esc schliesst, Fokus sichtbar', async ({ page }) => {
   await open(page, `#/lesen?w=${AIG}&u=art_5`);
-  const blk = page.locator('.blk[role="button"]').first();
+  const blk = page.locator('.blk .blk-go').first(); // Schaltfläche neben dem Text; der Block selbst ist kein Bedienelement
   await blk.focus();
   const outline = await blk.evaluate((e) => getComputedStyle(e).outlineStyle + ' ' + getComputedStyle(e).outlineWidth);
   expect(outline).toMatch(/solid 2px/);

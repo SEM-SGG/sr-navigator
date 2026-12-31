@@ -459,7 +459,7 @@ export default {
     },
     keys: [
       ['Tab', 'Elemento successivo'], ['Maiusc+Tab', 'Elemento precedente'],
-      ['Invio', 'Disposizione nel testo: aprire la cronologia'], ['Esc', 'Chiudere la cronologia, il menu o il cestino'],
+      ['Invio', 'Pulsante con l’orologio accanto alla disposizione: aprire o chiudere la cronologia'], ['Esc', 'Chiudere la cronologia, il menu o il cestino'],
       ['Freccia su+Freccia giù', 'Nel menu: voce successiva'],
       ['Freccia sinistra+Freccia destra', 'Struttura dei rinvii: passare all’unità vicina; Inizio e Fine: prima e ultima; Invio o Spazio la sceglie'],
     ],
