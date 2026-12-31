@@ -26,8 +26,34 @@ export function currentUnit(data, route) {
   if (route.u && data.unit(route.u)) return route.u;
   return data.unitOrder.find((id) => data.unitMeta(id).type === 'article') || data.unitOrder[0];
 }
+
+const LINK_MS = 12000; // länger als üblich: Die Meldung erscheint beim Öffnen, bevor die Person liest
+const isDate = (iso) => { const d = new Date(iso + 'T00:00:00Z'); return /^\d{4}-\d{2}-\d{2}$/.test(iso) && !Number.isNaN(+d) && d.toISOString().startsWith(iso); };
+
 /** Zitat in der Zitierweise der Oberflächensprache */
 export const uiCite = (data, unitId, key, withAbbr = true) => cite(data.unitMeta(unitId, uiLang()), key || null, uiLang(), withAbbr ? data.abbr(uiLang()) : null);
+
+/**
+ * Fassung oder Einheit aus einem Link, die der Erlass nicht (mit Wortlaut) hat: melden, was stattdessen erscheint, und die
+ * Angabe aus der Adresse nehmen, wie bei einem unbekannten Erlass. So kommt die Meldung nur einmal.
+ */
+export function checkLink(data, route) {
+  const patch = {};
+  const work = data.abbr(uiLang());
+  if (route.view === 'lesen' && route.m !== 'datum' && route.s && !data.stage(route.s)) {
+    const iso = route.s.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
+    const known = data.timeline.some((x) => x.date === iso);
+    const date = isDate(iso) ? fmtDate(iso) : route.s;
+    toast(t(known ? 'read.link.noText' : 'read.link.unknownStage', { work, date, shown: data.stageLabel(data.current.id) }), 'warning', LINK_MS);
+    patch.s = null;
+  }
+  if (['lesen', 'chronik', 'vergleich'].includes(route.view) && route.u && !data.unit(route.u)) {
+    toast(t('read.link.unknownUnit', { work, unit: route.u, shown: uiCite(data, currentUnit(data, route), null, false) }), 'warning', LINK_MS);
+    Object.assign(patch, { u: null, k: null });
+  }
+  if (Object.keys(patch).length) go(patch, { replace: true });
+}
+
 const UNIT_TYPES = new Set(['article', 'annex', 'preamble', 'final']);
 /** Grossbuchstabe am Anfang für Listen und Überschriften («Art. 5», «Préambule»); Zitate im Satz bleiben klein. */
 export const capFirst = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -241,7 +267,7 @@ export function StageBar({ data, unitId, lang, value, onPick }) {
     if (!years.length || years[years.length - 1].y !== y) years.push({ y, items: [] });
     years[years.length - 1].items.push(s);
   }
-  const cur = data.current.id;
+  const cur = data.stageStatus(data.current.id).kind === 'current' ? data.current.id : null; // «heute in Kraft» nur, wenn die geltende Fassung Wortlaut hat
   return html`<div class="sbar-wrap">
     <div class="sbar" role="group" aria-label=${t('read.stagebar.label')}>
       ${years.map((g) => html`<div class="sbar-year"><span class="sbar-y" aria-hidden="true">${g.y}</span><div class="sbar-items">
@@ -257,7 +283,7 @@ export function StageBar({ data, unitId, lang, value, onPick }) {
     <p class="sbar-legend">
       <span class="lg"><span class="sbar-item is-changed lg-box" aria-hidden="true"><span class="sbar-dot"></span></span>${t('read.stagebar.legendChanged')}</span>
       <span class="lg"><span class="sbar-item lg-box" aria-hidden="true"><span class="sbar-dot"></span></span>${t('read.stagebar.legendSame')}</span>
-      <span class="lg"><span class="sbar-item is-today lg-box" aria-hidden="true"><span class="sbar-dot"></span></span>${t('read.stagebar.legendToday')}</span>
+      ${cur ? html`<span class="lg"><span class="sbar-item is-today lg-box" aria-hidden="true"><span class="sbar-dot"></span></span>${t('read.stagebar.legendToday')}</span>` : null}
       ${data.stages.some((s) => data.isFuture(s.id)) ? html`<span class="lg"><span class="sbar-item is-future lg-box" aria-hidden="true"><span class="sbar-dot"></span></span>${t('legend.future')}</span>` : null}
     </p>
   </div>`;
@@ -272,7 +298,7 @@ function StagePicker({ data, unitId, lang, stageId, bar }) {
         <${StageSelect} id="read-stage" data=${data} value=${stageId} unitId=${unitId} lang=${lang} onChange=${pick} /></label>
       <button type="button" class="btn-icon" aria-label=${t('read.stagePrev')} title=${t('read.stagePrev')} disabled=${!prev} onClick=${() => prev && pick(prev.id)}><${Icon} name="chevron-left" /></button>
       <button type="button" class="btn-icon" aria-label=${t('read.stageNext')} title=${t('read.stageNext')} disabled=${!next} onClick=${() => next && pick(next.id)}><${Icon} name="chevron-right" /></button>
-      <button type="button" class="btn btn-quiet btn-sm" disabled=${stageId === data.current.id} onClick=${() => pick(data.current.id)}><${Icon} name="calendar" />${t('read.stageToday')}</button>
+      <button type="button" class="btn btn-quiet btn-sm" disabled=${stageId === data.current.id} onClick=${() => pick(data.current.id)}><${Icon} name="calendar" />${t(data.noTextNow ? 'read.stageLastText' : data.endedAt(data.today) ? 'read.stageLast' : 'read.stageToday')}</button>
     </div>
     ${bar ? html`<${StageBar} data=${data} unitId=${unitId} lang=${lang} value=${stageId} onPick=${pick} />` : null}
   </div>`;
@@ -331,10 +357,18 @@ function ChronPanel({ data, unitId, k, lang, stageId, onClose, onPick }) {
 // ------------------------------------------------------------ Bestimmung
 const setSetting = (patch) => { settingsStore.set({ ...settingsStore.get(), ...patch }); persistSettings(); };
 
+/** Seite einer Fassung auf Fedlex */
+const fedlexPage = (data, date, lang) => `https://www.fedlex.admin.ch/eli/${data.work.eli ? data.work.eli.replace(/^.*\/eli\//, '') : ''}/${date ? date.replace(/-/g, '') : ''}/${lang}`;
+
+/** Link zu einer Fassung ohne Wortlaut: PDF, sonst ihre Seite auf Fedlex (Fedlex nennt nicht zu jeder Fassung ein PDF). */
+function NoTextLink({ data, version, lang }) {
+  const pdf = version.pdf && (version.pdf[lang] || version.pdf.de);
+  return html`<${ExtLink} href=${pdf || fedlexPage(data, version.date, lang)}>${t(pdf ? 'read.notice.pdfOf' : 'read.notice.onFedlexOf', { date: fmtDate(version.date) })}</${ExtLink}>`;
+}
+
 function UnitHeader({ data, unitId, version, lang, stageId }) {
   const meta = data.unitMeta(unitId, lang);
   const ti = version && !version.repealed ? data.unitTitle(unitId, lang, stageId) : { html: '', text: '' };
-  const fedlexUrl = `https://www.fedlex.admin.ch/eli/${data.work.eli ? data.work.eli.replace(/^.*\/eli\//, '') : ''}/${data.stageDate(stageId) ? data.stageDate(stageId).replace(/-/g, '') : ''}/${lang}`;
   return html`<header class="unit-head">
     ${version && version.label && meta.type === 'article' ? html`<p class="unit-label" lang=${lang} dangerouslySetInnerHTML=${{ __html: safeInline(version.label) }}></p>` : html`<p class="unit-label" lang=${lang}>${cite(meta, null, lang, null)}</p>`}
     <${UnitTitle} ti=${ti.fromLabel && meta.type !== 'article' ? { text: '' } : ti} lang=${lang} />
@@ -342,7 +376,7 @@ function UnitHeader({ data, unitId, version, lang, stageId }) {
       <span>${uiCite(data, unitId, null)}</span>
       <span>${data.stageLabel(stageId)}</span>
       <${StageStatusTag} data=${data} stageId=${stageId} />
-      <${ExtLink} href=${fedlexUrl}>${t('read.onFedlex')}</${ExtLink}>
+      <${ExtLink} href=${fedlexPage(data, data.stageDate(stageId), lang)}>${t('read.onFedlex')}</${ExtLink}>
     </p>
   </header>`;
 }
@@ -396,6 +430,8 @@ export function Read({ data, route }) {
   const nextU = idx < data.unitOrder.length - 1 ? data.unitOrder[idx + 1] : null;
   const panelOpen = !!route.k;
   const st = stageId ? data.stage(stageId) : null;
+  const status = data.stageStatus(stageId);
+  const endedNow = data.endedAt(data.today);
   const tlAt = mode === 'datum' ? data.versionAt(date) : null;
   const pdfAt = tlAt && tlAt.pdf ? tlAt.pdf[lang] || tlAt.pdf.de : null;
 
@@ -431,10 +467,12 @@ export function Read({ data, route }) {
       <article class="unit">
         <${UnitHeader} data=${data} unitId=${unitId} version=${version} lang=${lang} stageId=${stageId} />
         <div class="unit-notes">
-          ${mode === 'datum' ? html`<${Notice} kind="info" title=${t('read.notice.atTitle', { date: fmtDate(date) })}>
+          ${mode === 'datum' ? html`<${Notice} kind=${data.endedAt(date) ? 'warning' : 'info'} title=${t(data.endedAt(date) ? 'read.notice.atEndedTitle' : 'read.notice.atTitle', { date: fmtDate(date) })}>
               ${t('read.notice.atText', { stage: data.stageLabel(stageId), from: fmtDate(st.date) })}${st.end ? ' ' + t('read.notice.atUntil', { date: fmtDate(st.end) }) : ''}
-              ${tlAt && tlAt.date !== st.date ? html` ${t('read.notice.atPdfOnly', { date: fmtDate(tlAt.date) })} ${pdfAt ? html`<${ExtLink} href=${pdfAt}>${t('read.notice.pdfOf', { date: fmtDate(tlAt.date) })}</${ExtLink}>` : null}` : null}
+              ${tlAt && tlAt.date !== st.date ? html` ${t('read.notice.atPdfOnly', { date: fmtDate(tlAt.date) })} <${NoTextLink} data=${data} version=${tlAt} lang=${lang} />` : null}
             </${Notice}>` : null}
+          ${mode === 'stand' && endedNow && ['ended', 'superseded'].includes(status.kind) ? html`<${Notice} kind="warning" title=${t('read.notice.endedTitle')}>${t('read.notice.ended', { date: fmtDate(data.versionAt(data.today).end) })}${data.noTextNow ? html` <${NoTextLink} data=${data} version=${data.noTextNow} lang=${lang} />` : null}</${Notice}>` : null}
+          ${mode === 'stand' && !endedNow && status.kind === 'superseded' ? html`<${Notice} kind="warning" title=${t('read.notice.supersededTitle')}>${t('read.notice.superseded', { date: fmtDate(data.noTextNow.date) })} <${NoTextLink} data=${data} version=${data.noTextNow} lang=${lang} /></${Notice}>` : null}
           ${data.isFuture(stageId) ? html`<${Notice} kind="future" icon="calendar" title=${t('status.future')}>${t('read.notice.future', { date: fmtDate(st.date) })}</${Notice}>` : null}
           ${redline && st && st.gap > 0 ? html`<${Notice} kind="warning" title=${t('read.notice.gapTitle')}>${t('read.notice.gap', { n: st.gap })}</${Notice}>` : null}
           ${redline && !prevStage ? html`<${Notice} kind="info">${t('read.notice.firstStage')}</${Notice}>` : null}

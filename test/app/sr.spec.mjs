@@ -6,7 +6,8 @@ import { FIXTURES } from '../core/rohdaten.mjs';
 import { test, expect, MANIFEST_URL, manifestRoute, currentManifest, updateSettled } from './pw.mjs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { PDFDocument } from 'pdf-lib';
 import { layoutCheck, buttonCheck, gotoHash, mockFedlex, eesvFiles } from './helpers.mjs';
 
@@ -341,6 +342,181 @@ test('Künftige Fassung: «beschlossen, noch nicht in Kraft», schraffiert und b
   await page.reload();
   await expect(page.locator('.unit-meta .stag')).toHaveText('in Kraft');
   await expect(page.locator('.notice-future')).toHaveCount(0);
+});
+
+// ------------------------------------------------------------------ Geltende Fassung ohne Wortlaut, unbekannte Angaben in Links
+// Eigener kleiner Erlass an der Stelle der VEV, damit neue Fassungen auf Fedlex die Erwartungen nicht verändern.
+const VEV = 'cc-2018-493';
+const PDF_2027 = 'https://fedlex.data.admin.ch/filestore/beispiel-20270115.pdf';
+function appWithGap(name, timelineAfter, lastEnd = timelineAfter.length ? '2027-01-14' : null) {
+  const O = 'oc/2018/1', A = 'oc/2026/1';
+  const L = (x) => ({ de: x, fr: x, it: x });
+  const v = (stage, num, t, o = O) => ({ stage, label: `Art. ${num}`, title: 'Titel', blocks: [{ k: 'p1', d: 0, l: '1', t, o }] });
+  const unit = (id, num, list) => ({ id, type: 'article', num, versions: L(list) });
+  const bundle = {
+    schema: 2, fetched: '2026-12-01', langs: ['de', 'fr', 'it'], notes: [], pending: [],
+    work: { id: VEV, sr: '142.204', eli: 'https://fedlex.data.admin.ch/eli/cc/2018/493', abbr: { de: 'VEV', fr: 'OEV', it: 'OEV' }, title: L('Verordnung'), short: L('VEV'), base: O },
+    toc: ['1', '2'].map((n) => ({ id: 'art_' + n, type: 'article', parent: null, num: n, from: '20250101', to: null })),
+    acts: [{ id: A, kind: 'amendment', as: {}, title: {}, label: {}, inForce: ['2026-10-01'], changes: [] }],
+    stages: [
+      { id: '20250101', date: '2025-01-01', end: '2026-09-30', order: 0, acts: [], gap: 0, langs: ['de', 'fr', 'it'] },
+      { id: '20261001', date: '2026-10-01', end: lastEnd, order: 1, acts: [A], gap: 0, langs: ['de', 'fr', 'it'] },
+    ],
+    timeline: [
+      { date: '2025-01-01', end: '2026-09-30', stage: '20250101', pdf: L(null), acts: [] },
+      { date: '2026-10-01', end: lastEnd, stage: '20261001', pdf: L(null), acts: [A] },
+      ...timelineAfter,
+    ],
+    units: {
+      art_1: unit('art_1', '1', [v('20250101', '1', 'Alter Wortlaut der Bestimmung.'), v('20261001', '1', 'Neuer Wortlaut der Bestimmung.', A)]),
+      art_2: unit('art_2', '2', [v('20250101', '2', 'Bestimmung nach Artikel 1.'), { stage: '20261001', label: 'Art. 2', title: '', repealed: true, blocks: [] }]),
+    },
+  };
+  const tag = `id="sr-work-${VEV}" data-enc="gz64">`;
+  const src = readFileSync(join(ROOT, 'dist/sr-navigator.html'), 'utf8');
+  const i = src.indexOf(tag) + tag.length;
+  const file = join(OUT, name);
+  writeFileSync(file, src.slice(0, i) + gzipSync(JSON.stringify(bundle)).toString('base64') + src.slice(src.indexOf('</script>', i)));
+  return 'file://' + file;
+}
+const GAP = [{ date: '2027-01-15', end: null, stage: null, pdf: { de: PDF_2027, fr: null, it: null }, acts: [] }];
+
+test('Geltende Fassung ohne Wortlaut: Die abgelöste Fassung heisst nirgends «in Kraft», ein Hinweis führt zum PDF', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.clock.setFixedTime('2027-01-20T12:00:00Z');
+  const log = await open(page, `#/lesen?w=${VEV}&u=art_1`, appWithGap('sr-navigator-luecke.html', GAP));
+  const tag = page.locator('.unit-meta .stag');
+  await expect(tag).toHaveText('letzte Fassung mit Wortlaut, abgelöst am 15. Januar 2027');
+  const note = page.locator('.unit-notes .notice-warning');
+  await expect(note).toContainText('Heute gilt die Fassung vom 15. Januar 2027.');
+  await expect(note.locator('a')).toHaveAttribute('href', PDF_2027);
+  await expect(page.locator('#read-stage option:checked')).toHaveText('● 1. Oktober 2026, abgelöst am 15. Januar 2027');
+  await expect(page.locator('.sbar-item.is-today')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Heute in Kraft' })).toHaveCount(0);
+  const picker = await page.locator('.stage-picker').evaluate((e) => [e.textContent, ...[...e.querySelectorAll('[title]')].map((x) => x.title)].join(' '));
+  expect(picker).not.toContain('in Kraft');
+  expect(await page.evaluate(layoutCheck)).toEqual([]);
+  await page.locator('.unit-actions .copy-menu > button').click();
+  await page.getByRole('menuitem', { name: 'Wortlaut mit Quelle' }).click();
+  await expect(page.locator('.toast-success')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).not.toContain('in Kraft');
+  // Frühere Fassung: unverändert, und der Knopf führt zur letzten Fassung mit Wortlaut
+  await nav(page, `#/lesen?w=${VEV}&u=art_1&s=20250101`);
+  await expect(tag).toHaveText('frühere Fassung');
+  await expect(note).toHaveCount(0);
+  await page.getByRole('button', { name: 'Letzte mit Wortlaut' }).click();
+  await expect(tag).toContainText('abgelöst am 15. Januar 2027');
+  // Sicht «In Kraft am …»: ein Hinweis, nicht zwei
+  await nav(page, `#/lesen?w=${VEV}&u=art_1&m=datum&d=2027-01-20`);
+  await expect(page.locator('.unit-notes .notice')).toHaveCount(1);
+  await expect(page.locator('.unit-notes .notice a')).toHaveAttribute('href', PDF_2027);
+  // Übersicht: Tabelle, Matrix und Verweisstruktur
+  await nav(page, `#/uebersicht?w=${VEV}`);
+  await expect(page.locator('.vt-table .stag-current')).toHaveCount(1);
+  await expect(page.locator('.vt-table tr.is-pdf .stag-current')).toHaveText('in Kraft');
+  await expect(page.locator('.mx-h').last()).toHaveAttribute('title', 'Fassung vom 1. Oktober 2026, letzte Fassung mit Wortlaut, abgelöst am 15. Januar 2027');
+  await expect(page.locator('#rs-sec .sec-note').first()).toContainText('abgelöst am 15. Januar 2027');
+  await expect(page.locator('#rs-sec .sec-note').first()).not.toContainText('heute geltenden');
+  for (const [ui, label, notice] of [
+    ['fr', 'dernière version avec texte, remplacée le 15 janvier 2027', 'La version en vigueur aujourd’hui est celle du 15 janvier 2027.'],
+    ['it', 'ultima versione con testo, sostituita il 15 gennaio 2027', 'Oggi è in vigore la versione del 15 gennaio 2027.'],
+  ]) {
+    await nav(page, `#/lesen?w=${VEV}&u=art_1&ui=${ui}`);
+    await expect(tag).toHaveText(label);
+    await expect(note).toContainText(notice);
+    expect(await page.evaluate(layoutCheck)).toEqual([]);
+  }
+  expect(log.errors).toEqual([]);
+  expect(log.requests).toEqual([]);
+});
+
+test('Geltende Fassung ohne Wortlaut und ohne PDF: Der Hinweis führt zur Fassung auf Fedlex; ohne Lücke bleibt «in Kraft»', async ({ page }) => {
+  await page.clock.setFixedTime('2027-01-20T12:00:00Z');
+  await open(page, `#/lesen?w=${VEV}&u=art_1`, appWithGap('sr-navigator-luecke-ohne-pdf.html', [{ ...GAP[0], pdf: { de: null, fr: null, it: null } }]));
+  await expect(page.locator('.unit-notes .notice-warning a')).toHaveAttribute('href', 'https://www.fedlex.admin.ch/eli/cc/2018/493/20270115/de');
+  await expect(page.locator('.unit-notes .notice-warning a')).toContainText('Fassung vom 15. Januar 2027 auf Fedlex');
+  await page.goto('about:blank');
+  await open(page, `#/lesen?w=${VEV}&u=art_1`, appWithGap('sr-navigator-ohne-luecke.html', []));
+  await expect(page.locator('.unit-meta .stag')).toHaveText('in Kraft');
+  await expect(page.locator('#read-stage option:checked')).toHaveText('● 1. Oktober 2026, in Kraft');
+  await expect(page.locator('.sbar-item.is-today:not(.lg-box)')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Heute in Kraft' })).toBeDisabled();
+  await expect(page.locator('.unit-notes .notice')).toHaveCount(0);
+});
+
+test('Erlass nicht mehr in Kraft: Die letzte Fassung heisst ab dem Tag nach ihrem Ende nirgends «in Kraft»', async ({ page }) => {
+  const app = appWithGap('sr-navigator-ausser-kraft.html', [], '2026-12-31');
+  const tag = page.locator('.unit-meta .stag'), note = page.locator('.unit-notes .notice');
+  // Letzter Tag: noch in Kraft
+  await page.clock.setFixedTime('2026-12-31T12:00:00Z');
+  await open(page, `#/lesen?w=${VEV}&u=art_1`, app);
+  await expect(tag).toHaveText('in Kraft');
+  await expect(note).toHaveCount(0);
+  await page.goto('about:blank');
+  await page.clock.setFixedTime('2027-01-01T12:00:00Z');
+  const log = await open(page, `#/lesen?w=${VEV}&u=art_1`, app);
+  await expect(tag).toHaveText('nicht mehr in Kraft seit 1. Januar 2027');
+  await expect(note).toHaveText(/Dieser Erlass gilt nicht mehr\..*Die letzte galt bis 31\. Dezember 2026\./);
+  await expect(page.locator('#read-stage option:checked')).toHaveText('● 1. Oktober 2026, nicht mehr in Kraft seit 1. Januar 2027');
+  await expect(page.locator('.sbar-item.is-today')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Letzte Fassung' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Heute in Kraft' })).toHaveCount(0);
+  // Sicht «In Kraft am …»: vor und nach dem Ende
+  await nav(page, `#/lesen?w=${VEV}&u=art_1&m=datum&d=2026-12-31`);
+  await expect(note).toContainText('In Kraft am 31. Dezember 2026.');
+  await nav(page, `#/lesen?w=${VEV}&u=art_1&m=datum&d=2027-01-01`);
+  await expect(note).toContainText('Am 1. Januar 2027 nicht in Kraft.');
+  await expect(note).toHaveCount(1);
+  await nav(page, `#/uebersicht?w=${VEV}`);
+  await expect(page.locator('.vt-table .stag-current')).toHaveCount(0);
+  await expect(page.locator('.mx-h').last()).toHaveAttribute('title', /nicht mehr in Kraft seit 1\. Januar 2027/);
+  await expect(page.locator('#rs-sec .sec-note').first()).toContainText('nicht mehr in Kraft seit 1. Januar 2027');
+  for (const [ui, label, notice] of [
+    ['fr', 'n’est plus en vigueur depuis le 1er janvier 2027', 'La dernière était en vigueur jusqu’au 31 décembre 2026.'],
+    ['it', 'non più in vigore dal 1° gennaio 2027', 'L’ultima era in vigore fino al 31 dicembre 2026.'],
+  ]) {
+    await nav(page, `#/lesen?w=${VEV}&u=art_1&ui=${ui}`);
+    await expect(tag).toHaveText(label);
+    await expect(note).toContainText(notice);
+    expect(await page.evaluate(layoutCheck)).toEqual([]);
+  }
+  expect(log.errors).toEqual([]);
+});
+
+test('Link mit unbekannter Fassung oder Einheit: eine zutreffende Meldung, keine beim normalen Wechsel', async ({ page }) => {
+  await page.clock.setFixedTime('2026-12-31T12:00:00Z');
+  const app = appWithGap('sr-navigator-links.html', GAP);
+  const log = await open(page, `#/lesen?w=${VEV}&u=art_1&s=20270115`, app);
+  const warn = page.locator('.toast-warning');
+  await expect(warn).toHaveText('Von der Fassung vom 15. Januar 2027 (VEV) enthält der Navigator keinen Wortlaut. Angezeigt: Fassung vom 1. Oktober 2026.');
+  await expect(page).not.toHaveURL(/s=/);
+  await expect(page.locator('.unit-meta .stag')).toHaveText('in Kraft');
+  await warn.getByRole('button').click();
+  await nav(page, `#/lesen?w=${VEV}&u=art_1&s=19990101`);
+  await expect(warn).toHaveText('VEV: Eine Fassung vom 1. Januar 1999 ist nicht bekannt. Angezeigt: Fassung vom 1. Oktober 2026.');
+  await warn.getByRole('button').click();
+  await nav(page, `#/lesen?w=${VEV}&u=art_999&k=p1`);
+  await expect(warn).toHaveText('VEV: Die Einheit «art_999» ist nicht bekannt. Angezeigt: Art. 1.');
+  await expect(page.locator('aside.panel')).toHaveCount(0);
+  await warn.getByRole('button').click();
+  // Weiter in derselben Ansicht: keine Wiederholung
+  await page.getByLabel('Leiste der Fassungen').uncheck();
+  await page.getByLabel('Änderungen gegenüber Vorfassung').check();
+  await expect(page.locator('.legal-read ins').first()).toBeVisible();
+  await expect(warn).toHaveCount(0);
+  await nav(page, `#/chronik?w=${VEV}&u=art_998&ui=fr`);
+  await expect(warn).toHaveText('OEV: l’unité «art_998» est inconnue. Affichage: art. 1.');
+  await page.goto('about:blank');
+  // Bekannte Angaben: aufgehobene Einheit, frühere Fassung, Wechsel des Erlasses
+  await open(page, `#/lesen?w=${VEV}&u=art_2&s=20261001`, app);
+  await expect(page.locator('.empty')).toContainText('Aufgehoben');
+  await nav(page, `#/lesen?w=${VEV}&u=art_2&s=20250101`);
+  await expect(page.locator('.unit-meta .stag')).toHaveText('frühere Fassung');
+  await page.click('#btn-work');
+  await page.locator('.wp-item').first().click();
+  await expect(page.locator('.unit-meta')).toContainText('AIG');
+  await expect(warn).toHaveCount(0);
+  expect(log.errors).toEqual([]);
 });
 
 test('Chronologie breit und Ereignisliste vor der XML-Zeit', async ({ page }) => {
