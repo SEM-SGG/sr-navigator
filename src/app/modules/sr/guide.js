@@ -65,7 +65,7 @@ function sampleBlocks(data, lang) {
 function Legend({ data, lang }) {
   const pick = sampleBlocks(data, lang);
   const blocks = ['base', 'amended', 'future'].map((k) => (pick[k] ? { ...pick[k], kind: k } : null)).filter(Boolean);
-  const cur = data.current.id;
+  const cur = data.current.id, curKind = data.stageStatus(cur).kind;
   const fut = data.stages.find((s) => data.isFuture(s.id));
   const past = data.prevStage(cur);
   return html`<div class="g-legend">
@@ -82,7 +82,8 @@ function Legend({ data, lang }) {
 
     <h3>${t('guide.legend.status')}</h3>
     <dl class="g-defs">
-      <dt><${StageStatusTag} data=${data} stageId=${cur} /></dt><dd>${t('guide.legend.statusText.current')}</dd>
+      <dt><span class="tag stag stag-current">${t('status.current')}</span></dt><dd>${t('guide.legend.statusText.current')}</dd>
+      ${['superseded', 'ended'].includes(curKind) ? html`<dt><${StageStatusTag} data=${data} stageId=${cur} /></dt><dd>${rich(t('guide.legend.statusText.' + curKind))}</dd>` : null}
       ${past ? html`<dt><${StageStatusTag} data=${data} stageId=${past.id} /></dt><dd>${t('guide.legend.statusText.past')}</dd>` : null}
       ${fut ? html`<dt><${StageStatusTag} data=${data} stageId=${fut.id} /></dt><dd>${t('guide.legend.statusText.future')}</dd>` : html`<dt><span class="tag stag stag-future">${t('status.future')}</span></dt><dd>${t('guide.legend.statusText.future')}</dd>`}
     </dl>
