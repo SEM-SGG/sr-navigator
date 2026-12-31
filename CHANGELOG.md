@@ -6,6 +6,12 @@
 - Sammelkorb: Die Tabulatortaste bleibt im geöffneten Sammelkorb, und Esc schliesst ihn immer.
 - «Zum Inhalt» am Anfang der Seite führt jetzt auch in der Ansicht «Übersicht» zum Inhalt.
 
+## 1.6.5 (31. Dezember 2026)
+
+- Hinzufügen und Aktualisieren: Liefert Fedlex eine unvollständige oder falsche Datei, zeigt der Navigator eine Meldung und übernimmt nichts. Bisher konnte unter einer neuen Fassung der alte Wortlaut stehen.
+- Aktualisieren: Eine leere oder lückenhafte Antwort von Fedlex gilt nicht mehr als «Keine neue Fassung», sondern als Fehler.
+- Erlasse, deren Gliederung bei Fedlex fehlerhaft auf sich selbst verweist, lassen sich hinzufügen. Bisher reagierte der Navigator dabei nicht mehr.
+
 ## 1.6.4 (31. Dezember 2026)
 
 - Sicherheit: Eine manipulierte Projektdatei kann im Navigator keinen fremden Code mehr ausführen. Der Navigator bereinigt Texte aus Projektdateien strenger, und der Browser lässt nur noch das Skript des Navigators selbst zu.

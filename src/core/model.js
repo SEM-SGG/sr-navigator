@@ -17,7 +17,7 @@
 //   actsMeta: { 'oc/2018/509': { title{}, as{}, dateDocument, dateEntryInForce } }
 
 import { normText } from './text.js';
-import { parseFedlex, plain } from './parser.js';
+import { checkFedlexXml, parseFedlex, plain } from './parser.js';
 
 export const SCHEMA = 2;
 export const MODEL_VERSION = 1;
@@ -314,14 +314,19 @@ export async function buildBundle(input, opts = {}) {
     const parsed = {};
     for (const l of have) {
       onProgress({ done, total, label: `${id}_${l}` });
-      try { parsed[l] = parseFedlex(texts.get(`${id}_${l}`), { DOMParser }); }
-      catch (e) { log.push({ code: 'parse-error', stage: id, lang: l, text: String(e && e.message || e) }); }
-      for (const n of (parsed[l] ? parsed[l].notes : [])) log.push({ ...n, stage: id, lang: l, src: 'parser' });
+      // Eine defekte Datei bricht ab: Ohne sie stünde der Wortlaut der Vorfassung unter diesem Stand.
+      try {
+        checkFedlexXml(texts.get(`${id}_${l}`), { lang: l, date: v.date });
+        parsed[l] = parseFedlex(texts.get(`${id}_${l}`), { DOMParser });
+      } catch (e) {
+        const error = String((e && e.message) || e);
+        throw Object.assign(new Error(`Datei ${id}_${l} nicht lesbar: ${error}`), { code: 'bad-file', errors: [{ key: `${id}_${l}`, error }] });
+      }
+      for (const n of parsed[l].notes) log.push({ ...n, stage: id, lang: l, src: 'parser' });
       done++;
       if (opts.yield !== false) await yieldNow();
     }
-    const pl = langs.filter((l) => parsed[l]);
-    if (!pl.length) continue;
+    const pl = have;
     if (si === 0) Object.assign(parsedFirst, parsed);
     const stage = {
       id, date: v.date, end: v.end || null, order: ds.stages.length, acts: [], gap: 0,
@@ -425,6 +430,8 @@ export async function buildBundle(input, opts = {}) {
   ds.toc = tocOrder.map((tid) => tocMap.get(tid));
   for (const e of ds.toc) { delete e._stages; delete e._units; delete e._seen; }
 
+  breakCycles(ds.toc, log);
+
   annotate(ds, impacts, log);
   buildActs(ds, impacts, actsMeta, parsedFirst, log);
   buildTimeline(ds, vs, impacts);
@@ -526,7 +533,8 @@ function mergeToc(ds, tocMap, tocOrder, parsed, pl, unitsBy, stage, log, finalRe
   const parentOf = new Map(refToc.filter((n) => !n.unit).map((n) => [idOf(n), n.parent]));
   for (const n of refToc) if (n.unit) {
     let p = n.parent;
-    while (p) { if (!desc.has(p)) desc.set(p, new Set()); desc.get(p).add(unitId(n.id)); p = parentOf.get(p); }
+    const seen = new Set(); // Die Gliederung der Quelle kann im Kreis verweisen (AsylG IT vom 1. Januar 2021)
+    while (p && !seen.has(p)) { seen.add(p); if (!desc.has(p)) desc.set(p, new Set()); desc.get(p).add(unitId(n.id)); p = parentOf.get(p); }
   }
   const lastHead = (e, l) => { const arr = e.heading && e.heading[l]; if (!arr) return null; for (let i = arr.length - 1; i >= 0; i--) if (!arr[i].gone) return arr[i].text; return null; };
   const overlap = (a, b) => { if (!a || !b || !a.size || !b.size) return 0; let n = 0; for (const x of a) if (b.has(x)) n++; return n / Math.min(a.size, b.size); };
@@ -635,6 +643,17 @@ function mergeToc(ds, tocMap, tocOrder, parsed, pl, unitsBy, stage, log, finalRe
   }
   tocOrder.length = 0;
   tocOrder.push(...res);
+}
+
+// Kreise in der Gliederung lösen: Der erste Knoten im Kreis kommt auf die oberste Ebene. Sonst liefe jede Suche nach oben endlos.
+function breakCycles(toc, log) {
+  const byId = new Map(toc.map((e) => [e.id, e]));
+  for (const e of toc) {
+    const seen = new Set();
+    let p = e.parent;
+    while (p && p !== e.id && !seen.has(p)) { seen.add(p); p = byId.has(p) ? byId.get(p).parent : null; }
+    if (p === e.id) { e.parent = null; log.push({ code: 'toc-cycle', id: e.id }); }
+  }
 }
 
 // ------------------------------------------------------------------ Herkunft prüfen, Erlasse je Stand, redaktionelle Abweichungen
@@ -910,7 +929,7 @@ function buildNotes(ds, log) {
   // Auffälligkeiten der Quelle (zusammengefasst je Code, Stand, Sprache)
   const agg = new Map();
   for (const e of log) {
-    if (!['pseudo-annex', 'dup-key', 'dup-unit', 'orphan-text', 'unknown-element', 'lang-mismatch', 'lang-unit', 'unit-missing', 'parse-error', 'rekey-ambiguous', 'toc-unmatched', 'key-from-text', 'article-head-in-text'].includes(e.code)) continue;
+    if (!['pseudo-annex', 'dup-key', 'dup-unit', 'orphan-text', 'unknown-element', 'lang-mismatch', 'lang-unit', 'unit-missing', 'toc-cycle', 'rekey-ambiguous', 'toc-unmatched', 'key-from-text', 'article-head-in-text'].includes(e.code)) continue;
     const k = `${e.code}|${e.stage || ''}|${e.lang || ''}`;
     if (!agg.has(k)) agg.set(k, { code: e.code, stage: e.stage || null, lang: e.lang || null, count: 0, examples: [] });
     const a = agg.get(k);
@@ -926,7 +945,7 @@ function buildNotes(ds, log) {
     'lang-mismatch': 'Gliederung der Bestimmung weicht zwischen den Sprachen ab',
     'lang-unit': 'Einheit fehlt in einer Sprachfassung dieses Stands',
     'unit-missing': 'Einheit fehlt in der Quelle dieses Stands',
-    'parse-error': 'Datei nicht lesbar',
+    'toc-cycle': 'Gliederung der Quelle verweist im Kreis; Gliederungstitel auf die oberste Ebene gesetzt',
     'rekey-ambiguous': 'Zuordnung zur Vorfassung mehrdeutig; nicht übernommen',
     'toc-unmatched': 'Gliederungstitel ohne Gegenstück in der Bezugssprache',
     'key-from-text': 'Gliederungszeichen steht in der Quelle im Text; Schlüssel daraus abgeleitet',
