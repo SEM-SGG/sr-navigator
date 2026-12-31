@@ -446,7 +446,7 @@ test('Deep Link mit Erlass im Hash öffnet dieselbe Stelle, auch nach dem Neulad
 
 test('Tastatur: Bestimmung mit Enter öffnen, Esc schliesst, Fokus sichtbar', async ({ page }) => {
   await open(page, `#/lesen?w=${AIG}&u=art_5`);
-  const blk = page.locator('.blk[role="button"]').first();
+  const blk = page.locator('.blk .blk-go').first(); // Schaltfläche neben dem Text; der Block selbst ist kein Bedienelement
   await blk.focus();
   const outline = await blk.evaluate((e) => getComputedStyle(e).outlineStyle + ' ' + getComputedStyle(e).outlineWidth);
   expect(outline).toMatch(/solid 2px/);

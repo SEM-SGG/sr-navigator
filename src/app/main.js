@@ -9,6 +9,7 @@ import { toastStore, basketStore, panelStore, libraryStore, initLibrary, loadPer
 import { Icon, Seg } from './ui/common.js';
 import { cardTitle, cardSubtitle, formatLabel } from './ui/card.js';
 import { srModule } from './modules/sr/index.js';
+import { Dialog, Portal } from './ui/refs-ui.js';
 import { UpdateHint, HeadFeedback } from './ui/updatehint.js';
 import { autoCheck } from './update.js';
 import { registerStrings, setUiLang, initialUiLang, useUiLang, t, withUiLang, uiLang, keysOf, UI_LANGS, HTML_LANG } from './lib/i18n.js';
@@ -31,12 +32,12 @@ function Basket() {
   const [, setTick] = useState(0);
   useEffect(() => {
     if (!open) return;
-    const b = document.querySelector('.drawer .btn-icon'); if (b) b.focus();
+    const b = document.querySelector('.drawer .rd-close'); if (b) b.focus();
     // Erlasse der Karten laden (für Titel und Export)
     Promise.all([...new Set(items.map((it) => it.w))].filter(hasWork).map(openWork)).then(() => setTick((x) => x + 1));
   }, [open, items.length]);
   if (!open) return null;
-  const close = () => { panelStore.set({ basket: false }); const b = document.getElementById('btn-basket'); if (b) b.focus(); };
+  const close = () => panelStore.set({ basket: false }); // Fokusfalle, Esc und Fokus zurück: Dialog
   const move = (i, d) => { const l = [...items]; const [x] = l.splice(i, 1); l.splice(i + d, 0, x); basketStore.set(l); persistBasket(); };
   const remove = (i) => { basketStore.set(items.filter((_, j) => j !== i)); persistBasket(); };
   const pairs = async () => {
@@ -51,9 +52,7 @@ function Basket() {
     finally { setBusy(false); }
   };
   const print = async () => { const ex = await import('./export.js'); await ex.printCards(await pairs()); };
-  return html`<div class="drawer-scrim" onClick=${close}></div>
-  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="bk-h" onKeyDown=${(e) => e.key === 'Escape' && close()}>
-    <div class="panel-head"><h2 id="bk-h" class="panel-title">${t('basket.title')}</h2><button type="button" class="btn-icon is-bare" aria-label=${t('basket.close')} title=${t('basket.close')} onClick=${close}><${Icon} name="close" /></button></div>
+  return html`<${Dialog} className="drawer" labelId="bk-h" title=${t('basket.title')} closeLabel=${t('basket.close')} onClose=${close}>
     <div class="panel-body">
       ${items.length === 0 ? html`<p class="muted">${t('basket.empty', { menu: t('export.label'), item: t('export.basketA4') })}</p>` : html`<ol class="bk-list">
         ${items.map((it, i) => {
@@ -74,9 +73,10 @@ function Basket() {
       <button type="button" class="btn btn-tertiary" disabled=${!items.length} onClick=${print}><${Icon} name="print" />${t('basket.print')}</button>
       <button type="button" class="btn btn-tertiary" disabled=${!items.length} onClick=${() => { basketStore.set([]); persistBasket(); }}><${Icon} name="trash" />${t('basket.clear')}</button>
     </div>
-  </aside>`;
+  </${Dialog}>`;
 }
 
+/** Meldungen, ausserhalb von #app: Ein offener Dialog sperrt #app, die Meldung (z. B. PDF erstellt) bleibt lesbar und schliessbar. */
 function Toasts() {
   const list = toastStore.use();
   return html`<div class="toasts" aria-live="polite" role="status">${list.map((x) => html`<div class=${'toast toast-' + x.kind}><${Icon} name=${x.kind === 'error' || x.kind === 'warning' ? 'warning' : x.kind === 'success' ? 'check-circle' : 'info'} /><span>${x.text}</span>
@@ -194,7 +194,7 @@ function App() {
     <${UpdateHint} />
     ${ready ? html`<${V} data=${view.sample ? data : workData} route=${route} key=${view.id + (route.w || '')} />` : html`<p class="loading" role="status">${loading ? t('common.loading') : ''}</p>`}
     <${Basket} />
-    <${Toasts} />
+    <${Portal}><${Toasts} /></${Portal}>
   </div>`;
 }
 

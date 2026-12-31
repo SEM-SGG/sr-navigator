@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.6.8 (31. Dezember 2026)
+
+- Vorleseprogramme (Screenreader) erhalten in der Ansicht «Lesen» den Wortlaut als gewöhnlichen Text. Neben jeder Bestimmung steht eine eigene Schaltfläche mit einer Uhr, die ihre Chronologie öffnet. Sie erscheint beim Überfahren mit der Maus und beim Ansteuern mit der Tabulatortaste. Ein Klick auf den Text öffnet die Chronologie wie bisher.
+- Sammelkorb: Die Tabulatortaste bleibt im geöffneten Sammelkorb, und Esc schliesst ihn immer.
+- «Zum Inhalt» am Anfang der Seite führt jetzt auch in der Ansicht «Übersicht» zum Inhalt.
+
 ## 1.6.0 (28. Dezember 2026)
 
 - Kopieren: Das neue Menü «Kopieren» in der Ansicht «Lesen» legt das Zitat, den Wortlaut mit Quelle oder einen Link zur Stelle in die Zwischenablage, für eine Bestimmung oder den ganzen Artikel.
