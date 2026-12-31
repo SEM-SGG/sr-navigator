@@ -13,6 +13,8 @@ import { fetchedLater } from '../../src/app/data.js';
 import { safeInline, safeNote, titleInline } from '../../src/app/lib/sanitize.js';
 import { stageAt, getVersion, blockHistory } from '../../src/core/model.js';
 import { sparqlString } from '../../src/core/fedlex.js';
+import { Data } from '../../src/app/data.js';
+import { registerStrings } from '../../src/app/lib/i18n.js';
 import de from '../../src/app/i18n/de.js';
 import fr from '../../src/app/i18n/fr.js';
 import it from '../../src/app/i18n/it.js';
@@ -166,6 +168,34 @@ test('Datenmodell: stageAt exakt, Versionen und Chronologie (data/library.json)'
 
 const TAG = /<\/?([a-z0-9]+)\b[^>]*>/gi;
 const OK_T = new Set(['i', 'b', 'sup', 'sub', 'br', 'em', 'strong']);
+test('Status der Fassungen: geltende Fassung ohne Wortlaut, Lücken in Vergangenheit und Zukunft', () => {
+  registerStrings('de', de);
+  const xml = (date) => ({ date, stage: date.replace(/-/g, '') });
+  const pdf = (date) => ({ date, stage: null });
+  const make = (timeline, today) => new Data({ work: { id: 'x' }, timeline, stages: timeline.filter((x) => x.stage).map((x) => ({ id: x.stage, date: x.date })) }, { today });
+  const TL = [xml('2025-01-01'), pdf('2025-06-01'), xml('2026-10-01'), pdf('2027-01-15'), pdf('2027-02-01'), xml('2027-03-01')];
+  const at = (today) => { const d = make(TL, today); return [d.stages.map((s) => d.stageStatus(s.id).kind).join(' '), d.noTextNow && d.noTextNow.date]; };
+  assert.deepEqual(at('2025-07-01'), ['superseded future future', '2025-06-01']);
+  assert.deepEqual(at('2027-01-14'), ['past current future', null]);
+  assert.deepEqual(at('2027-01-15'), ['past superseded future', '2027-01-15']);
+  assert.deepEqual(at('2027-02-10'), ['past superseded future', '2027-02-01']);
+  assert.deepEqual(at('2027-03-01'), ['past past current', null]);
+  // Abgelöst hat die erste Fassung nach dem Stand, auch wenn inzwischen eine weitere gilt
+  assert.equal(make(TL, '2027-02-10').stageStatus('20261001').label, 'letzte Fassung mit Wortlaut, abgelöst am 15. Januar 2027');
+  // Endet die letzte Fassung, gilt der Erlass ab dem Tag danach nicht mehr; eine Fassung ohne Wortlaut am Ende bleibt «abgelöst»
+  const end = (x, e) => ({ ...x, end: e });
+  const last = [end(xml('2025-01-01'), '2025-12-31'), end(xml('2026-01-01'), '2026-12-31')];
+  assert.equal(make(last, '2026-12-31').stageStatus('20260101').kind, 'current');
+  assert.equal(make(last, '2027-01-01').stageStatus('20260101').label, 'nicht mehr in Kraft seit 1. Januar 2027');
+  assert.equal(make(last, '2027-01-01').stageStatus('20250101').kind, 'past');
+  assert.equal(make(last, '2027-01-01').endedAt('2025-06-01'), null);
+  const pdfEnd = make([end(xml('2025-01-01'), '2025-12-31'), end(pdf('2026-01-01'), '2026-12-31')], '2027-05-01');
+  assert.deepEqual([pdfEnd.stageStatus('20250101').kind, pdfEnd.endedAt('2027-05-01')], ['superseded', '2027-01-01']);
+  // Ohne Zeitachse und vor der ersten Fassung wie bisher
+  assert.equal(new Data({ work: { id: 'x' }, stages: [{ id: '1', date: '2025-01-01' }] }, { today: '2026-01-01' }).stageStatus('1').kind, 'current');
+  assert.equal(make([pdf('2020-01-01'), xml('2025-01-01')], '2024-01-01').stageStatus('20250101').kind, 'future');
+});
+
 test('Kein rohes Markup: Texte aller Einheiten aller Erlasse nach Bereinigung nur mit erlaubten Tags', () => {
   let n = 0;
   const bad = [];
