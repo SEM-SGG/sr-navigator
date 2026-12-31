@@ -6,7 +6,7 @@ import { fmtDate, LANG_CODES } from '../lib/format.js';
 import { t, uiLang } from '../lib/i18n.js';
 import { egoGraph } from './refsgraph-model.js';
 import { EgoNet, centerCite } from './refsnet.js';
-import { StructChart, chartLayout, RowLabels, StructLegend, ST } from '../modules/sr/refstructure.js';
+import { StructChart, chartLayout, RowLabels, StructLegend, structNote, ST } from '../modules/sr/refstructure.js';
 import { RefsLegend } from './refs-ui.js';
 import { sourceLine } from './card.js';
 import { groupName } from './refsnet.js';
@@ -51,7 +51,7 @@ export function RefsCard({ data, spec, fs = 16, width }) {
       <div class="card-brand"><span><b>SR</b> Navigator</span><span>${data.srLabel(ui)} | ${data.abbr(ui)}</span></div>
       <h1 class="card-title">${refsCardTitle(data, spec)}</h1>
       <p class="card-sub">${refsCardSubtitle(data, spec)}</p>
-      <p class="card-unit">${spec.kind === 'refstruct' ? t('refs.st.note', { date: fmtDate(data.stageDate(spec.stage)) }) : t('refs.stageNote', { date: fmtDate(data.stageDate(spec.stage)) })}</p>
+      <p class="card-unit">${spec.kind === 'refstruct' ? structNote(data, spec.stage) : t('refs.stageNote', { date: fmtDate(data.stageDate(spec.stage)) })}</p>
     </header>
     <div class="card-body">${body}</div>
     <footer class="card-foot cbrk">
