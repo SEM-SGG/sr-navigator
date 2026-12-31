@@ -892,6 +892,7 @@ test('Eine Karte, die sich nicht speichern liess, wird mit der nächsten nachgeh
   await addCard(page, 'art_5');
   await expect(page.locator('.toast-error')).toContainText('Sammelkorb liess sich nicht speichern.');
   await addCard(page, 'art_3');
+  await expect(badge(page)).toHaveText('2'); // der Zähler steigt erst, wenn gespeichert ist
   await reopen(page);
   await page.click('#btn-basket');
   await expect(cardNames(page)).toHaveText(['Art. 5 AIG', 'Art. 3 AIG']);
