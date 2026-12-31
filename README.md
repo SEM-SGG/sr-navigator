@@ -47,6 +47,8 @@ Bei der heruntergeladenen Datei führt der Hinweis zum Download:
 3. Ersetze die alte Datei durch die neue.
 4. Öffne die neue Datei und lade in der Ansicht **Bibliothek** die Projektdatei.
 
+Enthält die neue Version einen Erlass in gleich aktuellem oder neuerem Stand als dein Browser oder deine Projektdatei, gilt der Stand der neuen Version. Der Navigator meldet das.
+
 Alle Versionen mit ihren Änderungen stehen in den [Releases](https://github.com/SEM-SGG/sr-navigator/releases).
 
 ## Netzzugriff

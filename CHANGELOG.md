@@ -6,6 +6,12 @@
 - Lesen: Gilt ein hinzugefügter Erlass nicht mehr, heisst seine letzte Fassung nicht mehr «in Kraft», sondern «nicht mehr in Kraft seit …». Ein Hinweis nennt den letzten Tag. Die Sicht «In Kraft am …» sagt es auch für das gewählte Datum.
 - Links: Nennt ein Link eine Fassung oder Einheit, die der Navigator nicht enthält, erscheint eine Meldung. Bisher zeigte er ohne Hinweis eine andere Fassung oder Art. 1.
 
+## 1.6.2 (31. Dezember 2026)
+
+- Neue Version des Navigators: Ein früher über «Aktualisieren» geladener Erlass überdeckt den eingebetteten nicht mehr, wenn dieser gleich aktuell oder neuer ist. Der Navigator zeigt den eingebetteten Stand, entfernt den lokal gespeicherten und meldet das einmal. Ein lokal gespeicherter Stand mit jüngerem Abrufdatum gilt weiterhin.
+- Projektdatei laden: Erlasse, die der Navigator gleich aktuell oder neuer enthält, werden nicht übernommen. Eine Meldung nennt sie. Selbst hinzugefügte Erlasse, die nicht eingebettet sind, bleiben unverändert.
+- Aktualisieren: «Neu laden» setzt das Abrufdatum auch dann auf den Tag der Prüfung, wenn Fedlex keine neue Fassung führt.
+
 ## 1.6.0 (28. Dezember 2026)
 
 - Kopieren: Das neue Menü «Kopieren» in der Ansicht «Lesen» legt das Zitat, den Wortlaut mit Quelle oder einen Link zur Stelle in die Zwischenablage, für eine Bestimmung oder den ganzen Artikel.
