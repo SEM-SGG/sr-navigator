@@ -339,7 +339,7 @@ test('Künftige Fassung: «beschlossen, noch nicht in Kraft», schraffiert und b
 // Eigener kleiner Erlass an der Stelle der VEV, damit neue Fassungen auf Fedlex die Erwartungen nicht verändern.
 const VEV = 'cc-2018-493';
 const PDF_2027 = 'https://fedlex.data.admin.ch/filestore/beispiel-20270115.pdf';
-function appWithGap(name, timelineAfter) {
+function appWithGap(name, timelineAfter, lastEnd = timelineAfter.length ? '2027-01-14' : null) {
   const O = 'oc/2018/1', A = 'oc/2026/1';
   const L = (x) => ({ de: x, fr: x, it: x });
   const v = (stage, num, t, o = O) => ({ stage, label: `Art. ${num}`, title: 'Titel', blocks: [{ k: 'p1', d: 0, l: '1', t, o }] });
@@ -351,11 +351,11 @@ function appWithGap(name, timelineAfter) {
     acts: [{ id: A, kind: 'amendment', as: {}, title: {}, label: {}, inForce: ['2026-10-01'], changes: [] }],
     stages: [
       { id: '20250101', date: '2025-01-01', end: '2026-09-30', order: 0, acts: [], gap: 0, langs: ['de', 'fr', 'it'] },
-      { id: '20261001', date: '2026-10-01', end: timelineAfter.length ? '2027-01-14' : null, order: 1, acts: [A], gap: 0, langs: ['de', 'fr', 'it'] },
+      { id: '20261001', date: '2026-10-01', end: lastEnd, order: 1, acts: [A], gap: 0, langs: ['de', 'fr', 'it'] },
     ],
     timeline: [
       { date: '2025-01-01', end: '2026-09-30', stage: '20250101', pdf: L(null), acts: [] },
-      { date: '2026-10-01', end: timelineAfter.length ? '2027-01-14' : null, stage: '20261001', pdf: L(null), acts: [A] },
+      { date: '2026-10-01', end: lastEnd, stage: '20261001', pdf: L(null), acts: [A] },
       ...timelineAfter,
     ],
     units: {
@@ -433,6 +433,45 @@ test('Geltende Fassung ohne Wortlaut und ohne PDF: Der Hinweis führt zur Fassun
   await expect(page.locator('.sbar-item.is-today:not(.lg-box)')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Heute in Kraft' })).toBeDisabled();
   await expect(page.locator('.unit-notes .notice')).toHaveCount(0);
+});
+
+test('Erlass nicht mehr in Kraft: Die letzte Fassung heisst ab dem Tag nach ihrem Ende nirgends «in Kraft»', async ({ page }) => {
+  const app = appWithGap('sr-navigator-ausser-kraft.html', [], '2026-12-31');
+  const tag = page.locator('.unit-meta .stag'), note = page.locator('.unit-notes .notice');
+  // Letzter Tag: noch in Kraft
+  await page.clock.setFixedTime('2026-12-31T12:00:00Z');
+  await open(page, `#/lesen?w=${VEV}&u=art_1`, app);
+  await expect(tag).toHaveText('in Kraft');
+  await expect(note).toHaveCount(0);
+  await page.goto('about:blank');
+  await page.clock.setFixedTime('2027-01-01T12:00:00Z');
+  const log = await open(page, `#/lesen?w=${VEV}&u=art_1`, app);
+  await expect(tag).toHaveText('nicht mehr in Kraft seit 1. Januar 2027');
+  await expect(note).toHaveText(/Dieser Erlass gilt nicht mehr\..*Die letzte galt bis 31\. Dezember 2026\./);
+  await expect(page.locator('#read-stage option:checked')).toHaveText('● 1. Oktober 2026, nicht mehr in Kraft seit 1. Januar 2027');
+  await expect(page.locator('.sbar-item.is-today')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Letzte Fassung' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Heute in Kraft' })).toHaveCount(0);
+  // Sicht «In Kraft am …»: vor und nach dem Ende
+  await nav(page, `#/lesen?w=${VEV}&u=art_1&m=datum&d=2026-12-31`);
+  await expect(note).toContainText('In Kraft am 31. Dezember 2026.');
+  await nav(page, `#/lesen?w=${VEV}&u=art_1&m=datum&d=2027-01-01`);
+  await expect(note).toContainText('Am 1. Januar 2027 nicht in Kraft.');
+  await expect(note).toHaveCount(1);
+  await nav(page, `#/uebersicht?w=${VEV}`);
+  await expect(page.locator('.vt-table .stag-current')).toHaveCount(0);
+  await expect(page.locator('.mx-h').last()).toHaveAttribute('title', /nicht mehr in Kraft seit 1\. Januar 2027/);
+  await expect(page.locator('#rs-sec .sec-note').first()).toContainText('nicht mehr in Kraft seit 1. Januar 2027');
+  for (const [ui, label, notice] of [
+    ['fr', 'n’est plus en vigueur depuis le 1er janvier 2027', 'La dernière était en vigueur jusqu’au 31 décembre 2026.'],
+    ['it', 'non più in vigore dal 1° gennaio 2027', 'L’ultima era in vigore fino al 31 dicembre 2026.'],
+  ]) {
+    await nav(page, `#/lesen?w=${VEV}&u=art_1&ui=${ui}`);
+    await expect(tag).toHaveText(label);
+    await expect(note).toContainText(notice);
+    expect(await page.evaluate(layoutCheck)).toEqual([]);
+  }
+  expect(log.errors).toEqual([]);
 });
 
 test('Link mit unbekannter Fassung oder Einheit: eine zutreffende Meldung, keine beim normalen Wechsel', async ({ page }) => {

@@ -280,7 +280,7 @@ function StructTable({ data, ctx, model, lang, stageId }) {
 /** Welche Fassung die Verweisstruktur zeigt (Übersicht und Exportkarte) */
 export function structNote(data, stageId) {
   const st = data.stageStatus(stageId), date = fmtDate(data.stageDate(stageId));
-  return st.kind === 'superseded' ? t('refs.st.noteSuperseded', { date, status: st.short }) : t('refs.st.note', { date });
+  return st.short ? t('refs.st.noteSuperseded', { date, status: st.short }) : t('refs.st.note', { date });
 }
 
 export function StructLegend() {

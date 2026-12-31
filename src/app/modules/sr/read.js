@@ -267,7 +267,7 @@ export function StageBar({ data, unitId, lang, value, onPick }) {
     if (!years.length || years[years.length - 1].y !== y) years.push({ y, items: [] });
     years[years.length - 1].items.push(s);
   }
-  const cur = data.noTextNow ? null : data.current.id; // «heute in Kraft» nur, wenn die geltende Fassung Wortlaut hat
+  const cur = data.stageStatus(data.current.id).kind === 'current' ? data.current.id : null; // «heute in Kraft» nur, wenn die geltende Fassung Wortlaut hat
   return html`<div class="sbar-wrap">
     <div class="sbar" role="group" aria-label=${t('read.stagebar.label')}>
       ${years.map((g) => html`<div class="sbar-year"><span class="sbar-y" aria-hidden="true">${g.y}</span><div class="sbar-items">
@@ -298,7 +298,7 @@ function StagePicker({ data, unitId, lang, stageId, bar }) {
         <${StageSelect} id="read-stage" data=${data} value=${stageId} unitId=${unitId} lang=${lang} onChange=${pick} /></label>
       <button type="button" class="btn-icon" aria-label=${t('read.stagePrev')} title=${t('read.stagePrev')} disabled=${!prev} onClick=${() => prev && pick(prev.id)}><${Icon} name="chevron-left" /></button>
       <button type="button" class="btn-icon" aria-label=${t('read.stageNext')} title=${t('read.stageNext')} disabled=${!next} onClick=${() => next && pick(next.id)}><${Icon} name="chevron-right" /></button>
-      <button type="button" class="btn btn-quiet btn-sm" disabled=${stageId === data.current.id} onClick=${() => pick(data.current.id)}><${Icon} name="calendar" />${t(data.noTextNow ? 'read.stageLastText' : 'read.stageToday')}</button>
+      <button type="button" class="btn btn-quiet btn-sm" disabled=${stageId === data.current.id} onClick=${() => pick(data.current.id)}><${Icon} name="calendar" />${t(data.noTextNow ? 'read.stageLastText' : data.endedAt(data.today) ? 'read.stageLast' : 'read.stageToday')}</button>
     </div>
     ${bar ? html`<${StageBar} data=${data} unitId=${unitId} lang=${lang} value=${stageId} onPick=${pick} />` : null}
   </div>`;
@@ -431,6 +431,7 @@ export function Read({ data, route }) {
   const panelOpen = !!route.k;
   const st = stageId ? data.stage(stageId) : null;
   const status = data.stageStatus(stageId);
+  const endedNow = data.endedAt(data.today);
   const tlAt = mode === 'datum' ? data.versionAt(date) : null;
   const pdfAt = tlAt && tlAt.pdf ? tlAt.pdf[lang] || tlAt.pdf.de : null;
 
@@ -466,11 +467,12 @@ export function Read({ data, route }) {
       <article class="unit">
         <${UnitHeader} data=${data} unitId=${unitId} version=${version} lang=${lang} stageId=${stageId} />
         <div class="unit-notes">
-          ${mode === 'datum' ? html`<${Notice} kind="info" title=${t('read.notice.atTitle', { date: fmtDate(date) })}>
+          ${mode === 'datum' ? html`<${Notice} kind=${data.endedAt(date) ? 'warning' : 'info'} title=${t(data.endedAt(date) ? 'read.notice.atEndedTitle' : 'read.notice.atTitle', { date: fmtDate(date) })}>
               ${t('read.notice.atText', { stage: data.stageLabel(stageId), from: fmtDate(st.date) })}${st.end ? ' ' + t('read.notice.atUntil', { date: fmtDate(st.end) }) : ''}
               ${tlAt && tlAt.date !== st.date ? html` ${t('read.notice.atPdfOnly', { date: fmtDate(tlAt.date) })} <${NoTextLink} data=${data} version=${tlAt} lang=${lang} />` : null}
             </${Notice}>` : null}
-          ${mode === 'stand' && status.kind === 'superseded' ? html`<${Notice} kind="warning" title=${t('read.notice.supersededTitle')}>${t('read.notice.superseded', { date: fmtDate(data.noTextNow.date) })} <${NoTextLink} data=${data} version=${data.noTextNow} lang=${lang} /></${Notice}>` : null}
+          ${mode === 'stand' && endedNow && ['ended', 'superseded'].includes(status.kind) ? html`<${Notice} kind="warning" title=${t('read.notice.endedTitle')}>${t('read.notice.ended', { date: fmtDate(data.versionAt(data.today).end) })}${data.noTextNow ? html` <${NoTextLink} data=${data} version=${data.noTextNow} lang=${lang} />` : null}</${Notice}>` : null}
+          ${mode === 'stand' && !endedNow && status.kind === 'superseded' ? html`<${Notice} kind="warning" title=${t('read.notice.supersededTitle')}>${t('read.notice.superseded', { date: fmtDate(data.noTextNow.date) })} <${NoTextLink} data=${data} version=${data.noTextNow} lang=${lang} /></${Notice}>` : null}
           ${data.isFuture(stageId) ? html`<${Notice} kind="future" icon="calendar" title=${t('status.future')}>${t('read.notice.future', { date: fmtDate(st.date) })}</${Notice}>` : null}
           ${redline && st && st.gap > 0 ? html`<${Notice} kind="warning" title=${t('read.notice.gapTitle')}>${t('read.notice.gap', { n: st.gap })}</${Notice}>` : null}
           ${redline && !prevStage ? html`<${Notice} kind="info">${t('read.notice.firstStage')}</${Notice}>` : null}

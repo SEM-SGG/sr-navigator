@@ -181,6 +181,15 @@ test('Status der Fassungen: geltende Fassung ohne Wortlaut, Lücken in Vergangen
   assert.deepEqual(at('2027-03-01'), ['past past current', null]);
   // Abgelöst hat die erste Fassung nach dem Stand, auch wenn inzwischen eine weitere gilt
   assert.equal(make(TL, '2027-02-10').stageStatus('20261001').label, 'letzte Fassung mit Wortlaut, abgelöst am 15. Januar 2027');
+  // Endet die letzte Fassung, gilt der Erlass ab dem Tag danach nicht mehr; eine Fassung ohne Wortlaut am Ende bleibt «abgelöst»
+  const end = (x, e) => ({ ...x, end: e });
+  const last = [end(xml('2025-01-01'), '2025-12-31'), end(xml('2026-01-01'), '2026-12-31')];
+  assert.equal(make(last, '2026-12-31').stageStatus('20260101').kind, 'current');
+  assert.equal(make(last, '2027-01-01').stageStatus('20260101').label, 'nicht mehr in Kraft seit 1. Januar 2027');
+  assert.equal(make(last, '2027-01-01').stageStatus('20250101').kind, 'past');
+  assert.equal(make(last, '2027-01-01').endedAt('2025-06-01'), null);
+  const pdfEnd = make([end(xml('2025-01-01'), '2025-12-31'), end(pdf('2026-01-01'), '2026-12-31')], '2027-05-01');
+  assert.deepEqual([pdfEnd.stageStatus('20250101').kind, pdfEnd.endedAt('2027-05-01')], ['superseded', '2027-01-01']);
   // Ohne Zeitachse und vor der ersten Fassung wie bisher
   assert.equal(new Data({ work: { id: 'x' }, stages: [{ id: '1', date: '2025-01-01' }] }, { today: '2026-01-01' }).stageStatus('1').kind, 'current');
   assert.equal(make([pdf('2020-01-01'), xml('2025-01-01')], '2024-01-01').stageStatus('20250101').kind, 'future');
