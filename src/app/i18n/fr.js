@@ -459,7 +459,7 @@ export default {
     },
     keys: [
       ['Tab', 'Élément suivant'], ['Maj+Tab', 'Élément précédent'],
-      ['Entrée', 'Disposition dans le texte: ouvrir la chronologie'], ['Échap', 'Fermer la chronologie, le menu ou le panier'],
+      ['Entrée', 'Bouton avec l’horloge à côté de la disposition: ouvrir ou fermer la chronologie'], ['Échap', 'Fermer la chronologie, le menu ou le panier'],
       ['Flèche haut+Flèche bas', 'Dans le menu: entrée suivante'],
       ['Flèche gauche+Flèche droite', 'Structure des renvois: aller à l’unité voisine; Début et Fin: première et dernière; Entrée ou Espace la choisit'],
     ],

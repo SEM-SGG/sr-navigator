@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.6.8 (31. Dezember 2026)
+
+- Vorleseprogramme (Screenreader) erhalten in der Ansicht «Lesen» den Wortlaut als gewöhnlichen Text. Neben jeder Bestimmung steht eine eigene Schaltfläche mit einer Uhr, die ihre Chronologie öffnet. Sie erscheint beim Überfahren mit der Maus und beim Ansteuern mit der Tabulatortaste. Ein Klick auf den Text öffnet die Chronologie wie bisher.
+- Sammelkorb: Die Tabulatortaste bleibt im geöffneten Sammelkorb, und Esc schliesst ihn immer.
+- «Zum Inhalt» am Anfang der Seite führt jetzt auch in der Ansicht «Übersicht» zum Inhalt.
+
 ## 1.6.7 (31. Dezember 2026)
 
 - Ansicht «Lesen» bei starkem Zoom und auf dem Telefon: Der Rechtstext ist jetzt lesbar. Bisher verdeckte die Leiste mit Fassung und Anzeige den ganzen Text. In kleinen Fenstern rollt sie nun mit dem Text mit.

@@ -252,7 +252,7 @@ export function Overview({ data, route }) {
   const l = uiLang();
   const lang = legalLang(data, route);
   return html`<div class="view view-overview">
-    <div class="ov-inner">
+    <main class="ov-inner" id="main" tabindex="-1">
       <div class="ov-head">
         <h1>${data.abbr(l)} <span class="ov-abbr">${data.srLabel(l)}</span></h1>
         <p class="ov-lead" lang=${data.titleLang(l)}>${data.title(l)}</p>
@@ -264,6 +264,6 @@ export function Overview({ data, route }) {
       <${ActsList} data=${data} />
       <${Matrix} data=${data} lang=${lang} route=${route} />
       <${Pending} data=${data} />
-    </div>
+    </main>
   </div>`;
 }
