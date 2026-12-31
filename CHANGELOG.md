@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.6.4 (31. Dezember 2026)
+
+- Sicherheit: Eine manipulierte Projektdatei kann im Navigator keinen fremden Code mehr ausführen. Der Navigator bereinigt Texte aus Projektdateien strenger, und der Browser lässt nur noch das Skript des Navigators selbst zu.
+- Die eingebetteten Erlasse, ihre Anzeige und die Bedienung sind unverändert. Bestehende Projektdateien laden wie bisher.
+
 ## 1.6.0 (28. Dezember 2026)
 
 - Kopieren: Das neue Menü «Kopieren» in der Ansicht «Lesen» legt das Zitat, den Wortlaut mit Quelle oder einen Link zur Stelle in die Zwischenablage, für eine Bestimmung oder den ganzen Artikel.

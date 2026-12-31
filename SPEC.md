@@ -282,7 +282,8 @@ Kopfzeile ohne Bundeslogo und Amtsname, Verbindlichkeitshinweis).
 
 Daten in der Oberfläche: Zugriff nur über eine Adapter-Schicht (`src/app/data.js`), die `src/core` direkt einbindet.
 Fehlt `data/library.json` oder eine Funktion aus §6, bricht `build.mjs` ab (§19).
-CSP im Build: `connect-src https://fedlex.data.admin.ch`.
+CSP im Build: `connect-src https://fedlex.data.admin.ch`; `script-src` nennt nur den Hash des eigenen Skripts, den `build.mjs`
+berechnet. Anderen Code, etwa in Attributen, führt der Browser nicht aus.
 
 ## 8 Prüfungen (Pflicht, mit Zahlen)
 

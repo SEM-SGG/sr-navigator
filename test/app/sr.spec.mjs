@@ -430,6 +430,48 @@ test('Projektdatei sichern und in leerem Browser laden', async ({ page, browser 
   await ctx.close();
 });
 
+test('Projektdatei mit eingeschleustem Markup: kein fremdes Element, kein fremder Code, auch nach dem Neuladen', async ({ page }) => {
+  const work = structuredClone(JSON.parse(readFileSync(join(ROOT, 'data/library.json'), 'utf8')).works['cc-2021-734']);
+  const uid = Object.keys(work.units).find((u) => (work.units[u].versions.de || []).some((v) => (v.blocks || []).some((b) => b.t && !b.ty)));
+  const bad = '<<x>img src="x" onerror="window.__fremd=1">';
+  for (const vs of Object.values(work.units[uid].versions)) for (const v of vs) {
+    v.title = bad + (v.title || ''); v.label = bad + (v.label || '');
+    for (const b of v.blocks || []) { b.t = bad + (b.t || ''); b.l = bad + (b.l || ''); if (b.html) b.html = bad + b.html; b.fn = [{ n: 1, t: bad }, ...(b.fn || [])]; }
+  }
+  await open(page, '#/bibliothek', APP_NO_EESV);
+  await page.locator('input[type="file"]').setInputFiles({ name: 'projekt.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ kind: 'sr-navigator-project', version: 1, works: [work] })) });
+  await expect(page.locator('.lib-item[data-work="cc-2021-734"]')).toBeVisible();
+  const check = async () => {
+    await expect(page.locator('.blk .txt').first()).toBeVisible();
+    expect(await page.evaluate(() => ({ elements: document.querySelectorAll('[onerror], #app img').length, ran: window.__fremd ?? null }))).toEqual({ elements: 0, ran: null });
+    await expect(page.locator('.blk .txt').first()).toContainText('onerror='); // als Text sichtbar
+  };
+  await nav(page, `#/lesen?w=cc-2021-734&u=${uid}`);
+  await check();
+  await page.reload();
+  await page.waitForFunction(() => window.__sr && window.__sr.ready);
+  await check();
+});
+
+test('Content-Security-Policy: Der Browser führt Code in Attributen und eingefügte Skripte nicht aus', async ({ page }) => {
+  await open(page);
+  // Zweite Sperre, unabhängig von der Bereinigung: Markup direkt einsetzen und auf die Meldungen des Browsers warten.
+  const res = await page.evaluate(() => new Promise((ok) => {
+    const blocked = [];
+    document.addEventListener('securitypolicyviolation', (e) => {
+      if (!e.violatedDirective.startsWith('script-src')) return;
+      blocked.push(e.violatedDirective);
+      if (blocked.length === 2) ok({ blocked: blocked.sort(), ran: window.__fremd ?? null });
+    });
+    const host = document.body.appendChild(document.createElement('div'));
+    host.innerHTML = '<button onclick="window.__fremd=1">x</button>';
+    host.firstChild.click();
+    host.appendChild(document.createElement('script')).textContent = 'window.__fremd=2';
+    setTimeout(() => ok({ blocked: blocked.sort(), ran: window.__fremd ?? null }), 5000);
+  }));
+  expect(res).toEqual({ blocked: ['script-src-attr', 'script-src-elem'], ran: null });
+});
+
 test('Deep Link mit Erlass im Hash öffnet dieselbe Stelle, auch nach dem Neuladen', async ({ page }) => {
   await open(page, `#/lesen?w=${AIG}`);
   const cb = await changedBlock(page);

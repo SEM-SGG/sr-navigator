@@ -9,7 +9,7 @@ import { cite, parseKey, workAbbr } from '../../src/app/lib/cite.js';
 import { diffText } from '../../src/app/lib/diff.js';
 import { parseRef } from '../../src/app/lib/search.js';
 import { fmtDate, plain } from '../../src/app/lib/format.js';
-import { safeInline, safeNote, titleInline } from '../../src/app/lib/sanitize.js';
+import { safeInline, safeNote, safeTable, titleInline } from '../../src/app/lib/sanitize.js';
 import { stageAt, getVersion, blockHistory } from '../../src/core/model.js';
 import { sparqlString } from '../../src/core/fedlex.js';
 import de from '../../src/app/i18n/de.js';
@@ -114,6 +114,26 @@ test('Bereinigung: Inline-HTML und Fussnoten nur mit Fedlex-Links', () => {
   assert.match(n, /<a href="https:\/\/www\.fedlex\.admin\.ch\/eli\/cc\/2007\/758\/de" target="_blank" rel="noopener noreferrer">SR<\/a>/);
   assert.ok(!/javascript|evil/.test(n));
   assert.equal(titleInline('<b>Titel</b> <i>a</i>'), 'Titel <i>a</i>');
+});
+
+test('Bereinigung: verschachtelte und unvollständige Tags ergeben nie ein aktives Element', () => {
+  // Jedes «<» der Ausgabe gehört zu einem Tag, das die Bereinigung selbst geschrieben hat; alles andere ist maskiert.
+  const OWN = /<\/?(?:i|b|sup|sub|em|strong|table|thead|tbody|tfoot|tr|p|colgroup|a)>|<br>|<(?:td|th|col)(?: colspan="\d+")?(?: rowspan="\d+")?>|<\/(?:td|th|col)>|<a href="https:\/\/(?:fedlex\.data|www\.fedlex)\.admin\.ch\/[^\s"'<>]*" target="_blank" rel="noopener noreferrer">/g;
+  const X = 'img src=x onerror=f()';
+  const cases = [
+    `<<x>${X}>`, `<<<x>x>${X}>`, `<<x><x>${X}>`, `<<b>${X}>`, `<<x>b onclick=f()>a</b>`, `<<x>/b onclick=f()>`, // Tag im Tag
+    `<${X}`, `a <${X} `, '<', '<x', '</', `<b><${X}`, '<!', '<!-- offen', '<?x', // am Ende nicht abgeschlossen
+    `<<!-- -->${X}>`, `<!<!-- -->-- --><${X}>`, `<i<!-- -->mg src=x onerror=f()>`, // erst ohne Kommentar ein Tag
+    `<<script></script>${X}>`, `<scr<script></script>ipt>f()</script>`, `<<style></style>x>${X}>`, `<script>f()`, // erst ohne Skript ein Tag
+    `<b title=">"><${X}>`, `<x a="><${X}>">`, `<x a='>'<<x>${X}>`, `<a href="https://www.fedlex.admin.ch/x>"><<x>${X}>`, // «>» im Attribut
+    `<a><<a>${X}>x</a></a>`, `<<b></b>${X}>`, `<td colspan="1><<x>${X}>">`, `<\n<x>${X}\n>`,
+  ];
+  for (const [name, f] of Object.entries({ safeInline, safeNote, safeTable, titleInline })) {
+    for (const c of cases) assert.ok(!f(c).replace(OWN, '').includes('<'), `${name}(${JSON.stringify(c)}) ergibt ${f(c)}`);
+  }
+  // Der Text bleibt lesbar: Ein einzelnes «<» wird maskiert, nicht gelöscht.
+  assert.equal(safeInline('<b>Alter</b> < 18 Jahre'), '<b>Alter</b> &lt; 18 Jahre');
+  assert.equal(safeInline('a &lt; b &amp; c'), 'a &lt; b &amp; c');
 });
 
 test('Wort-Diff: Einfügung und Streichung, Tags bleiben erhalten', () => {
