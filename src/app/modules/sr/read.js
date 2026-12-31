@@ -150,7 +150,8 @@ function useSearch({ data, route, lang, sid }) {
   return { groups, date, plan, open, run };
 }
 
-function Toc({ data, route, stageId, lang, activeUnit }) {
+/** opened, onPicked: nur in schmalen Fenstern, wo das Verzeichnis über dem Text liegt (styles-sr.css). */
+function Toc({ data, route, stageId, lang, activeUnit, opened, onPicked }) {
   const kids = useMemo(() => buildTree(data), [data]);
   const [q, setQ] = useState(route.q || '');
   useEffect(() => { setQ(route.q || ''); }, [route.q]);
@@ -174,7 +175,7 @@ function Toc({ data, route, stageId, lang, activeUnit }) {
     if (!el) return;
     const box = scrollRef.current.getBoundingClientRect(), r = el.getBoundingClientRect();
     if (r.top < box.top || r.bottom > box.bottom) scrollRef.current.scrollTop += r.top - box.top - box.height / 3;
-  }, [activeUnit, !!groups]);
+  }, [activeUnit, !!groups, opened]);
   const searchKey = `${route.q}|${route.qa}|${lang}`;
   const loaded = !!groups && !groups.some((g) => g.loading);
   useLayoutEffect(() => {
@@ -199,6 +200,7 @@ function Toc({ data, route, stageId, lang, activeUnit }) {
         const { g, r } = refs[0];
         if (r.partial) toast(t('read.search.partial', { cite: q.trim() }), 'warning');
         openHit(g, r.unit, r.key, false);
+        onPicked();
         return;
       }
     }
@@ -211,7 +213,7 @@ function Toc({ data, route, stageId, lang, activeUnit }) {
   const many = !!groups && (groups.length > 1 || groups[0].id !== data.id);
   const shown = groups ? groups.filter((g) => g.loading || g.none || g.res.refs.length || g.res.total) : [];
   stageId = sid; // vor der ersten Fassung mit Wortlaut: Gliederung der geltenden Fassung
-  return html`<aside class="toc" aria-label=${t('read.toc.label')}>
+  return html`<aside class="toc" id="toc" aria-label=${t('read.toc.label')}>
     <div class="toc-head">
       <form class="toc-search" role="search" onSubmit=${submit}>
         <label class="sr" for="toc-q">${t('read.search.label')}</label>
@@ -230,7 +232,7 @@ function Toc({ data, route, stageId, lang, activeUnit }) {
           </select></label>
       </div>`}
     </div>
-    <div class="toc-scroll" ref=${scrollRef}>
+    <div class="toc-scroll" ref=${scrollRef} onClick=${(e) => { if (e.target.closest('a')) onPicked(); }}>
       ${groups ? html`<div class="search-res" aria-live="polite">
           ${loaded && !groups.some((g) => g.res && (g.res.refs.length || g.res.total)) ? html`<p class="search-sum">${t('read.search.none')}</p>` : null}
           ${shown.map((g) => html`<section class="search-group" key=${g.id}>
@@ -418,12 +420,38 @@ export function Read({ data, route }) {
   const lcs = stageId ? data.lastChangeAt(unitId, lang, stageId) : null;
   const lastChange = lcs ? { stage: lcs } : null;
 
-  useEffect(() => { if (mainRef.current) mainRef.current.scrollTop = 0; }, [unitId]);
-  useEffect(() => {
+  const [tocOpen, setTocOpen] = useState(false);
+  const tocBtn = useRef(), picked = useRef(false);
+
+  // Zum Anfang der Einheit. Bleibt die Steuerleiste beim Rollen nicht stehen (kleine Fenster), beginnt die Ansicht unter ihr.
+  const toUnit = () => {
+    const el = mainRef.current;
+    if (!el) return;
+    const tools = el.querySelector('.reader-tools');
+    el.scrollTop = getComputedStyle(tools).position === 'sticky' ? 0 : tools.offsetHeight;
+  };
+  const toKey = () => {
     if (!route.k || route.k === '*' || !mainRef.current) return;
     const el = mainRef.current.querySelector(`[data-k="${CSS.escape(route.k)}"]`);
     if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
-  }, [route.k, unitId]);
+  };
+  useEffect(toUnit, [unitId]);
+  useEffect(toKey, [route.k, unitId]);
+  // Auswahl im aufgeklappten Verzeichnis: Es klappt zu, Fokus und Blick gehen zum Text.
+  useEffect(() => {
+    if (tocOpen || !picked.current) return;
+    picked.current = false;
+    if (mainRef.current) mainRef.current.focus({ preventScroll: true });
+    toUnit();
+    toKey();
+  }, [tocOpen]);
+  const onPicked = () => { if (tocOpen) { picked.current = true; setTocOpen(false); } };
+  const onKey = (e) => {
+    if (e.key !== 'Escape' || !tocOpen || e.defaultPrevented || !tocBtn.current.offsetParent) return; // ohne Knopf (breites Fenster) nichts zu tun
+    e.preventDefault();
+    setTocOpen(false);
+    tocBtn.current.focus();
+  };
 
   const idx = data.unitOrder.indexOf(unitId);
   const prevU = idx > 0 ? data.unitOrder[idx - 1] : null;
@@ -435,8 +463,11 @@ export function Read({ data, route }) {
   const tlAt = mode === 'datum' ? data.versionAt(date) : null;
   const pdfAt = tlAt && tlAt.pdf ? tlAt.pdf[lang] || tlAt.pdf.de : null;
 
-  return html`<div class=${'view view-read' + (panelOpen ? ' has-panel' : '')}>
-    <${Toc} data=${data} route=${route} stageId=${stageId} lang=${lang} activeUnit=${unitId} />
+  return html`<div class=${'view view-read' + (panelOpen ? ' has-panel' : '') + (tocOpen ? ' is-toc-open' : '')} onKeyDown=${onKey}>
+    <div class="toc-toggle">
+      <button type="button" class="btn btn-quiet btn-sm" ref=${tocBtn} aria-expanded=${tocOpen ? 'true' : 'false'} aria-controls="toc" onClick=${() => setTocOpen(!tocOpen)}><${Icon} name="view-list" />${t('read.toc.label')}<${Icon} name=${tocOpen ? 'chevron-up' : 'chevron-down'} /></button>
+    </div>
+    <${Toc} data=${data} route=${route} stageId=${stageId} lang=${lang} activeUnit=${unitId} opened=${tocOpen} onPicked=${onPicked} />
     <main class="reader" ref=${mainRef} id="main" tabindex="-1">
       <div class="reader-tools">
         <div class="toolbar">

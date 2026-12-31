@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.6.7 (31. Dezember 2026)
+
+- Ansicht «Lesen» bei starkem Zoom und auf dem Telefon: Der Rechtstext ist jetzt lesbar. Bisher verdeckte die Leiste mit Fassung und Anzeige den ganzen Text. In kleinen Fenstern rollt sie nun mit dem Text mit.
+- In schmalen Fenstern öffnet der Knopf «Inhaltsverzeichnis» über dem Text das Verzeichnis. Nach der Auswahl einer Einheit klappt es wieder zu.
+- Die Kopfzeile passt sich schmalen Fenstern an. Die Seite lässt sich nicht mehr seitwärts verschieben.
+- In Fenstern ab 1024 Pixel Breite und üblicher Höhe sieht der Navigator aus wie bisher.
+
 ## 1.6.6 (31. Dezember 2026)
 
 - Mehrere Tabs: Karten im Sammelkorb und hinzugefügte Erlasse gehen nicht mehr verloren, wenn der Navigator in mehreren Tabs offen ist. Jeder Tab übernimmt, was in einem anderen hinzukommt, geändert oder entfernt wird.
