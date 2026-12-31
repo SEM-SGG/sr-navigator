@@ -94,6 +94,12 @@ export function langOf(obj, l = uiLang()) {
 }
 export { pickLang };
 
+/** Wurde a nach b abgerufen? Vergleicht nur den Tag, auch bei einem Zeitpunkt. Ein fehlendes oder ungültiges Datum gilt als ältestes. */
+export function fetchedLater(a, b) {
+  const day = (x) => { const d = String(x || '').slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)) ? d : ''; };
+  return day(a) > day(b);
+}
+
 /** Kurzinfo eines Erlasses für die Bibliothek (aus einem Bundle). */
 export function summarize(b) {
   const stages = b.stages || [];
