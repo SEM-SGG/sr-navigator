@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -31,6 +32,16 @@ test('Bau: ein Satz in data/STATUS.md ändert den Navigator nicht', (t) => {
   const withStatus = buildCopy(t, (dir) => writeFileSync(join(dir, 'data/STATUS.md'), 'Die Funktion loadWork ist noch nicht lauffähig.\n'));
   assert.equal(withStatus.status, 0, withStatus.stderr);
   assert.ok(plain.html && plain.html === withStatus.html, 'beide Dateien sind bytegleich');
+});
+
+test('Bau: Die Content-Security-Policy erlaubt nur das eigene Skript, anhand seines Hashs', (t) => {
+  const { status, stderr, html } = buildCopy(t, () => {});
+  assert.equal(status, 0, stderr);
+  const csp = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(html)[1];
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  assert.equal(scripts.length, 1, 'genau ein ausführbares Skript');
+  const hash = createHash('sha256').update(scripts[0], 'utf8').digest('base64');
+  assert.deepEqual(csp.split('; ').filter((d) => d.startsWith('script-src')), [`script-src 'sha256-${hash}'`]);
 });
 
 test('Bau: fehlt eine Funktion in src/core, bricht er ab und schreibt nichts', (t) => {

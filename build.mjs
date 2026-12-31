@@ -4,6 +4,7 @@
 // Fehlt data/library.json oder ein Modul aus src/core, endet der Bau mit Fehler und schreibt keine Datei.
 import { build } from 'esbuild';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync, renameSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -65,11 +66,14 @@ const meta = { built: builtAt, version, release, library: LIB, generated: lib.ge
 // Die Versionsprüfung ruft version.json von der Projektseite ab. Nur dieser Ursprung kommt zu Fedlex hinzu.
 if (release && args.includes('--no-update-check')) { delete release.siteUrl; delete release.manifest; }
 const siteOrigin = release && /^https:\/\/[\w-]+\.github\.io\/[\w.-]+\/$/.test(release.siteUrl || '') && release.manifest ? new URL(release.siteUrl).origin : null;
+const enc = (s) => s.replace(/<\/script/gi, '<\\/script');
+// Nur das eigene Skript darf laufen. Der Hash gilt für genau den Text zwischen <script> und </script>.
+const script = enc(js);
+const scriptHash = createHash('sha256').update(script, 'utf8').digest('base64');
 const csp = [
-  "default-src 'none'", "script-src 'unsafe-inline'", "style-src 'unsafe-inline'", 'img-src data: blob:', 'font-src data:',
+  "default-src 'none'", `script-src 'sha256-${scriptHash}'`, "style-src 'unsafe-inline'", 'img-src data: blob:', 'font-src data:',
   `connect-src https://fedlex.data.admin.ch${siteOrigin ? ' ' + siteOrigin : ''}`, "base-uri 'none'", "form-action 'none'",
 ].join('; ');
-const enc = (s) => s.replace(/<\/script/gi, '<\\/script');
 
 const htmlOut = `<!DOCTYPE html>
 <html lang="de-CH">
@@ -89,7 +93,7 @@ ${faviconLinks(ROOT)}
 <script type="application/json" id="sr-meta">${enc(JSON.stringify(meta))}</script>
 <script type="application/json" id="sr-index">${enc(JSON.stringify(index))}</script>
 ${order.map((id) => `<script type="application/octet-stream" id="sr-work-${id}" data-enc="gz64">${gz(lib.works[id])}</script>`).join('\n')}
-<script>${enc(js)}</script>
+<script>${script}</script>
 </body>
 </html>
 `;
