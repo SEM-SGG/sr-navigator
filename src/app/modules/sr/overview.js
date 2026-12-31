@@ -203,7 +203,7 @@ function Matrix({ data, lang, route }) {
     ${units.length === 0 ? html`<p class="muted">${t('ov.mx.none')}</p>` : html`
     <div class="mx-wrap" tabindex="0" role="region" aria-label=${t('ov.mx.title')}>
       <table class="mx">
-        <thead><tr><th class="mx-u" scope="col">${t('common.unit')}</th>${cols.map((s) => html`<th scope="col" class=${'mx-h' + (data.isFuture(s.id) ? ' is-pending' : '') + (s.id === data.current.id ? ' is-today' : '')} title=${data.stageLabel(s.id) + (data.isFuture(s.id) ? ', ' + t('status.future') : s.id === data.current.id ? ', ' + t('status.current') : '') + (s.gap ? ', ' + t('read.stagebar.gap', { n: s.gap }) : '')}>
+        <thead><tr><th class="mx-u" scope="col">${t('common.unit')}</th>${cols.map((s) => html`<th scope="col" class=${'mx-h' + (data.isFuture(s.id) ? ' is-pending' : '') + (data.stageStatus(s.id).kind === 'current' ? ' is-today' : '')} title=${data.stageLabel(s.id) + (data.isFuture(s.id) || s.id === data.current.id ? ', ' + data.stageStatus(s.id).label : '') + (s.gap ? ', ' + t('read.stagebar.gap', { n: s.gap }) : '')}>
           <span class="mx-date">${fmtDate(s.date)}</span></th>`)}</tr></thead>
         <tbody>${units.map((u) => {
           const row = grid.get(u) || new Map();

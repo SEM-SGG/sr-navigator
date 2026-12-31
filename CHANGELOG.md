@@ -6,6 +6,12 @@
 - Sammelkorb: Die Tabulatortaste bleibt im geöffneten Sammelkorb, und Esc schliesst ihn immer.
 - «Zum Inhalt» am Anfang der Seite führt jetzt auch in der Ansicht «Übersicht» zum Inhalt.
 
+## 1.6.3 (31. Dezember 2026)
+
+- Lesen: Führt Fedlex die heute geltende Fassung ohne Wortlaut, heisst die letzte Fassung mit Wortlaut nicht mehr «in Kraft», sondern «letzte Fassung mit Wortlaut, abgelöst am …». Ein Hinweis führt zur geltenden Fassung als PDF oder auf Fedlex. Das betrifft VEV und VZAE ab dem 15. Januar 2027, solange der Wortlaut fehlt.
+- Lesen: Gilt ein hinzugefügter Erlass nicht mehr, heisst seine letzte Fassung nicht mehr «in Kraft», sondern «nicht mehr in Kraft seit …». Ein Hinweis nennt den letzten Tag. Die Sicht «In Kraft am …» sagt es auch für das gewählte Datum.
+- Links: Nennt ein Link eine Fassung oder Einheit, die der Navigator nicht enthält, erscheint eine Meldung. Bisher zeigte er ohne Hinweis eine andere Fassung oder Art. 1.
+
 ## 1.6.2 (31. Dezember 2026)
 
 - Neue Version des Navigators: Ein früher über «Aktualisieren» geladener Erlass überdeckt den eingebetteten nicht mehr, wenn dieser gleich aktuell oder neuer ist. Der Navigator zeigt den eingebetteten Stand, entfernt den lokal gespeicherten und meldet das einmal. Ein lokal gespeicherter Stand mit jüngerem Abrufdatum gilt weiterhin.
