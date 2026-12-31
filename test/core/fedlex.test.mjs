@@ -1,12 +1,15 @@
 // Tests für src/core/fedlex.js. Netztest mit SR_NO_NET=1 abschaltbar.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { DOMParser } from 'linkedom';
 import { sparqlString, searchWorks, loadWork, checkUpdates, updateWork, workPath, ENDPOINT, normalizeImpacts } from '../../src/core/fedlex.js';
 import { buildFromRaw, fetchedDate } from '../../scripts/build-data.mjs';
 import { rawFetch } from '../../scripts/lib/rawfetch.mjs';
 import { tokenize, sourceText, stripHtml } from '../../scripts/lib/wordcheck.mjs';
 import { getVersion, tocAt } from '../../src/core/model.js';
+import { checkFedlexXml } from '../../src/core/parser.js';
 import { FIXTURES, SOURCES, rohtext } from './rohdaten.mjs';
 
 const NET = process.env.SR_NO_NET !== '1';
@@ -122,6 +125,80 @@ for (const { name, root } of SOURCES) {
     assert.deepEqual(plain(up2.bundle), plain(bundle));
   });
 }
+
+/** Defekte Antworten mit HTTP 200 am Platz der Datei 20261001_de.xml der EESV. */
+const DEFEKT = {
+  abgeschnitten: (xml) => xml.slice(0, Math.floor(xml.length / 2)),
+  'HTML-Seite': () => '<!DOCTYPE html><html><head><title>Fedlex</title></head><body><p>Wartungsarbeiten</p></body></html>',
+  'falsche Sprache': () => rohtext('cc-2021-734', '20261001_fr'),
+  'falsche Fassung': () => rohtext('cc-2021-734', '20230901_de'),
+};
+/** Attrappe: liefert die Datei 20261001_de.xml die ersten mal-mal defekt, danach richtig; count zählt ihre Abrufe. */
+function defekteDatei(change, mal = Infinity) {
+  const inner = rawFetch('cc-2021-734', { root: FIXTURES });
+  const f = async (url, init) => {
+    const r = await inner(url, init);
+    if (!url.includes('/20261001/de/xml/') || ++f.count > mal) return r;
+    const text = change(await r.text());
+    return { ...r, text: async () => text };
+  };
+  f.count = 0;
+  return f;
+}
+
+test('loadWork: abgeschnittene Datei, HTML-Seite, falsche Sprache und falsche Fassung scheitern nach drei Versuchen', async () => {
+  await Promise.all(Object.entries(DEFEKT).map(async ([name, change]) => {
+    const fetch = defekteDatei(change);
+    await assert.rejects(loadWork('cc-2021-734', { fetch, DOMParser }), (e) => {
+      assert.equal(e.code, 'bad-file', `${name}: ${e.message}`);
+      assert.deepEqual(e.errors.map((x) => x.key), ['20261001_de'], name);
+      return true;
+    }, name);
+    assert.equal(fetch.count, 3, name);
+  }));
+});
+
+test('loadWork: Eine vorübergehend defekte Antwort wird wiederholt, das Ergebnis ist vollständig', async () => {
+  const b = await loadWork('cc-2021-734', { fetch: defekteDatei(DEFEKT.abgeschnitten, 1), DOMParser, today: fetchedDate('cc-2021-734', FIXTURES) });
+  const { bundle } = await buildFromRaw('cc-2021-734', { root: FIXTURES });
+  assert.deepEqual(JSON.parse(JSON.stringify(b)), JSON.parse(JSON.stringify(bundle)));
+});
+
+test('checkFedlexXml weist keine echte Datei von Fedlex ab (Testdaten und, falls vorhanden, raw/)', () => {
+  let n = 0;
+  for (const { root } of SOURCES) for (const id of readdirSync(root).filter((d) => /^cc-/.test(d))) {
+    for (const f of readdirSync(join(root, id)).filter((x) => /^\d{8}_(de|fr|it)\.xml$/.test(x))) {
+      const q = { lang: f.slice(9, 11), date: `${f.slice(0, 4)}-${f.slice(4, 6)}-${f.slice(6, 8)}` };
+      assert.doesNotThrow(() => checkFedlexXml(readFileSync(join(root, id, f), 'utf8'), q), `${id}/${f}`);
+      n++;
+    }
+  }
+  assert.ok(n >= 19, `${n} Dateien`);
+});
+
+test('checkUpdates: leere oder lückenhafte Antwort ist ein Fehler, eine zurückgezogene künftige Fassung nicht', async () => {
+  const { bundle } = await buildFromRaw('cc-2021-734', { root: FIXTURES });
+  const dates = bundle.timeline.map((t) => t.date), last = dates.at(-1);
+  const inner = rawFetch('cc-2021-734', { root: FIXTURES });
+  /** Antwort auf die Abfrage der Fassungen, beschränkt auf die Daten in keep */
+  const only = (keep) => async (url, init) => {
+    const r = await inner(url, init);
+    if (!decodeURIComponent(init.body).includes('jolux:dateApplicability')) return r;
+    const j = await r.json();
+    return { ...r, json: async () => ({ results: { bindings: j.results.bindings.filter((b) => keep.includes(b.date.value)) } }) };
+  };
+  const incomplete = (missing) => (e) => { assert.equal(e.code, 'incomplete', e.message); assert.deepEqual(e.dates, missing); return true; };
+  const before = '2000-01-01', after = '2099-01-01';
+  await assert.rejects(checkUpdates(bundle, { fetch: only([]), today: after }), incomplete(dates));
+  await assert.rejects(checkUpdates(bundle, { fetch: only([]), today: before }), incomplete(dates), 'leer ist auch bei nur künftigen Fassungen ein Fehler');
+  await assert.rejects(checkUpdates(bundle, { fetch: only(dates.slice(1)), today: after }), incomplete([dates[0]]));
+  await assert.rejects(updateWork(bundle, { fetch: only([]), DOMParser, today: after }), incomplete(dates));
+  // Die letzte Fassung ist noch nicht in Kraft: Fedlex darf sie zurückziehen oder verschieben. Ab ihrem Datum muss sie erscheinen.
+  const eve = new Date(Date.parse(last) - 864e5).toISOString().slice(0, 10);
+  const chk = await checkUpdates(bundle, { fetch: only(dates.slice(0, -1)), today: eve });
+  assert.deepEqual([chk.newVersions, chk.changedFiles], [[], []]);
+  await assert.rejects(checkUpdates(bundle, { fetch: only(dates.slice(0, -1)), today: last }), incomplete([last]));
+});
 
 test('Wortlaut: jede Fassung der EESV Wort für Wort wie in der Datei von Fedlex (Testdaten, DE, FR, IT)', async () => {
   const { bundle } = await buildFromRaw('cc-2021-734', { root: FIXTURES });

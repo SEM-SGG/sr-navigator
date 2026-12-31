@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { PDFDocument } from 'pdf-lib';
-import { layoutCheck, buttonCheck, gotoHash, mockFedlex, eesvFiles } from './helpers.mjs';
+import { layoutCheck, buttonCheck, gotoHash, mockFedlex, eesvFiles, eesvFetched } from './helpers.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const APP = 'file://' + join(ROOT, 'dist/sr-navigator.html');
@@ -619,6 +619,8 @@ test('Aktualisieren: «Neue Fassungen laden» ergänzt den fehlenden Stand und e
 
 test('Aktualisieren: auf neue Fassungen prüfen (gemockt) und Ergebnis neu, geändert, unverändert', async ({ page }) => {
   const mock = await mockFedlex(page);
+  // Die Testdaten sind eingefroren: Eine Fassung, die erst danach eingebaut wurde, soll am Tag der Testdaten künftig sein.
+  await page.clock.setFixedTime(new Date(`${eesvFetched()}T12:00:00Z`));
   const log = await open(page, '#/aktualisieren?w=cc-2021-734');
   await page.click('#btn-check-one');
   const item = page.locator('.upd-item[data-work="cc-2021-734"]');
@@ -631,6 +633,27 @@ test('Aktualisieren: auf neue Fassungen prüfen (gemockt) und Ergebnis neu, geä
   await expect(item.locator('.btn-load')).toBeVisible();
   expect(mock.missing).toEqual([]);
   expect(log.errors).toEqual([]);
+});
+
+test('Defekte Antwort von Fedlex: Meldung statt Übernahme, beim Hinzufügen und beim Aktualisieren', async ({ page }) => {
+  let kaputt = true;
+  await mockFedlex(page, { change: (url, body, text) => {
+    if (kaputt && url.includes('/20261001/de/xml/')) return text.slice(0, text.length / 2);
+    return kaputt && decodeURIComponent(body).includes('jolux:dateApplicability ?date . OPTIONAL { ?cons jolux:dateEnd') && page.url().includes('#/aktualisieren') ? '{"results":{"bindings":[]}}' : text;
+  } });
+  await open(page, '#/bibliothek', APP_NO_EESV);
+  await page.fill('#lib-q', '142.206');
+  await page.click('#btn-lib-search');
+  await page.locator('tr[data-work="cc-2021-734"] .btn-add').click();
+  await expect(page.locator('.lib-search')).toContainText('Fedlex hat unvollständige oder falsche Dateien geliefert (Fassung 1. Oktober 2026 DE). Nichts davon wurde übernommen.', { timeout: 60000 });
+  await expect(page.locator('.lib-item[data-work="cc-2021-734"]')).toHaveCount(0);
+  kaputt = false;
+  await page.locator('tr[data-work="cc-2021-734"] .btn-add').click();
+  await expect(page.locator('.lib-item[data-work="cc-2021-734"]')).toBeVisible({ timeout: 60000 });
+  kaputt = true;
+  await gotoHash(page, '#/aktualisieren?w=cc-2021-734');
+  await page.click('#btn-check-one');
+  await expect(page.locator('.upd-results')).toContainText(/Die Antwort von Fedlex ist unvollständig: \d+ bekannte Fassungen fehlen\. Der gespeicherte Stand bleibt unverändert\./);
 });
 
 test('Projektdatei sichern und in leerem Browser laden', async ({ page, browser }) => {

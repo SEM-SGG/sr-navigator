@@ -223,6 +223,8 @@ export default {
       network: 'Nessuna connessione con Fedlex. Verificare la rete e riprovare.',
       noXml: 'Fedlex pubblica questo atto solo in PDF. Senza testo (XML) non può essere elaborato.',
       notFound: 'Fedlex non conosce questo atto.', http: 'Fedlex risponde con un errore: {msg}', other: 'Errore imprevisto: {msg}',
+      badFile: 'Fedlex ha fornito file incompleti o errati (versione {files}). Nessun contenuto è stato ripreso. Riprovare più tardi.',
+      incomplete: { one: 'La risposta di Fedlex è incompleta: manca {n} versione nota. Lo stato salvato resta invariato. Riprovare più tardi.', other: 'La risposta di Fedlex è incompleta: mancano {n} versioni note. Lo stato salvato resta invariato. Riprovare più tardi.' },
     },
     job: {
       meta: 'Interrogazione dei metadati …', files: 'File {done} di {total}', parse: 'Elaborazione della versione {done} di {total}',

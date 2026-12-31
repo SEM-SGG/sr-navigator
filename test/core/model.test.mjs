@@ -1,6 +1,8 @@
 // Tests für src/core/model.js (node --test test/core/*.test.mjs)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { DOMParser } from 'linkedom';
 import { buildBundle, getVersion, blockHistory, changesOfStage, stageAt, unitActs, unitEvents, tocAt } from '../../src/core/model.js';
 import { buildFromRaw } from '../../scripts/build-data.mjs';
@@ -143,4 +145,35 @@ test('AIG: mehrteiliger Änderungshinweis Art. 5 Abs. 1 Bst. abis ergibt zwei Er
   // Beschlussdatum aus alter Impact-Erfassung ist kein Inkrafttreten
   const a727 = ds.acts.find((a) => a.id === 'oc/2006/727');
   assert.ok(!a727.inForce.includes('2005-12-16'));
+});
+
+test('Eine nicht lesbare Datei bricht den Aufbau ab, statt den Wortlaut der Vorfassung stehen zu lassen', async () => {
+  const s1 = AKN(art(1, para(1, 1, 'Alter Text.')), { date: '2022-01-01' });
+  const s2 = AKN(art(1, para(1, 1, 'Neuer Text.')), { date: '2022-07-01' });
+  await assert.rejects(build({ '2022-01-01': s1, '2022-07-01': s2.slice(0, -40) }), (e) => {
+    assert.equal(e.code, 'bad-file');
+    assert.match(e.message, /20220701_de/);
+    return true;
+  });
+});
+
+// Echte Datei: In der italienischen Fassung des AsylG vom 1. Januar 2021 verweist die Gliederung im Kreis (sec_3 > chap_8 > sec_3).
+// Der Aufbau läuft in einem Kindprozess mit Zeitgrenze, damit ein Rückfall den Testlauf nicht aufhält.
+test('Kreis in der Gliederung der Quelle: Der Aufbau endet, und kein Gliederungstitel liegt unter sich selbst', () => {
+  const code = `
+    import { readFileSync } from 'node:fs';
+    import { DOMParser } from 'linkedom';
+    import { buildBundle } from './src/core/model.js';
+    const date = '2021-01-01', xml = readFileSync('test/fixtures/fedlex/cc-1999-358/20210101_it.xml', 'utf8');
+    const ds = await buildBundle({ meta: { id: 'cc-1999-358', base: null }, versions: [{ date, end: null, files: { it: { xml: 'x' } } }], impacts: [], pending: [], actsMeta: {}, texts: { '20210101_it': xml } }, { DOMParser, langs: ['it'], yield: false });
+    const byId = new Map(ds.toc.map((e) => [e.id, e]));
+    const kreis = ds.toc.filter((e) => { let p = e, n = 0; while (p && n <= ds.toc.length) { p = byId.get(p.parent); n++; } return n > ds.toc.length; });
+    console.log(JSON.stringify({ kreis: kreis.map((e) => e.id), articles: Object.values(ds.units).filter((u) => u.type === 'article').length, note: ds.notes.filter((n) => n.code === 'toc-cycle').flatMap((n) => n.examples) }));`;
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { cwd: fileURLToPath(new URL('../../', import.meta.url)), encoding: 'utf8', timeout: 30000 });
+  assert.equal(r.error, undefined, 'Aufbau nicht innert 30 Sekunden beendet');
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.deepEqual(out.kreis, []);
+  assert.deepEqual(out.note, ['sec_3']);
+  assert.ok(out.articles > 150, `${out.articles} Artikel`);
 });

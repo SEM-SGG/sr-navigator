@@ -3,6 +3,7 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rawFetch } from '../../scripts/lib/rawfetch.mjs';
+import { fetchedDate } from '../../scripts/build-data.mjs';
 
 const FIXTURES = fileURLToPath(new URL('../fixtures/fedlex', import.meta.url));
 
@@ -188,10 +189,11 @@ export const buttonCheck = () => {
 // ------------------------------------------------------------------ Fedlex-Attrappe (SPEC §8: Abruf gemockt)
 /**
  * Fedlex im Browser ersetzen: Volltexte und Antworten auf Abfragen aus den Testdaten (test/fixtures/fedlex/, geladen mit
- * test/fixtures/make-fedlex.mjs). Optionen: delayMs (je Datei), offline (Netzfehler).
+ * test/fixtures/make-fedlex.mjs). Optionen: delayMs (je Datei), offline (Netzfehler),
+ * change (url, body, text) -> Text, der statt der Antwort ankommt (defekte Antwort mit HTTP 200).
  * Liefert ein Protokoll { sparql, files, missing, offline }; offline lässt sich während des Tests umschalten.
  */
-export async function mockFedlex(page, { delayMs = 0, offline = false } = {}) {
+export async function mockFedlex(page, { delayMs = 0, offline = false, change = (url, body, text) => text } = {}) {
   const log = { sparql: 0, files: 0, missing: [], offline };
   const answer = rawFetch('cc-2021-734', { root: FIXTURES, stats: log, missing: log.missing });
   await page.route('https://fedlex.data.admin.ch/**', async (route) => {
@@ -200,9 +202,11 @@ export async function mockFedlex(page, { delayMs = 0, offline = false } = {}) {
     const r = await answer(req.url(), { body: req.postData() || '' });
     const type = r.headers.get('content-type');
     if (r.ok && delayMs && /xml/.test(type)) await new Promise((ok) => setTimeout(ok, delayMs));
-    return route.fulfill({ status: r.status, headers: { 'access-control-allow-origin': '*', 'content-type': type }, body: await r.text() }).catch(() => {});
+    return route.fulfill({ status: r.status, headers: { 'access-control-allow-origin': '*', 'content-type': type }, body: change(req.url(), req.postData() || '', await r.text()) }).catch(() => {});
   });
   return log;
 }
 /** Zahl der Volltexte der EESV in den Testdaten (alle Fassungen, drei Sprachen). */
 export const eesvFiles = () => readdirSync(join(FIXTURES, 'cc-2021-734')).filter((f) => f.endsWith('.xml')).length;
+/** Tag, an dem die Testdaten der EESV geladen sind (JJJJ-MM-TT). */
+export const eesvFetched = () => fetchedDate('cc-2021-734', FIXTURES);

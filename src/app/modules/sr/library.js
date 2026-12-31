@@ -13,7 +13,7 @@ const LANGS = ['de', 'fr', 'it'];
 const srL = (sr, l = uiLang()) => (sr ? `${l === 'de' ? 'SR' : 'RS'} ${sr}` : '');
 const abbrOf = (s, l = uiLang()) => (s.abbr && (s.abbr[l] || s.abbr.de)) || srL(s.sr, l) || s.id;
 
-/** Fehlermeldung in Worten (kein Netz, Erlass ohne XML, HTTP, Abbruch). */
+/** Fehlermeldung in Worten (kein Netz, Erlass ohne XML, defekte Datei, unvollständige Antwort, HTTP, Abbruch). */
 export function errorText(e) {
   if (!e) return '';
   if (e.name === 'AbortError') return t('lib.err.aborted');
@@ -21,6 +21,8 @@ export function errorText(e) {
   if (code === 'network' || (e instanceof TypeError && /fetch|network/i.test(e.message))) return t('lib.err.network');
   if (code === 'noXml') return t('lib.err.noXml');
   if (code === 'notFound') return t('lib.err.notFound');
+  if (code === 'bad-file') return t('lib.err.badFile', { files: e.errors.map(({ key }) => `${fmtDate(`${key.slice(0, 4)}-${key.slice(4, 6)}-${key.slice(6, 8)}`)} ${key.slice(9).toUpperCase()}`).join(', ') });
+  if (code === 'incomplete') return t('lib.err.incomplete', { n: e.dates.length });
   if (code === 'http' || code === 'download') return t('lib.err.http', { msg: e.message });
   return t('lib.err.other', { msg: e.message || String(e) });
 }
