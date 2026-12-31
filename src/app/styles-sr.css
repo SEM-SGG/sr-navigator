@@ -46,6 +46,7 @@
 /* Status der Fassung: Etiketten, keine Schaltflächen */
 .stag { border-radius: var(--radius-none); font-family: var(--font-sans); }
 .stag-current { background: var(--success-bg); color: var(--success-text); }
+.stag-superseded { background: var(--warning-bg); color: var(--warning-text); }
 .stag-past { background: var(--surface-1); color: var(--ink-muted); }
 .stag-future { color: var(--pending-text); background: var(--pending-bg); background-image: repeating-linear-gradient(-45deg, var(--beige-2) 0 4px, transparent 4px 8px); box-shadow: inset 0 0 0 1px var(--beige-3); }
 .tag-gap { background: var(--warning-bg); color: var(--warning-text); border-radius: var(--radius-none); }

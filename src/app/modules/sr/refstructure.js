@@ -277,6 +277,12 @@ function StructTable({ data, ctx, model, lang, stageId }) {
 }
 
 /** Legende: Bögen (ausgehend, eingehend, übrige) und Deckkraftstufen der Zellen. */
+/** Welche Fassung die Verweisstruktur zeigt (Übersicht und Exportkarte) */
+export function structNote(data, stageId) {
+  const st = data.stageStatus(stageId), date = fmtDate(data.stageDate(stageId));
+  return st.kind === 'superseded' ? t('refs.st.noteSuperseded', { date, status: st.short }) : t('refs.st.note', { date });
+}
+
 export function StructLegend() {
   const arc = (cls) => html`<svg class="rn-ico" width="28" height="16" viewBox="0 0 28 16" aria-hidden="true"><path class=${cls} d="M2,14 A12,10 0 0 1 26,14" /></svg>`;
   return html`<p class="legend-line rs-lg">
@@ -343,7 +349,7 @@ export function RefStructSection({ data, route }) {
   const g = model ? chartLayout(data, model, avail).g : null;
   return html`<section class="ov-sec rs-sec" aria-labelledby="rs-h" id="rs-sec">
     <div class="sec-head"><h2 id="rs-h">${t('refs.st.title')}</h2>
-      <p class="sec-note">${t('refs.st.note', { date: fmtDate(data.stageDate(stageId)) })}</p>
+      <p class="sec-note">${structNote(data, stageId)}</p>
       <${HelpLink} sec="verweisstruktur" />
     </div>
     <div class="toolbar rs-toolbar">

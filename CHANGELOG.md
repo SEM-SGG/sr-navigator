@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.6.3 (31. Dezember 2026)
+
+- Lesen: Führt Fedlex die heute geltende Fassung ohne Wortlaut, heisst die letzte Fassung mit Wortlaut nicht mehr «in Kraft», sondern «letzte Fassung mit Wortlaut, abgelöst am …». Ein Hinweis führt zur geltenden Fassung als PDF oder auf Fedlex. Das betrifft VEV und VZAE ab dem 15. Januar 2027, solange der Wortlaut fehlt.
+- Links: Nennt ein Link eine Fassung oder Einheit, die der Navigator nicht enthält, erscheint eine Meldung. Bisher zeigte er ohne Hinweis eine andere Fassung oder Art. 1.
+
 ## 1.6.0 (28. Dezember 2026)
 
 - Kopieren: Das neue Menü «Kopieren» in der Ansicht «Lesen» legt das Zitat, den Wortlaut mit Quelle oder einen Link zur Stelle in die Zwischenablage, für eine Bestimmung oder den ganzen Artikel.

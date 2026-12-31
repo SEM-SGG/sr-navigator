@@ -82,7 +82,8 @@ function Legend({ data, lang }) {
 
     <h3>${t('guide.legend.status')}</h3>
     <dl class="g-defs">
-      <dt><${StageStatusTag} data=${data} stageId=${cur} /></dt><dd>${t('guide.legend.statusText.current')}</dd>
+      <dt><span class="tag stag stag-current">${t('status.current')}</span></dt><dd>${t('guide.legend.statusText.current')}</dd>
+      ${data.noTextNow ? html`<dt><${StageStatusTag} data=${data} stageId=${cur} /></dt><dd>${rich(t('guide.legend.statusText.superseded'))}</dd>` : null}
       ${past ? html`<dt><${StageStatusTag} data=${data} stageId=${past.id} /></dt><dd>${t('guide.legend.statusText.past')}</dd>` : null}
       ${fut ? html`<dt><${StageStatusTag} data=${data} stageId=${fut.id} /></dt><dd>${t('guide.legend.statusText.future')}</dd>` : html`<dt><span class="tag stag stag-future">${t('status.future')}</span></dt><dd>${t('guide.legend.statusText.future')}</dd>`}
     </dl>

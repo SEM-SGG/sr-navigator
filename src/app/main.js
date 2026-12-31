@@ -9,6 +9,7 @@ import { toastStore, basketStore, panelStore, libraryStore, initLibrary, loadPer
 import { Icon, Seg } from './ui/common.js';
 import { cardTitle, cardSubtitle, formatLabel } from './ui/card.js';
 import { srModule } from './modules/sr/index.js';
+import { checkLink } from './modules/sr/read.js';
 import { UpdateHint, HeadFeedback } from './ui/updatehint.js';
 import { autoCheck } from './update.js';
 import { registerStrings, setUiLang, initialUiLang, useUiLang, t, withUiLang, uiLang, keysOf, UI_LANGS, HTML_LANG } from './lib/i18n.js';
@@ -186,8 +187,9 @@ function App() {
   }, [wantId, list]);
   useEffect(() => { if (view.work && !route.w) go({ view: 'bibliothek' }, { replace: true }); }, [view.id, route.w]);
   useEffect(() => { document.title = `${t(view.labelKey)}${data && route.w ? ' ' + data.abbr(ui) : ''} | SR-Navigator`; }, [view.id, ui, data]);
-  const ready = !view.work || (data && data.id === route.w);
   const workData = route.w && data && data.id === route.w ? data : null;
+  useEffect(() => { if (workData) checkLink(workData, route); }, [workData, route.view, route.m, route.s, route.u]);
+  const ready = !view.work || (data && data.id === route.w);
   const V = view.component;
   return html`<div class="app" data-ui=${ui}>
     <${Header} route=${route} data=${workData} />

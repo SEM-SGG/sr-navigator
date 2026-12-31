@@ -170,18 +170,27 @@ export class Data {
     const id = this.stageAt(this.today);
     return (id && this.stage(id)) || this.first;
   }
+  /** Heute geltende Fassung laut Fedlex, wenn sie jünger als `current` und damit ohne Wortlaut ist, sonst null. */
+  get noTextNow() {
+    const v = this.versionAt(this.today);
+    return v && this.current && v.date > this.current.date ? v : null;
+  }
   stageIndex(id) { return this.stages.findIndex((s) => s.id === id); }
   prevStage(id) { const i = this.stageIndex(id); return i > 0 ? this.stages[i - 1] : null; }
   nextStage(id) { const i = this.stageIndex(id); return i >= 0 && i < this.stages.length - 1 ? this.stages[i + 1] : null; }
   stageDate(id) { const s = this.stage(id); return s ? s.date : null; }
   stageAt(iso) { return this.memo('sa|' + iso, () => stageAt(this.ds, iso)); }
   isFuture(id) { const s = this.stage(id); return !!s && s.date > this.today; }
-  /** in Kraft | früher | beschlossen, noch nicht in Kraft */
+  /** in Kraft | letzte mit Wortlaut, abgelöst | früher | beschlossen, noch nicht in Kraft */
   stageStatus(id) {
     const s = this.stage(id);
     if (!s) return { kind: 'none', label: '' };
     if (s.date > this.today) return { kind: 'future', label: t('status.future') };
-    if (this.current && this.current.id === id) return { kind: 'current', label: t('status.current') };
+    if (this.current && this.current.id === id) {
+      if (!this.noTextNow) return { kind: 'current', label: t('status.current') };
+      const date = fmtDate(this.timeline.find((x) => x.date > s.date).date); // die erste Fassung danach, nicht zwingend die geltende
+      return { kind: 'superseded', label: t('status.superseded', { date }), short: t('status.supersededShort', { date }) };
+    }
     return { kind: 'past', label: t('status.past') };
   }
   /** "Fassung vom 1. April 2025" */
@@ -193,7 +202,7 @@ export class Data {
     const s = this.stage(id);
     if (!s) return id;
     const st = this.stageStatus(id);
-    return `${changed ? '● ' : ''}${fmtDate(s.date)}${st.kind === 'current' ? ', ' + st.label : st.kind === 'future' ? ', ' + t('status.futureShort') : ''}`;
+    return `${changed ? '● ' : ''}${fmtDate(s.date)}${st.kind === 'current' ? ', ' + st.label : st.kind === 'superseded' ? ', ' + st.short : st.kind === 'future' ? ', ' + t('status.futureShort') : ''}`;
   }
   /** Fedlex-Fassung (Zeitstrahl-Eintrag) zu einem Stand */
   timelineOf(stageId) { const s = this.stage(stageId); return s ? this.timeline.find((x) => x.date === s.date) || null : null; }
